@@ -81,6 +81,23 @@ let view = 'home';
 const FORM_KEGIATAN = 'https://docs.google.com/forms/d/e/1FAIpQLSeD-Hz2JPadIBc809nhLS70I6KnK4ve4A2z8bWeJ0Fkz0hJ8w/viewform';
 const FORM_APPRAISAL = 'https://forms.gle/QDmy1JYDeQtKKr8MA';
 const PPD_LAMA = 'https://tinyurl.com/ppd-site-pka';
+const PPD_API = 'https://script.google.com/macros/s/AKfycbz46Bu2YwII7oP-4ZIuFqJL99f89WpfEwuwFu2fTELzbAtbj4CLl9VrkoxmkflUGkX8/exec';
+let ppdCache = null, ppdAt = 0;
+async function ppd(force){
+  if (!force && ppdCache && Date.now() - ppdAt < 60000) return ppdCache;
+  const r = await fetch(PPD_API, {method:'POST', body: JSON.stringify({fn:'getData', args:[]})});
+  const j = await r.json();
+  if (!j.ok) throw new Error('PPD Sites: ' + (j.error || 'gagal memuat'));
+  const d = j.data;
+  d.acts = (d.rows || []).map(r => ({id:r[0], tanggal:String(r[1]).slice(0,10), instruktur:r[2], site:r[3], program:r[4], kategori:r[5], aktivitas:r[6], jam:+r[7]||0, peserta:+r[8]||0, catatan:r[9], sumber:r[10]}));
+  d.link = {}; (d.links || []).forEach(l => d.link[l.key] = l);
+  ppdCache = d; ppdAt = Date.now(); return d;
+}
+const linkBtn = (l, cls) => l && l.url ? `<a class="btn ${cls||'s'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : `<span class="btn s" aria-disabled="true" style="opacity:.55;cursor:default">${esc(l ? l.label : '')} · belum diatur</span>`;
+function linkCards(d, prefix, title, note){
+  const ls = (d.links || []).filter(l => l.key.startsWith(prefix));
+  box.innerHTML = `<div class="card frm"><h3>${esc(title)}</h3>${note ? `<p class="note" style="margin-top:0">${note}</p>` : ''}<div class="links">${ls.map(l => `<div class="lk"><b>${esc(l.label.replace(/^[^:]+:\s*/, ''))}</b>${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">Buka ↗</a>` : '<span class="note">Link belum diatur</span>'}</div>`).join('')}</div></div>`;
+}
 const SITES_LAP = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA'];
 const tabs = $('#itabs'), box = $('#view'), note = $('#imsg');
 tabs.innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join('');
@@ -102,7 +119,8 @@ const field = (id, label, input) => `<div><label for="${id}">${label}</label>${i
 const R = {
   async home(){
     const tiles = [['akt','Input Kegiatan Harian','#15689A','📝'],['lap','Laporan Site','#26C9B4','📊'],['trn','Training Record','#0B3F60','🎓'],['apr','Training Appraisal','#FF9144','🏅'],['mon','PICA','#E8701F','⚠'],['mat','Modul Monitoring','#1f86c2','📚']];
-    box.innerHTML = `<div class="hero2"><h3>Aktivitas harian</h3><div class="tiles2">${tiles.map(([v,t,c]) => `<button class="tile2" data-go="${v}"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></button>`).join('')}</div></div>`;
+    let d = null; try { d = await ppd(); } catch(e){}
+    box.innerHTML = `<div class="hero2"><h3>Aktivitas harian</h3><div class="tiles2">${tiles.map(([v,t,c]) => { const ext = d && ((t === 'PICA' && d.link.pica) || (t === 'Modul Monitoring' && d.link.modul)); return ext && ext.url ? `<a class="tile2" href="${esc(ext.url)}" target="_blank" rel="noopener"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></a>` : `<button class="tile2" data-go="${v}"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></button>`; }).join('')}</div></div>`;
   },
 
   async apr(){
@@ -174,22 +192,24 @@ const R = {
   },
 
   async lap(){
-    const akt = await load('Aktivitas');
+    const d = await ppd();
     const m = today().slice(0,7);
     const bulan = new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'});
-    box.innerHTML = `<p class="note" style="margin-top:0">Status laporan kegiatan per site bulan ${esc(bulan)}. Klik site untuk melihat aktivitasnya.</p><div class="folders">${SITES_LAP.map(s => { const n = akt.filter(a => a.site === s && String(a.tanggal).startsWith(m)).length; return `<button class="fold" data-site="${s}"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8h20l5 6h31v30H4z" fill="#26C9B4"/><path d="M4 16h56v28H4z" fill="${n ? '#15689A' : '#FF9144'}"/></svg><b>${esc(s)}</b><span class="note">${n ? n + ' kegiatan' : 'Belum lapor ' + esc(bulan)}</span></button>`; }).join('')}</div>`;
-    box.querySelectorAll('.fold').forEach(b => b.onclick = async () => { await show('akt'); const sel = $('#a-fs'); if (sel) { sel.value = b.dataset.site; sel.dispatchEvent(new Event('change')); } });
+    box.innerHTML = `<div class="card frm" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Laporan Site</h3><span class="note">Status kegiatan per site bulan ${esc(bulan)}. Klik site untuk melihat kegiatannya.</span></div>${linkBtn(d.link.laporan,'p')}</div><div class="folders">${SITES_LAP.map(s => { const n = d.acts.filter(a => a.site === s && a.tanggal.startsWith(m)).length; const f = d.link['site_' + s]; return `<div class="fold"><button class="foldb" data-site="${s}"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8h20l5 6h31v30H4z" fill="#26C9B4"/><path d="M4 16h56v28H4z" fill="${n ? '#15689A' : '#FF9144'}"/></svg><b>${esc(s)}</b><span class="note">${n ? n + ' kegiatan' : 'Belum lapor ' + esc(bulan)}</span></button>${f && f.url ? `<a class="note" href="${esc(f.url)}" target="_blank" rel="noopener">Folder ↗</a>` : ''}</div>`; }).join('')}</div>`;
+    box.querySelectorAll('.foldb').forEach(b => b.onclick = async () => { await show('akt'); const sel = $('#a-fs'); if (sel) { sel.value = b.dataset.site; sel.dispatchEvent(new Event('change')); } });
   },
 
-  async mon(){ soon('Monitoring', 'Daily Activity, Actual vs Plan, Pengisian LKI, Monitoring Appraisal, Modul Monitoring, dan Dashboard PDC', 3); },
-  async mat(){ soon('Training Material', 'modul Refresh/Induksi, General Training, Product Knowledge, Preventive Maintenance, dan OJI', 2); },
-  async rec(){ soon('Recruitment', 'data online process, recruitment tour, calon plant area, dan dashboard kandidat', 4); },
+  async mon(){ linkCards(await ppd(), 'mon_', 'Monitoring', 'Daily Activity, Actual vs Plan, Pengisian LKI, Monitoring Appraisal, Modul Monitoring, dan Dashboard PDC.'); },
+  async mat(){ const d = await ppd(); linkCards(d, 'mat_', 'Training Material', 'Bahan ajar dan modul pelatihan: slide, video, jobsheet, shop manual.'); box.firstElementChild.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${linkBtn(d.link.material,'p')}${linkBtn(d.link.dropmodul)}</div>`); },
+  async rec(){ const d = await ppd(); linkCards(d, 'rec_', 'Recruitment', 'Tracking kandidat mekanik / plant dari BLK, SMK, dan sumber lainnya.'); box.firstElementChild.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${linkBtn(d.link.recruitment,'p')}<a class="btn s" href="${PPD_LAMA}" target="_blank" rel="noopener">Dashboard &amp; input kandidat (PPD Sites) ↗</a></div>`); },
   async mp(){ soon('Manpower', 'data manpower plant (khusus admin, dengan PIN)', 4); },
 
   async dash(){
-    const [akt, agd, kom, trn] = await Promise.all([load('Aktivitas'), load('Agenda'), load('Kompetensi'), load('TrainingRecord')]);
+    const [pd, agd, kom, trn] = await Promise.all([ppd(), load('Agenda'), load('Kompetensi'), load('TrainingRecord')]);
+    const akt = pd.acts;
     const trnM = trn.filter(r => String(r.mulai).slice(0,7) === today().slice(0,7));
     const m = today().slice(0,7), now = akt.filter(a => String(a.tanggal).slice(0,7) === m);
+    const insN = new Set(now.map(a => a.instruktur)).size || 1, tg = pd.target || {};
     const sum = (a,k) => a.reduce((t,r) => t + (+r[k]||0), 0);
     const bySite = SITES.map(s => [s, now.filter(a => a.site === s).length]).filter(x => x[1]);
     const byG = GRADES.map(g => [g, kom.filter(k => k.grade === g).length]);
@@ -199,9 +219,9 @@ const R = {
     box.innerHTML = `
      <h3>Ringkasan ${esc(bulan)}</h3>
      <div class="kpi">
-      <div class="card"><b>${now.length}</b><span>Aktivitas training</span></div>
-      <div class="card"><b>${sum(now,'jam')}</b><span>Jam mengajar</span></div>
-      <div class="card"><b>${sum(now,'peserta')}</b><span>Peserta</span></div>
+      <div class="card"><b>${now.length}</b><span>Kegiatan instruktur</span></div>
+      <div class="card"><b>${sum(now,'jam')}</b><span>Jam teaching · ${(sum(now,'jam')/insN).toFixed(1)} jam/instruktur${tg.jam ? ' · target ' + esc(tg.jam) : ''}</span></div>
+      <div class="card"><b>${sum(now,'peserta')}</b><span>Peserta dilatih${tg.pes ? ' · target ' + esc(tg.pes) : ''}</span></div>
       <div class="card"><b>${new Set(trnM.map(r => r.batch)).size}</b><span>Batch training</span></div>
       <div class="card"><b>${trnM.length ? Math.round(trnM.filter(r => r.hasil === 'Lulus').length / trnM.length * 100) : 0}%</b><span>Kelulusan post test</span></div>
       <div class="card"><b>${agd.filter(a => a.status === 'run').length}</b><span>Agenda berjalan</span></div>
@@ -210,44 +230,24 @@ const R = {
       <div class="card"><h3>Aktivitas per site</h3>${bar(bySite, maxS, 'var(--blue)')}</div>
       <div class="card"><h3>Sebaran grade mekanik (${kom.length} orang)</h3>${bar(byG, maxG, 'var(--org)')}</div>
      </div>
-     <div class="card" style="margin-top:16px"><h3>Aktivitas terbaru</h3>${akt.slice().sort((a,b) => String(b.tanggal).localeCompare(a.tanggal)).slice(0,5).map(a => `<p style="margin:6px 0"><b>${esc(fmtD(a.tanggal))}</b> · ${esc(a.site)} · ${esc(a.kegiatan)} <span class="note">(${esc(a.peserta)} peserta, ${esc(a.jam)} jam)</span></p>`).join('') || '<p class="note">Belum ada aktivitas.</p>'}</div>`;
+     <div class="card" style="margin-top:16px"><h3>Kegiatan terbaru</h3>${akt.slice().sort((a,b) => String(b.tanggal).localeCompare(a.tanggal)).slice(0,5).map(a => `<p style="margin:6px 0"><b>${esc(fmtD(a.tanggal))}</b> · ${esc(a.instruktur)} · ${esc(a.site)} · ${esc(a.program)} <span class="note">(${esc(a.peserta)} peserta, ${esc(a.jam)} jam)</span></p>`).join('') || '<p class="note">Belum ada aktivitas.</p>'}</div>`;
   },
 
   async akt(){
-    const rows = await load('Aktivitas');
-    const u = API.user || {};
+    const d = await ppd(true);
     box.innerHTML = `
-     <div class="card frm" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Laporan Kegiatan Instruktur</h3><span class="note">Formulir resmi Google Form yang dipakai PPD Sites.</span></div><a class="btn p" href="${FORM_KEGIATAN}" target="_blank" rel="noopener">Buka formulir ↗</a></div>
-     <form class="card frm" id="fa">
-      <h3>Catat aktivitas harian (cepat)</h3>
-      <div class="fg">
-       ${field('a-tg','Tanggal',`<input id="a-tg" type="date" value="${today()}" required>`)}
-       ${field('a-st','Site',`<select id="a-st">${opts(SITES, u.site)}</select>`)}
-       ${field('a-dv','Divisi',`<select id="a-dv">${opts(DIVS)}</select>`)}
-       ${field('a-jn','Jenis kegiatan',`<select id="a-jn">${opts(JENIS)}</select>`)}
-       <div class="w2">${field('a-kg','Materi / kegiatan',`<input id="a-kg" required placeholder="Contoh: Basic Hydraulic BMC-04">`)}</div>
-       ${field('a-ps','Jumlah peserta',`<input id="a-ps" type="number" min="0" inputmode="numeric" value="0">`)}
-       ${field('a-jm','Durasi (jam)',`<input id="a-jm" type="number" min="0" step="0.5" inputmode="decimal" value="1">`)}
-       <div class="w2">${field('a-ct','Catatan',`<input id="a-ct" placeholder="Opsional">`)}</div>
-      </div>
-      <button class="btn p" type="submit">Simpan aktivitas</button>
-     </form>
-     <div class="bar2"><label for="a-fb" class="sr">Bulan</label><input id="a-fb" type="month" value="${today().slice(0,7)}"><label for="a-fs" class="sr">Site</label><select id="a-fs"><option value="">Semua site</option>${opts(SITES)}</select><button class="btn s" type="button" id="a-cp">Salin tabel</button></div>
-     <table class="stack"><thead><tr><th>Tanggal</th><th>Site</th><th>Divisi</th><th>Jenis</th><th>Kegiatan</th><th>Peserta</th><th>Jam</th><th>Instruktur</th><th></th></tr></thead><tbody id="a-tb"></tbody></table>`;
+     <div class="card frm" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Input Kegiatan Harian</h3><span class="note">Isi lewat formulir resmi PPD Sites. Data masuk otomatis ke tabel di bawah.</span></div><div style="display:flex;gap:10px;flex-wrap:wrap">${linkBtn(d.link.kegiatan,'p')}${linkBtn(d.link.laporan)}</div></div>
+     <div class="bar2"><input id="a-fb" type="month" aria-label="Bulan" value="${today().slice(0,7)}"><select id="a-fs" aria-label="Site"><option value="">Semua site</option>${opts(SITES_LAP)}</select><select id="a-fi" aria-label="Instruktur"><option value="">Semua instruktur</option>${opts((d.ins||[]).map(i => i.nama))}</select><button class="btn s" type="button" id="a-cp">Salin tabel</button></div>
+     <table class="stack"><thead><tr><th>Tanggal</th><th>Instruktur</th><th>Site</th><th>Program</th><th>Kategori</th><th>Aktivitas</th><th>Jam</th><th>Peserta</th><th>Catatan</th></tr></thead><tbody id="a-tb"></tbody></table>`;
     const draw = () => {
-      const fb = $('#a-fb').value, fs = $('#a-fs').value;
-      const list = rows.filter(r => (!fb || String(r.tanggal).startsWith(fb)) && (!fs || r.site === fs)).sort((a,b) => String(b.tanggal).localeCompare(a.tanggal));
-      $('#a-tb').innerHTML = list.map(r => `<tr><td>${esc(fmtD(r.tanggal))}</td><td>${esc(r.site)}</td><td>${esc(r.divisi)}</td><td>${esc(r.jenis)}</td><td>${esc(r.kegiatan)}${r.catatan?`<br><span class="note">${esc(r.catatan)}</span>`:''}</td><td class="n">${esc(r.peserta)}</td><td class="n">${esc(r.jam)}</td><td>${esc(r.nama)}</td><td><button class="del" data-id="${esc(r.id)}" data-s="Aktivitas" aria-label="Hapus">Hapus</button></td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada aktivitas untuk filter ini.</td></tr>';
+      const fb = $('#a-fb').value, fs = $('#a-fs').value, fi = $('#a-fi').value;
+      const list = d.acts.filter(r => (!fb || r.tanggal.startsWith(fb)) && (!fs || r.site === fs) && (!fi || r.instruktur === fi)).sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+      $('#a-tb').innerHTML = list.map(r => `<tr><td>${esc(fmtD(r.tanggal))}</td><td>${esc(r.instruktur)}</td><td>${esc(r.site)}</td><td>${esc(r.program)}</td><td>${esc(r.kategori)}</td><td>${esc(r.aktivitas)}</td><td class="n">${esc(r.jam)}</td><td class="n">${esc(r.peserta)}</td><td>${esc(r.catatan)}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada kegiatan untuk filter ini.</td></tr>';
       return list;
     };
     draw();
-    $('#a-fb').onchange = $('#a-fs').onchange = draw;
-    $('#a-cp').onclick = () => copyTsv(draw(), ['tanggal','site','divisi','jenis','kegiatan','peserta','jam','nama','catatan']);
-    $('#fa').onsubmit = async e => {
-      e.preventDefault();
-      if (!$('#a-kg').value.trim()) return flash('Isi materi / kegiatan.', 1);
-      await save('Aktivitas', {tanggal:$('#a-tg').value, site:$('#a-st').value, divisi:$('#a-dv').value, jenis:$('#a-jn').value, kegiatan:$('#a-kg').value.trim(), peserta:+$('#a-ps').value||0, jam:+$('#a-jm').value||0, catatan:$('#a-ct').value.trim(), nik:u.nik||'', nama:u.nama||''});
-    };
+    $('#a-fb').onchange = $('#a-fs').onchange = $('#a-fi').onchange = draw;
+    $('#a-cp').onclick = () => copyTsv(draw(), ['tanggal','instruktur','site','program','kategori','aktivitas','jam','peserta','catatan']);
   },
 
   async agd(){
