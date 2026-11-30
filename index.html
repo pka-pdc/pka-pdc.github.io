@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='8';
+window.APP_V='9';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -385,7 +385,7 @@ header{padding-top:env(safe-area-inset-top)}
  <form class="mb" id="lf" novalidate>
   <div style="margin-bottom:10px"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg></div><h2 id="dt" style="font-size:26px">Masuk PPD Sites</h2>
   <p class="note" style="margin-top:0">Gunakan NIK sebagai username.</p>
-  <label for="nik">NIK</label><input id="nik" inputmode="numeric" autocomplete="username" required>
+  <label for="nik">NIK</label><input id="nik" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <div class="err" id="er" role="alert"></div>
   <div style="display:flex;gap:10px;margin-top:10px"><button class="btn p" type="submit">Masuk</button><button class="btn s" type="button" id="cx">Batal</button></div>
@@ -450,7 +450,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){let rl=false;navig
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="icons.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="icons.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

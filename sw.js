@@ -1,6 +1,6 @@
 // Service worker PDC PKA: selalu ambil versi terbaru dari internet,
 // pakai simpanan hanya saat offline. Naikkan CACHE setiap ada perubahan.
-const CACHE = 'pdc-pka-v8';
+const CACHE = 'pdc-pka-v9';
 const FILES = ['./', 'version.json', 'index.html', 'app.js', 'icons.js', 'manifest.webmanifest', 'pka-1.jpg', 'pka-2.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
