@@ -21,9 +21,10 @@ const SCHEMA = {
   Users:      ['nik', 'nama', 'role', 'site', 'hash'],
   Aktivitas:  ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'peserta', 'jam', 'catatan', 'nik', 'nama', 'dibuat'],
   Agenda:     ['id', 'tanggal', 'judul', 'lokasi', 'divisi', 'status', 'dibuat'],
-  Kompetensi: ['id', 'nik', 'nama', 'site', 'jabatan', 'grade', 'meca', 'safety', 'dibuat']
+  Kompetensi: ['id', 'nik', 'nama', 'site', 'jabatan', 'grade', 'meca', 'safety', 'dibuat'],
+  TrainingRecord: ['id', 'batch', 'mulai', 'selesai', 'program', 'instruktur', 'site', 'nrp', 'nama', 'grade', 'pre', 'post', 'hasil', 'nik', 'dibuat']
 };
-const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi'];
+const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord'];
 const SESSION_SECONDS = 6 * 60 * 60;
 
 function setup() {
@@ -135,6 +136,7 @@ function add(user, name, row) {
     rec.id = Utilities.getUuid().slice(0, 8);
     rec.dibuat = new Date();
     if (name === 'Aktivitas') { rec.nik = user.nik; rec.nama = user.nama; }
+    if (name === 'TrainingRecord') rec.nik = user.nik;
     const sh = sheet(name);
     sh.appendRow(SCHEMA[name].map(k => clean(rec[k])));
     return rec;
@@ -152,8 +154,8 @@ function remove(user, name, id) {
     const iId = head.indexOf('id'), iNik = head.indexOf('nik');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][iId]) === id) {
-        if (user.role !== 'admin' && name === 'Aktivitas' && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
-        if (user.role !== 'admin' && name !== 'Aktivitas') throw new Error('Hanya admin yang bisa menghapus.');
+        if (user.role !== 'admin' && (name === 'Aktivitas' || name === 'TrainingRecord') && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
+        if (user.role !== 'admin' && name !== 'Aktivitas' && name !== 'TrainingRecord') throw new Error('Hanya admin yang bisa menghapus.');
         sh.deleteRow(i + 1);
         return true;
       }
@@ -164,7 +166,14 @@ function remove(user, name, id) {
 
 /* ---------- Bantuan ---------- */
 function sheet(name) {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh && SCHEMA[name]) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(SCHEMA[name]);
+    sh.getRange(1, 1, 1, SCHEMA[name].length).setFontWeight('bold').setBackground('#15689A').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
   if (!sh) throw new Error('Sheet ' + name + ' belum ada. Jalankan setup().');
   return sh;
 }

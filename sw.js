@@ -1,6 +1,6 @@
 // Service worker PDC PKA: simpan halaman agar bisa dibuka offline.
 // Naikkan nomor versi setiap kali isi aplikasi diubah.
-const CACHE = 'pdc-pka-v4';
+const CACHE = 'pdc-pka-v5';
 const FILES = [
   './',
   'index.html',

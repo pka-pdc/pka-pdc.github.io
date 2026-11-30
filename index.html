@@ -128,7 +128,7 @@ body.in #pub{display:none}body.in #app{display:block}
 .tile:hover{border-color:var(--teal)}
 /* internal app */
 body.in .js-login{display:none!important}
-.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;color:var(--blue);line-height:1.1}
 :root[data-theme=dark] .kpi b{color:#7fd3f5}
 .kpi span{color:var(--mut);font-size:14px}
@@ -150,6 +150,17 @@ td.n{text-align:right}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .stack th{white-space:nowrap}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em;text-align:start}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+#itabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}#itabs button{flex:none}
+.hero2{background:linear-gradient(135deg,#0B3F60,#15689A);border-radius:18px;padding:26px 20px;color:#fff;text-align:center}
+.hero2 h3{letter-spacing:.04em;margin-bottom:18px}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.tile2{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 10px;color:#fff;font:700 15px Manrope,sans-serif;cursor:pointer;display:grid;justify-items:center;gap:10px;min-height:120px}
+.tile2:hover,.tile2:focus-visible{background:rgba(255,255,255,.18)}
+.tile2 i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:800;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 10px;display:grid;justify-items:center;gap:6px;cursor:pointer;color:inherit;font:inherit}
+.fold svg{width:64px;height:48px}.fold:hover{border-color:var(--teal)}
+#t-ps input,#t-ps select{min-height:40px}
 /* install */
 header{padding-top:env(safe-area-inset-top)}
 .inst{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:10px 10px 10px 16px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);width:min(520px,calc(100vw - 24px))}
@@ -400,6 +411,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
 }
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

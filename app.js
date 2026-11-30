@@ -6,7 +6,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWV
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SITES = ['TRA','BEI','MME','BGG','BMP','Pool Soetta','HO'];
+const SITES = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA','HO'];
 const DIVS = ['PPD','OTD','LPD'];
 const JENIS = ['Kelas','OJT','MeCA / Assessment','Safety Gate','Induksi','Lainnya'];
 const GRADES = ['G1','G2','G3','G4','G5','G6','G7'];
@@ -38,6 +38,10 @@ const Local = {
       {id:'k2',nik:'1002',nama:'Contoh Mekanik B',site:'BGG',jabatan:'Mekanik',grade:'G3',meca:'Belum',safety:'Lulus'},
       {id:'k3',nik:'1003',nama:'Contoh Mekanik C',site:'MME',jabatan:'Helper Mekanik',grade:'G1',meca:'Belum',safety:'Belum'},
       {id:'k4',nik:'1004',nama:'Contoh Mekanik D',site:'TRA',jabatan:'Mekanik Senior',grade:'G5',meca:'Lulus',safety:'Lulus'}
+    ]);
+    ls.set('pdc-TrainingRecord', [
+      {id:'t1',batch:'B1',mulai:m+'-04',selesai:m+'-05',program:'Basic Hydraulic',instruktur:'Instruktur Plant',site:'TRA',nrp:'1001',nama:'Contoh Mekanik A',grade:'G2',pre:55,post:82,hasil:'Lulus'},
+      {id:'t2',batch:'B1',mulai:m+'-04',selesai:m+'-05',program:'Basic Hydraulic',instruktur:'Instruktur Plant',site:'TRA',nrp:'1003',nama:'Contoh Mekanik C',grade:'G1',pre:40,post:70,hasil:'Remedial'}
     ]);
     ls.set('pdc-seeded', 1);
   },
@@ -72,8 +76,12 @@ const cache = {};
 const load = async s => (cache[s] = await API.call('list', {sheet:s}));
 
 /* ---------- Kerangka area internal ---------- */
-const VIEWS = [['dash','Dashboard'],['akt','Aktivitas Harian'],['agd','Agenda & Planning'],['kom','Kompetensi Karyawan'],['set','Pengaturan']];
-let view = 'dash';
+const VIEWS = [['home','Home'],['akt','Input Kegiatan'],['trn','Training Record'],['apr','Training Appraisal'],['lap','Laporan Site'],['mon','Monitoring'],['mat','Training Material'],['dash','Dashboard'],['rec','Recruitment'],['mp','Manpower'],['agd','Agenda'],['kom','Kompetensi'],['set','Pengaturan']];
+let view = 'home';
+const FORM_KEGIATAN = 'https://docs.google.com/forms/d/e/1FAIpQLSeD-Hz2JPadIBc809nhLS70I6KnK4ve4A2z8bWeJ0Fkz0hJ8w/viewform';
+const FORM_APPRAISAL = 'https://forms.gle/QDmy1JYDeQtKKr8MA';
+const PPD_LAMA = 'https://tinyurl.com/ppd-site-pka';
+const SITES_LAP = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA'];
 const tabs = $('#itabs'), box = $('#view'), note = $('#imsg');
 tabs.innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join('');
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
@@ -92,8 +100,95 @@ const field = (id, label, input) => `<div><label for="${id}">${label}</label>${i
 
 /* ---------- Tampilan ---------- */
 const R = {
+  async home(){
+    const tiles = [['akt','Input Kegiatan Harian','#15689A','📝'],['lap','Laporan Site','#26C9B4','📊'],['trn','Training Record','#0B3F60','🎓'],['apr','Training Appraisal','#FF9144','🏅'],['mon','PICA','#E8701F','⚠'],['mat','Modul Monitoring','#1f86c2','📚']];
+    box.innerHTML = `<div class="hero2"><h3>Aktivitas harian</h3><div class="tiles2">${tiles.map(([v,t,c]) => `<button class="tile2" data-go="${v}"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></button>`).join('')}</div></div>`;
+  },
+
+  async apr(){
+    box.innerHTML = `
+     <div class="card frm" style="text-align:center">
+      <h3>Training Appraisal</h3>
+      <p class="note" style="margin-top:0">Penilaian training oleh peserta (skala 1–5): materi, instruktur, metode, fasilitas, manfaat. Peserta memindai QR ini setelah training.</p>
+      <div id="qr" style="display:inline-block;padding:14px;background:#fff;border:6px solid var(--blue);border-radius:18px"></div>
+      <p><b>forms.gle/QDmy1JYDeQtKKr8MA</b></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn p" href="${FORM_APPRAISAL}" target="_blank" rel="noopener">Buka Google Form ↗</a><button class="btn s" type="button" id="cpq">Salin link</button></div>
+     </div>`;
+    try { new QRCode($('#qr'), {text: FORM_APPRAISAL, width: 200, height: 200, colorDark: '#0B3F60'}); } catch(e){ $('#qr').textContent = 'QR tidak bisa dibuat'; }
+    $('#cpq').onclick = async () => { try { await navigator.clipboard.writeText(FORM_APPRAISAL); flash('Link disalin.'); } catch(e){ flash('Gagal menyalin.', 1); } };
+  },
+
+  async trn(){
+    const rows = await load('TrainingRecord');
+    const u = API.user || {};
+    box.innerHTML = `
+     <form class="card frm" id="ft">
+      <h3>Input Training</h3>
+      <p class="note" style="margin-top:0">Satu batch pelatihan: data kelas, lalu daftar peserta dan nilainya. Hasil dihitung otomatis: <b>Lulus</b> jika post test ≥ 75, selain itu <b>Remedial</b>.</p>
+      <div class="fg">
+       ${field('t-m','Tanggal mulai',`<input id="t-m" type="date" value="${today()}" required>`)}
+       ${field('t-s','Tanggal selesai',`<input id="t-s" type="date">`)}
+       <div class="w2">${field('t-p','Program / materi',`<input id="t-p" required placeholder="mis. Basic Hydraulic, OJI M G4 - Diagnose basic engine">`)}</div>
+       <div class="w2">${field('t-i','Instruktur',`<input id="t-i" value="${esc(u.nama||'')}" required>`)}</div>
+       <div class="w2">${field('t-st','Site',`<select id="t-st">${opts(SITES, u.site)}</select>`)}</div>
+      </div>
+      <h3 style="font-size:16px">Peserta</h3>
+      <table class="stack"><thead><tr><th>NRP</th><th>Nama peserta</th><th>Grade / jabatan</th><th>Pre</th><th>Post</th><th>Hasil</th><th></th></tr></thead><tbody id="t-ps"></tbody></table>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px"><button class="btn s" type="button" id="t-add">+ Tambah peserta</button></div>
+      <button class="btn p" type="submit">Simpan training</button>
+     </form>
+     <div class="bar2"><input id="t-q" placeholder="Cari program, peserta, NRP" aria-label="Cari"><select id="t-fs" aria-label="Site"><option value="">Semua site</option>${opts(SITES)}</select><input id="t-fb" type="month" aria-label="Bulan" value="${today().slice(0,7)}"><button class="btn s" type="button" id="t-cp">Salin tabel</button></div>
+     <div id="t-list"></div>`;
+    const row = () => `<tr><td><input class="t-nrp" inputmode="numeric" aria-label="NRP"></td><td><input class="t-nm" aria-label="Nama"></td><td><select class="t-gr" aria-label="Grade">${opts(GRADES)}<option>Helper</option><option>Foreman</option><option>Lainnya</option></select></td><td><input class="t-pre" type="number" min="0" max="100" aria-label="Pre"></td><td><input class="t-post" type="number" min="0" max="100" aria-label="Post"></td><td class="t-h">–</td><td><button type="button" class="del t-x">×</button></td></tr>`;
+    const ps = $('#t-ps');
+    for (let i = 0; i < 3; i++) ps.insertAdjacentHTML('beforeend', row());
+    $('#t-add').onclick = () => ps.insertAdjacentHTML('beforeend', row());
+    ps.addEventListener('click', e => { const x = e.target.closest('.t-x'); if (x && ps.rows.length > 1) x.closest('tr').remove(); });
+    ps.addEventListener('input', e => { const tr = e.target.closest('tr'); const p = tr.querySelector('.t-post').value; tr.querySelector('.t-h').innerHTML = p === '' ? '–' : (+p >= 75 ? '<span class="pill run">Lulus</span>' : '<span class="pill plan">Remedial</span>'); });
+    const draw = () => {
+      const q = $('#t-q').value.toLowerCase(), fs = $('#t-fs').value, fb = $('#t-fb').value;
+      const list = rows.filter(r => (!fs || r.site === fs) && (!fb || String(r.mulai).startsWith(fb)) && (!q || [r.program,r.nama,r.nrp,r.instruktur].join(' ').toLowerCase().includes(q)));
+      const groups = {}; list.forEach(r => (groups[r.batch] = groups[r.batch] || []).push(r));
+      const keys = Object.keys(groups).sort((a,b) => String(groups[b][0].mulai).localeCompare(groups[a][0].mulai));
+      $('#t-list').innerHTML = keys.map(k => { const g = groups[k], f = g[0], lulus = g.filter(r => r.hasil === 'Lulus').length;
+        return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(f.program)}</h3><span class="note">${esc(fmtD(f.mulai))}${f.selesai && f.selesai !== f.mulai ? ' – ' + esc(fmtD(f.selesai)) : ''} · ${esc(f.site)} · ${esc(f.instruktur)}</span></div><div><span class="pill run">${lulus} lulus</span> <span class="pill plan">${g.length - lulus} remedial</span></div></div>
+        <table class="stack" style="margin-top:10px"><thead><tr><th>NRP</th><th>Nama</th><th>Grade</th><th>Pre</th><th>Post</th><th>Hasil</th><th></th></tr></thead><tbody>${g.map(r => `<tr><td>${esc(r.nrp)}</td><td>${esc(r.nama)}</td><td>${esc(r.grade)}</td><td class="n">${esc(r.pre)}</td><td class="n">${esc(r.post)}</td><td><span class="pill ${r.hasil==='Lulus'?'run':'plan'}">${esc(r.hasil)}</span></td><td><button class="del" data-id="${esc(r.id)}" data-s="TrainingRecord">Hapus</button></td></tr>`).join('')}</tbody></table></div>`; }).join('') || '<p class="note">Belum ada training untuk filter ini.</p>';
+      return list;
+    };
+    draw();
+    $('#t-q').oninput = $('#t-fs').onchange = $('#t-fb').onchange = draw;
+    $('#t-cp').onclick = () => copyTsv(draw(), ['mulai','selesai','program','instruktur','site','nrp','nama','grade','pre','post','hasil']);
+    $('#ft').onsubmit = async e => {
+      e.preventDefault();
+      const prog = $('#t-p').value.trim(), ins = $('#t-i').value.trim();
+      if (!prog || !ins) return flash('Isi program dan instruktur.', 1);
+      const peserta = [...ps.rows].map(tr => ({nrp: tr.querySelector('.t-nrp').value.trim(), nama: tr.querySelector('.t-nm').value.trim(), grade: tr.querySelector('.t-gr').value, pre: tr.querySelector('.t-pre').value, post: tr.querySelector('.t-post').value})).filter(p => p.nama);
+      if (!peserta.length) return flash('Isi minimal satu peserta.', 1);
+      const batch = 'B' + Date.now().toString(36);
+      flash('Menyimpan ' + peserta.length + ' peserta…');
+      try {
+        for (const p of peserta) await API.call('add', {sheet:'TrainingRecord', row:{...p, pre: p.pre === '' ? '' : +p.pre, post: p.post === '' ? '' : +p.post, hasil: p.post !== '' && +p.post >= 75 ? 'Lulus' : 'Remedial', batch, mulai: $('#t-m').value, selesai: $('#t-s').value || $('#t-m').value, program: prog, instruktur: ins, site: $('#t-st').value}});
+        await show('trn'); flash('Training tersimpan (' + peserta.length + ' peserta).');
+      } catch(err){ flash(err.message, 1); }
+    };
+  },
+
+  async lap(){
+    const akt = await load('Aktivitas');
+    const m = today().slice(0,7);
+    const bulan = new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'});
+    box.innerHTML = `<p class="note" style="margin-top:0">Status laporan kegiatan per site bulan ${esc(bulan)}. Klik site untuk melihat aktivitasnya.</p><div class="folders">${SITES_LAP.map(s => { const n = akt.filter(a => a.site === s && String(a.tanggal).startsWith(m)).length; return `<button class="fold" data-site="${s}"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M4 8h20l5 6h31v30H4z" fill="#26C9B4"/><path d="M4 16h56v28H4z" fill="${n ? '#15689A' : '#FF9144'}"/></svg><b>${esc(s)}</b><span class="note">${n ? n + ' kegiatan' : 'Belum lapor ' + esc(bulan)}</span></button>`; }).join('')}</div>`;
+    box.querySelectorAll('.fold').forEach(b => b.onclick = async () => { await show('akt'); const sel = $('#a-fs'); if (sel) { sel.value = b.dataset.site; sel.dispatchEvent(new Event('change')); } });
+  },
+
+  async mon(){ soon('Monitoring', 'Daily Activity, Actual vs Plan, Pengisian LKI, Monitoring Appraisal, Modul Monitoring, dan Dashboard PDC', 3); },
+  async mat(){ soon('Training Material', 'modul Refresh/Induksi, General Training, Product Knowledge, Preventive Maintenance, dan OJI', 2); },
+  async rec(){ soon('Recruitment', 'data online process, recruitment tour, calon plant area, dan dashboard kandidat', 4); },
+  async mp(){ soon('Manpower', 'data manpower plant (khusus admin, dengan PIN)', 4); },
+
   async dash(){
-    const [akt, agd, kom] = await Promise.all([load('Aktivitas'), load('Agenda'), load('Kompetensi')]);
+    const [akt, agd, kom, trn] = await Promise.all([load('Aktivitas'), load('Agenda'), load('Kompetensi'), load('TrainingRecord')]);
+    const trnM = trn.filter(r => String(r.mulai).slice(0,7) === today().slice(0,7));
     const m = today().slice(0,7), now = akt.filter(a => String(a.tanggal).slice(0,7) === m);
     const sum = (a,k) => a.reduce((t,r) => t + (+r[k]||0), 0);
     const bySite = SITES.map(s => [s, now.filter(a => a.site === s).length]).filter(x => x[1]);
@@ -107,6 +202,8 @@ const R = {
       <div class="card"><b>${now.length}</b><span>Aktivitas training</span></div>
       <div class="card"><b>${sum(now,'jam')}</b><span>Jam mengajar</span></div>
       <div class="card"><b>${sum(now,'peserta')}</b><span>Peserta</span></div>
+      <div class="card"><b>${new Set(trnM.map(r => r.batch)).size}</b><span>Batch training</span></div>
+      <div class="card"><b>${trnM.length ? Math.round(trnM.filter(r => r.hasil === 'Lulus').length / trnM.length * 100) : 0}%</b><span>Kelulusan post test</span></div>
       <div class="card"><b>${agd.filter(a => a.status === 'run').length}</b><span>Agenda berjalan</span></div>
      </div>
      <div class="grid2">
@@ -120,8 +217,9 @@ const R = {
     const rows = await load('Aktivitas');
     const u = API.user || {};
     box.innerHTML = `
+     <div class="card frm" style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0">Laporan Kegiatan Instruktur</h3><span class="note">Formulir resmi Google Form yang dipakai PPD Sites.</span></div><a class="btn p" href="${FORM_KEGIATAN}" target="_blank" rel="noopener">Buka formulir ↗</a></div>
      <form class="card frm" id="fa">
-      <h3>Catat aktivitas harian</h3>
+      <h3>Catat aktivitas harian (cepat)</h3>
       <div class="fg">
        ${field('a-tg','Tanggal',`<input id="a-tg" type="date" value="${today()}" required>`)}
        ${field('a-st','Site',`<select id="a-st">${opts(SITES, u.site)}</select>`)}
@@ -238,6 +336,11 @@ const R = {
   }
 };
 
+function soon(t, isi, tahap){
+  box.innerHTML = `<div class="card frm"><h3>${esc(t)}</h3><p>Menu ini sedang dipindahkan dari PPD Sites lama (tahap ${tahap}): ${esc(isi)}.</p><p class="note">Sementara itu, gunakan PPD Sites lama untuk menu ini.</p><a class="btn p" href="${PPD_LAMA}" target="_blank" rel="noopener">Buka PPD Sites lama ↗</a></div>`;
+}
+box.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) show(g.dataset.go); });
+
 async function save(sheet, row){
   try { await API.call('add', {sheet, row}); await show(view); flash('Tersimpan.'); }
   catch(e){ flash(e.message, 1); }
@@ -273,7 +376,7 @@ const dlg = $('#dlg'), er = $('#er'), pwd = $('#pwd');
 function enter(){
   $('#hi').textContent = 'Selamat datang, ' + (API.user.nama || 'NIK ' + API.user.nik);
   $('#mode').textContent = apiUrl() ? 'Google Sheets' : 'Mode contoh';
-  document.body.classList.add('in'); scrollTo(0,0); show('dash');
+  document.body.classList.add('in'); scrollTo(0,0); show('home');
 }
 function logout(){ API.token = ''; API.user = null; API.save(); document.body.classList.remove('in'); scrollTo(0,0); }
 $('#lf').addEventListener('submit', async e => {
