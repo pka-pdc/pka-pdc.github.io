@@ -76,7 +76,7 @@ const cache = {};
 const load = async s => (cache[s] = await API.call('list', {sheet:s}));
 
 /* ---------- Kerangka area internal ---------- */
-const VIEWS = [['home','Home'],['akt','Input Kegiatan'],['trn','Training Record'],['apr','Training Appraisal'],['lap','Laporan Site'],['mon','Monitoring'],['mat','Training Material'],['dash','Dashboard'],['rec','Recruitment'],['mp','Manpower'],['agd','Agenda'],['kom','Kompetensi'],['set','Pengaturan']];
+const VIEWS = [['home','Home'],['akt','Input Kegiatan'],['trn','Training Record'],['apr','Training Appraisal'],['lap','Laporan Site'],['mon','Monitoring'],['mat','Training Material'],['dash','Dashboard'],['rec','Recruitment'],['mp','Manpower'],['so','SO'],['agd','Agenda'],['kom','Kompetensi'],['set','Pengaturan']];
 let view = 'home';
 const FORM_KEGIATAN = 'https://docs.google.com/forms/d/e/1FAIpQLSeD-Hz2JPadIBc809nhLS70I6KnK4ve4A2z8bWeJ0Fkz0hJ8w/viewform';
 const FORM_APPRAISAL = 'https://forms.gle/QDmy1JYDeQtKKr8MA';
@@ -118,10 +118,88 @@ const field = (id, label, input) => `<div><label for="${id}">${label}</label>${i
 /* ---------- Tampilan ---------- */
 const R = {
   async home(){
-    const tiles = [['akt','Input Kegiatan Harian','#15689A','📝'],['lap','Laporan Site','#26C9B4','📊'],['trn','Training Record','#0B3F60','🎓'],['apr','Training Appraisal','#FF9144','🏅'],['mon','PICA','#E8701F','⚠'],['mat','Modul Monitoring','#1f86c2','📚']];
     let d = null; try { d = await ppd(); } catch(e){}
-    box.innerHTML = `<div class="hero2"><h3>Aktivitas harian</h3><div class="tiles2">${tiles.map(([v,t,c]) => { const ext = d && ((t === 'PICA' && d.link.pica) || (t === 'Modul Monitoring' && d.link.modul)); return ext && ext.url ? `<a class="tile2" href="${esc(ext.url)}" target="_blank" rel="noopener"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></a>` : `<button class="tile2" data-go="${v}"><i style="background:${c}">${esc(t.split(' ').map(w=>w[0]).join('').slice(0,2))}</i><span>${esc(t)}</span></button>`; }).join('')}</div></div>`;
+    const L = k => d && d.link[k];
+    box.innerHTML = `<div class="hero2"><h3>AKTIVITAS HARIAN</h3>${iconGrid([
+      {ic:'kegiatan', label:'Input Kegiatan Harian', go:'akt'},
+      {ic:'laporan', label:'Laporan Site', go:'lap'},
+      {ic:'training', label:'Training Record', go:'trn'},
+      {ic:'appraisal', label:'Training Appraisal', go:'apr'},
+      {ic:'pica', label:'PICA', link:L('pica')},
+      {ic:'modul', label:'Modul Monitoring', link:L('modul')}
+    ], true)}</div>
+    <h3 style="margin:26px 0 12px">Menu lainnya</h3>${iconGrid([
+      {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
+      {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
+    ])}`;
   },
+  async mon(){
+    const d = await ppd(), L = k => d.link[k];
+    box.innerHTML = `<div class="card frm"><h3>Monitoring</h3><p class="note" style="margin-top:0">Pantau aktivitas, rencana vs realisasi, LKI, appraisal, dan modul.</p>${iconGrid([
+      {ic:'daily', label:'Daily Activity', link:L('mon_daily'), go:'akt'}, {ic:'avp', label:'Actual vs Plan', link:L('mon_avp'), go:'dash'},
+      {ic:'lki', label:'Pengisian LKI', link:L('mon_lki')}, {ic:'gauge', label:'Monitoring Training Appraisal', link:L('mon_tapp'), go:'apr'},
+      {ic:'modul', label:'Modul Monitoring', link:L('mon_modul') || L('modul')}, {ic:'dashpdc', label:'Dashboard PDC', link:L('mon_dash'), go:'dash'}
+    ])}</div>`;
+  },
+  async mat(){
+    const d = await ppd(), L = k => d.link[k];
+    box.innerHTML = `<div class="card frm"><h3>Training Material</h3><p class="note" style="margin-top:0">Bahan ajar dan modul pelatihan: slide, video, jobsheet, shop manual.</p>${iconGrid([
+      {ic:'induksi', label:'Refresh / Induksi', link:L('mat_induksi')}, {ic:'general', label:'General Training', link:L('mat_general')},
+      {ic:'pk', label:'Product Knowledge', link:L('mat_pk')}, {ic:'pm', label:'Preventive Maintenance', link:L('mat_pm')}, {ic:'oji', label:'OJI', link:L('mat_oji')}
+    ])}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">${linkBtn(L('material'),'p')}${linkBtn(L('dropmodul'))}${linkBtn(L('printout'))}</div></div>`;
+  },
+  async rec(){
+    const d = await ppd(), L = k => d.link[k];
+    box.innerHTML = `<div class="card frm"><h3>Recruitment</h3><p class="note" style="margin-top:0">Tracking kandidat mekanik / plant dari BLK, SMK, dan sumber lainnya.</p>${iconGrid([
+      {ic:'online', label:'Data Online Process', link:L('rec_online')}, {ic:'tour', label:'Data Recruitment Tour', link:L('rec_tour')},
+      {ic:'input', label:'Input Calon Plant Area', link:L('rec_input') || L('recruitment')}, {ic:'data', label:'Data Calon Plant Area', link:L('rec_data')}
+    ])}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">${linkBtn(L('recruitment'),'p')}<a class="btn s" href="${PPD_LAMA}" target="_blank" rel="noopener">Dashboard &amp; input kandidat ↗</a></div></div>`;
+  },
+
+  async mp(){
+    const m = await mpData();
+    const r = m.rows, tot = r.length, isi = r.filter(x => x.status === 'Terisi').length, vac = tot - isi;
+    const pct = tot ? Math.round(isi / tot * 100) : 0;
+    const by = (k, list = r) => { const o = {}; list.forEach(x => { const v = x[k] || '–'; o[v] = o[v] || {t:0,i:0}; o[v].t++; if (x.status === 'Terisi') o[v].i++; }); return Object.entries(o).sort((a,b) => b[1].t - a[1].t); };
+    const sites = by('site');
+    const sel = mpSite || '';
+    const fl = sel ? r.filter(x => x.site === sel) : r;
+    const rowsHtml = (arr) => arr.map(([k,v]) => `<div class="br br3"><span>${esc(k)}</span><i><b style="width:${v.t ? v.i / v.t * 100 : 0}%;background:var(--blue)"></b></i><em>${v.i}/${v.t}</em></div>`).join('');
+    const vacJ = by('jabatan', fl.filter(x => x.status !== 'Terisi')).slice(0, 12);
+    const src = by('sumber', fl.filter(x => x.sumber));
+    box.innerHTML = `
+     <div class="card frm" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${IC('manpower')}<div style="flex:1;min-width:200px"><h3 style="margin:0">Manpower Plant</h3><span class="note">MPP plan vs actual dari bank data PPD Sites · diperbarui ${esc(m.diperbarui)} · tanpa nama karyawan</span></div><button class="btn s" type="button" id="mp-pin">Lihat nama (PIN)</button></div>
+     <div class="kpi"><div class="card"><b>${tot}</b><span>Posisi MPP</span></div><div class="card"><b>${isi}</b><span>Terisi</span></div><div class="card"><b style="color:var(--orgd)">${vac}</b><span>Vacant</span></div><div class="card"><b>${pct}%</b><span>Pemenuhan MPP</span></div></div>
+     <div class="grid2">
+      <div class="card"><h3>Pemenuhan per site</h3>${rowsHtml(sites)}</div>
+      <div class="card"><h3>Per seksi ${sel ? '· ' + esc(sel) : ''}</h3><div class="bar2" style="margin:0 0 6px"><select id="mp-s" aria-label="Site"><option value="">Semua site</option>${sites.map(([k]) => `<option${k===sel?' selected':''}>${esc(k)}</option>`).join('')}</select></div>${rowsHtml(by('seksi', fl))}</div>
+     </div>
+     <div class="grid2" style="margin-top:16px">
+      <div class="card"><h3>Vacant terbanyak per jabatan</h3>${vacJ.length ? `<table><thead><tr><th>Jabatan</th><th style="text-align:right">Vacant</th></tr></thead><tbody>${vacJ.map(([k,v]) => `<tr><td>${esc(k)}</td><td class="n">${v.t}</td></tr>`).join('')}</tbody></table>` : '<p class="note">Tidak ada vacant.</p>'}</div>
+      <div class="card"><h3>Sumber pemenuhan</h3>${src.length ? rowsHtml(src.map(([k,v]) => [k, {t: fl.length, i: v.t}])) : '<p class="note">Belum ada data.</p>'}<p class="note">Kelompok jabatan: ${by('kelompok', fl).map(([k,v]) => esc(k) + ' ' + v.t).join(' · ')}</p></div>
+     </div><div id="mp-names"></div>`;
+    $('#mp-s').onchange = e => { mpSite = e.target.value; show('mp'); };
+    $('#mp-pin').onclick = () => pinAsk('PIN Manpower', async pin => { const d = await ppdCall('mpGetData', [pin]); $('#mp-names').innerHTML = `<div class="card" style="margin-top:16px"><h3>Data karyawan (confidential)</h3>${renderAny(d)}</div>`; });
+  },
+
+  async so(){
+    const m = await mpData();
+    const sites = [...new Set(m.rows.map(x => x.site))];
+    const sel = soSite || sites[0];
+    const list = m.rows.filter(x => x.site === sel);
+    const sek = {}; list.forEach(x => { (sek[x.seksi] = sek[x.seksi] || {}); const j = sek[x.seksi][x.jabatan] = sek[x.seksi][x.jabatan] || {t:0,i:0,g:new Set()}; j.t++; if (x.status === 'Terisi') j.i++; if (x.grade) j.g.add(x.grade); });
+    const lead = list.filter(x => /pimpinan/i.test(x.kelompok));
+    box.innerHTML = `
+     <div class="card frm" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${IC('so')}<div style="flex:1;min-width:200px"><h3 style="margin:0">Struktur Organisasi Plant</h3><span class="note">Susunan jabatan per site dari MPP PPD Sites. Angka = terisi / plan.</span></div><button class="btn s" type="button" id="so-pin">Lihat nama (PIN)</button></div>
+     <div class="tabs" role="tablist">${sites.map(s => `<button role="tab" data-so="${esc(s)}" aria-selected="${s===sel}">${esc(s)}</button>`).join('')}</div>
+     <div class="so2">
+      <div class="sbox top">Plant ${esc(sel)}<small>${list.filter(x=>x.status==='Terisi').length} / ${list.length} posisi</small>${lead.length ? `<small>${[...new Set(lead.map(x => x.jabatan))].map(esc).join(' · ')}</small>` : ''}</div>
+      <div class="scol">${Object.entries(sek).sort((a,b) => Object.keys(b[1]).length - Object.keys(a[1]).length).map(([s, js]) => `<div class="sgrp"><div class="sbox">${esc(s)}</div>${Object.entries(js).sort((a,b) => b[1].t - a[1].t).map(([j, v]) => `<div class="sjob"><span>${esc(j)}${v.g.size ? `<small>${[...v.g].slice(0,4).map(esc).join(', ')}</small>` : ''}</span><b class="${v.i < v.t ? 'vac' : ''}">${v.i}/${v.t}</b></div>`).join('')}</div>`).join('')}</div>
+     </div><div id="so-names"></div>`;
+    box.querySelectorAll('[data-so]').forEach(b => b.onclick = () => { soSite = b.dataset.so; show('so'); });
+    $('#so-pin').onclick = () => pinAsk('PIN Struktur Organisasi', async pin => { const d = await ppdCall('orgGetData', [sel, pin]); $('#so-names').innerHTML = `<div class="card" style="margin-top:16px"><h3>Nama pejabat ${esc(sel)}</h3>${renderAny(d)}</div>`; });
+  },
+
 
   async apr(){
     box.innerHTML = `
@@ -199,10 +277,6 @@ const R = {
     box.querySelectorAll('.foldb').forEach(b => b.onclick = async () => { await show('akt'); const sel = $('#a-fs'); if (sel) { sel.value = b.dataset.site; sel.dispatchEvent(new Event('change')); } });
   },
 
-  async mon(){ linkCards(await ppd(), 'mon_', 'Monitoring', 'Daily Activity, Actual vs Plan, Pengisian LKI, Monitoring Appraisal, Modul Monitoring, dan Dashboard PDC.'); },
-  async mat(){ const d = await ppd(); linkCards(d, 'mat_', 'Training Material', 'Bahan ajar dan modul pelatihan: slide, video, jobsheet, shop manual.'); box.firstElementChild.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${linkBtn(d.link.material,'p')}${linkBtn(d.link.dropmodul)}</div>`); },
-  async rec(){ const d = await ppd(); linkCards(d, 'rec_', 'Recruitment', 'Tracking kandidat mekanik / plant dari BLK, SMK, dan sumber lainnya.'); box.firstElementChild.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${linkBtn(d.link.recruitment,'p')}<a class="btn s" href="${PPD_LAMA}" target="_blank" rel="noopener">Dashboard &amp; input kandidat (PPD Sites) ↗</a></div>`); },
-  async mp(){ soon('Manpower', 'data manpower plant (khusus admin, dengan PIN)', 4); },
 
   async dash(){
     const [pd, agd, kom, trn] = await Promise.all([ppd(), load('Agenda'), load('Kompetensi'), load('TrainingRecord')]);
@@ -216,8 +290,9 @@ const R = {
     const maxS = Math.max(1, ...bySite.map(x => x[1])), maxG = Math.max(1, ...byG.map(x => x[1]));
     const bar = (rows, max, c) => rows.length ? rows.map(([k,n]) => `<div class="br"><span>${esc(k)}</span><i><b style="width:${n/max*100}%;background:${c}"></b></i><em>${n}</em></div>`).join('') : '<p class="note">Belum ada data.</p>';
     const bulan = new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-    box.innerHTML = `
-     <h3>Ringkasan ${esc(bulan)}</h3>
+    const DL = k => pd.link[k];
+    box.innerHTML = `${iconGrid([{ic:'manpower',label:'Manpower Plant',go:'mp'},{ic:'tnd',label:'Training & Development',go:'trn',link:DL('dash_td')},{ic:'mechdev',label:'Mechanic Development',go:'kom',link:DL('dash_md')},{ic:'basicmech',label:'Basic Mechanic',link:DL('dash_bm')},{ic:'instr',label:'Instructors Activity',go:'akt',link:DL('dash_ia')}])}
+     <h3 style="margin-top:22px">Ringkasan ${esc(bulan)}</h3>
      <div class="kpi">
       <div class="card"><b>${now.length}</b><span>Kegiatan instruktur</span></div>
       <div class="card"><b>${sum(now,'jam')}</b><span>Jam teaching · ${(sum(now,'jam')/insN).toFixed(1)} jam/instruktur${tg.jam ? ' · target ' + esc(tg.jam) : ''}</span></div>
@@ -336,6 +411,38 @@ const R = {
   }
 };
 
+let mpSite = '', soSite = '', mpCache = null;
+async function ppdCall(fn, args){
+  const r = await fetch(PPD_API, {method:'POST', body: JSON.stringify({fn, args})});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Gagal'); return j.data;
+}
+async function mpData(){
+  if (mpCache) return mpCache;
+  const d = await ppdCall('mpDashData', []);
+  mpCache = {diperbarui: d.diperbarui, rows: (d.rows || []).map(x => ({id:x[0], site:x[1], seksi:x[2], kelompok:x[3], jabatan:x[4], grade:x[5], status:x[6], sumber:x[7], lokasi:x[8]}))};
+  return mpCache;
+}
+function iconGrid(items, dark){
+  return `<div class="igrid${dark ? ' dark' : ''}">${items.map(it => { const url = it.link && it.link.url; const inner = `${IC(it.ic)}<span>${esc(it.label)}</span>${!url && !it.go ? '<small>belum diatur</small>' : ''}`; return url ? `<a class="ib" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : it.go ? `<button class="ib" data-go="${it.go}">${inner}</button>` : `<div class="ib off">${inner}</div>`; }).join('')}</div>`;
+}
+function renderAny(d){
+  if (d == null) return '<p class="note">Tidak ada data.</p>';
+  if (Array.isArray(d)) {
+    if (!d.length) return '<p class="note">Kosong.</p>';
+    if (Array.isArray(d[0])) return `<div class="scroll"><table><tbody>${d.slice(0,500).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    if (typeof d[0] === 'object') { const ks = [...new Set(d.flatMap(o => Object.keys(o)))].slice(0,12); return `<div class="scroll"><table><thead><tr>${ks.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${d.slice(0,500).map(o => `<tr>${ks.map(k => `<td>${esc(typeof o[k] === 'object' ? JSON.stringify(o[k]) : o[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+    return `<p>${d.map(esc).join(', ')}</p>`;
+  }
+  if (typeof d === 'object') return Object.entries(d).map(([k,v]) => `<h4 style="margin:14px 0 6px">${esc(k)}</h4>${typeof v === 'object' ? renderAny(v) : `<p style="margin:0">${esc(v)}</p>`}`).join('');
+  return `<p>${esc(d)}</p>`;
+}
+function pinAsk(title, fn){
+  const dlg = $('#pind'); $('#pint').textContent = title; $('#pinv').value = ''; $('#pine').textContent = '';
+  try { dlg.showModal(); } catch(e){ dlg.setAttribute('open',''); }
+  $('#pinv').focus();
+  $('#pinf').onsubmit = async e => { e.preventDefault(); const p = $('#pinv').value.trim(); if (!p) return; $('#pine').textContent = 'Memeriksa…'; try { await fn(p); dlg.close(); } catch(err){ $('#pine').textContent = err.message; } };
+  $('#pinx').onclick = () => dlg.close();
+}
 function soon(t, isi, tahap){
   box.innerHTML = `<div class="card frm"><h3>${esc(t)}</h3><p>Menu ini sedang dipindahkan dari PPD Sites lama (tahap ${tahap}): ${esc(isi)}.</p><p class="note">Sementara itu, gunakan PPD Sites lama untuk menu ini.</p><a class="btn p" href="${PPD_LAMA}" target="_blank" rel="noopener">Buka PPD Sites lama ↗</a></div>`;
 }
@@ -374,7 +481,7 @@ renderPublicAgenda();
 /* ---------- Masuk, ganti password, keluar ---------- */
 const dlg = $('#dlg'), er = $('#er'), pwd = $('#pwd');
 function enter(){
-  $('#hi').textContent = 'Selamat datang, ' + (API.user.nama || 'NIK ' + API.user.nik);
+  $('#hi').textContent = 'PPD Sites · ' + (API.user.nama || 'NIK ' + API.user.nik);
   $('#mode').textContent = apiUrl() ? 'Google Sheets' : 'Mode contoh';
   document.body.classList.add('in'); scrollTo(0,0); show('home');
 }

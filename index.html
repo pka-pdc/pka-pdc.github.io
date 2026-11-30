@@ -166,6 +166,24 @@ td.n{text-align:right}
 .lk a{font-weight:700;color:var(--blue);white-space:nowrap}
 .fold{gap:2px}.foldb{background:none;border:0;display:grid;justify-items:center;gap:6px;cursor:pointer;color:inherit;font:inherit}
 .tile2{text-decoration:none}
+/* ikon */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.ib{display:grid;justify-items:center;align-content:start;gap:8px;padding:16px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:700 15px Manrope,sans-serif;text-align:center;text-decoration:none;cursor:pointer;min-height:132px}
+.ib:hover,.ib:focus-visible{border-color:var(--teal);transform:translateY(-2px)}
+.ib svg{width:64px;height:64px;transition:transform .2s}.ib:hover svg{transform:scale(1.08)}
+.ib small{font-weight:600;color:var(--mut);font-size:12px}
+.ib.off{cursor:default;opacity:.6}.ib.off:hover{transform:none;border-color:var(--line)}
+.igrid.dark .ib{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}.igrid.dark .ib small{color:#cfe0f0}
+.hero2 .igrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.br3{grid-template-columns:minmax(90px,140px) minmax(0,1fr) 64px}
+.so2{display:grid;gap:14px}
+.sbox{background:var(--card);border:2px solid var(--blue);border-radius:12px;padding:10px 14px;font-weight:800;text-align:center}
+.sbox small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.sbox.top{background:var(--navy);color:#fff;border-color:var(--navy);max-width:520px;margin:0 auto;width:100%}.sbox.top small{color:#cfe0f0}
+.scol{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.sgrp{display:grid;gap:6px;align-content:start;background:var(--soft);border-radius:14px;padding:10px}
+.sjob{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px}
+.sjob small{display:block;color:var(--mut);font-size:12px}.sjob b{white-space:nowrap;color:var(--blue)}.sjob b.vac{color:var(--orgd)}
 /* install */
 header{padding-top:env(safe-area-inset-top)}
 .inst{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:10px 10px 10px 16px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);width:min(520px,calc(100vw - 24px))}
@@ -303,7 +321,7 @@ header{padding-top:env(safe-area-inset-top)}
  <section class="band">
   <div class="wrap">
    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-    <div><h2 id="hi">Selamat datang</h2><p class="lead" style="margin:0">Area internal PDC · <span class="pill run" id="mode">Mode contoh</span></p></div>
+    <div><h2 id="hi">Selamat datang</h2><p class="lead" style="margin:0">PPD Sites · Plant People Development PT Putera Kontrindo Abadi · <span class="pill run" id="mode">Mode contoh</span></p></div>
     <button class="btn s" id="out">Keluar</button>
    </div>
    <div class="tabs" role="tablist" id="itabs" style="margin-top:22px"></div>
@@ -337,6 +355,16 @@ header{padding-top:env(safe-area-inset-top)}
  </div>
 </dialog>
 
+<dialog id="pind" aria-labelledby="pint">
+ <form class="mb" id="pinf" novalidate>
+  <h2 id="pint" style="font-size:24px">Masukkan PIN</h2>
+  <p class="note" style="margin-top:0">Data ini bersifat confidential dan diperiksa langsung oleh PPD Sites.</p>
+  <label for="pinv">PIN</label><input id="pinv" type="password" inputmode="numeric" autocomplete="off">
+  <div class="err" id="pine" role="alert"></div>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn p" type="submit">Buka</button><button class="btn s" type="button" id="pinx">Batal</button></div>
+ </form>
+</dialog>
+
 <dialog id="pwd" aria-labelledby="pt">
  <form class="mb" id="pf" novalidate>
   <h2 id="pt" style="font-size:24px">Ganti password</h2>
@@ -350,7 +378,7 @@ header{padding-top:env(safe-area-inset-top)}
 
 <dialog id="dlg" aria-labelledby="dt">
  <form class="mb" id="lf" novalidate>
-  <div style="margin-bottom:10px"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg></div><h2 id="dt" style="font-size:26px">Masuk ke akun</h2>
+  <div style="margin-bottom:10px"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg></div><h2 id="dt" style="font-size:26px">Masuk PPD Sites</h2>
   <p class="note" style="margin-top:0">Gunakan NIK sebagai username.</p>
   <label for="nik">NIK</label><input id="nik" inputmode="numeric" autocomplete="username" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
@@ -412,11 +440,12 @@ document.querySelectorAll('.js-install').forEach(b=>b.addEventListener('click',a
 }));
 document.getElementById('iosx').addEventListener('click',()=>iosd.close());
 document.getElementById('instx').addEventListener('click',()=>{inst.classList.remove('on');try{localStorage.setItem('pdc-inst-x','1')}catch(e){}});
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol!=='file:'){let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}
 }
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="app.js"></script>
+<script src="icons.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
