@@ -1,7 +1,7 @@
 // Service worker PDC PKA: selalu ambil versi terbaru dari internet,
 // pakai simpanan hanya saat offline. Naikkan CACHE setiap ada perubahan.
-const CACHE = 'pdc-pka-v7';
-const FILES = ['./', 'index.html', 'app.js', 'icons.js', 'manifest.webmanifest', 'pka-1.jpg', 'pka-2.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'pdc-pka-v8';
+const FILES = ['./', 'version.json', 'index.html', 'app.js', 'icons.js', 'manifest.webmanifest', 'pka-1.jpg', 'pka-2.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -10,7 +10,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => self.clients.matchAll({type: 'window'}))
+    .then(cs => cs.forEach(c => { try { c.navigate(c.url); } catch (e) {} })));
 });
 
 self.addEventListener('fetch', e => {
