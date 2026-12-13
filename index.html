@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='14';
+window.APP_V='15';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -408,7 +408,7 @@ const divs=[
  {k:'OPD',n:'Operation People Development',c:'#26C9B4',app:'opd/',appName:'Observasi Productivity',t:'Operator alat berat',p:['Training dan sertifikasi operator unit','Evaluasi produktivitas & safe operation','Pembinaan operator baru di site']},
  {k:'LPD',n:'Learning People Development',c:'#FF9144',t:'Foreman dan supervisor',p:['Leadership & supervisory training','Pengembangan calon pengawas','Pengelolaan materi & evaluasi training']}
 ];
-document.getElementById('divs').innerHTML=divs.map(d=>`<article class="card div"><div class="ic" style="background:${d.c}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M4 27c1-7 5-10 11-10s10 3 11 10z" fill="#fff" opacity=".85"/></svg></div><h3>${esc(d.k)} · ${esc(d.n)}</h3><p style="margin:0;color:var(--mut)">${esc(d.t)}</p><ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.app?`<a class="btn p" style="margin:0 0 12px;color:#1b1206" href="${esc(d.app)}" target="_blank" rel="noopener">Buka ${esc(d.appName||'aplikasi '+d.k)} ↗</a><br>`:d.soon?`<p class="note" style="margin:0 0 12px">Aplikasi ${esc(d.k)} segera hadir.</p>`:''}<a href="#jobdesc">Lihat jobdesc →</a></article>`).join('');
+document.getElementById('divs').innerHTML=divs.map(d=>`<article class="card div"><div class="ic" style="background:${d.c}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M4 27c1-7 5-10 11-10s10 3 11 10z" fill="#fff" opacity=".85"/></svg></div><h3>${esc(d.k)} · ${esc(d.n)}</h3><p style="margin:0;color:var(--mut)">${esc(d.t)}</p><ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.app?`<a class="btn p" style="margin:0 0 12px;color:#1b1206" href="${esc(d.app)}">Buka ${esc(d.appName||'aplikasi '+d.k)} ↗</a><br>`:d.soon?`<p class="note" style="margin:0 0 12px">Aplikasi ${esc(d.k)} segera hadir.</p>`:''}<a href="#jobdesc">Lihat jobdesc →</a></article>`).join('');
 const ag=[
  {d:'11 Jan 2027',n:'PMDP 2027 · Phase I Introduction',l:'Asrama Haji Palembang · PPD',s:'plan',st:'Rencana'},
  {d:'Des 2026',n:'Rekrutmen PMDP dari SMK mitra',l:'Palembang & Semarang · PPD',s:'run',st:'Berjalan'},
@@ -459,5 +459,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){let rl=false;navig
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="icons.js?v=9"></script>
 <script src="app.js?v=9"></script>
+<!-- pdc-switch: pindah antar aplikasi PDC -->
+<style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
+<div id="pdc-switch" data-here="portal"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">Portal PDC<small>Beranda People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://pka-pdc.github.io/opd/">OPD<small>Observasi Productivity</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
+<script>(function(){var w=document.getElementById('pdc-switch');if(!w)return;var b=w.querySelector('button'),k=w.getAttribute('data-here');w.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-k')===k)a.setAttribute('aria-current','page')});b.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});document.addEventListener('click',function(){w.classList.remove('open');b.setAttribute('aria-expanded','false')})})();</script>
 </body>
 </html>

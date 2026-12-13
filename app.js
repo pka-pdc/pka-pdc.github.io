@@ -603,7 +603,7 @@ async function mpData(){
   return mpCache;
 }
 function iconGrid(items, dark){
-  return `<div class="igrid${dark ? ' dark' : ''}">${items.map(it => { const url = it.link && it.link.url; const inner = `${IC(it.ic)}<span>${esc(it.label)}</span>${!url && !it.go ? '<small>belum diatur</small>' : ''}`; return url ? `<a class="ib" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : it.go ? `<button class="ib" data-go="${it.go}">${inner}</button>` : `<div class="ib off">${inner}</div>`; }).join('')}</div>`;
+  return `<div class="igrid${dark ? ' dark' : ''}">${items.map(it => { const url = it.link && it.link.url; const inner = `${IC(it.ic)}<span>${esc(it.label)}</span>${!url && !it.go ? '<small>belum diatur</small>' : ''}`; return url ? `<a class="ib" href="${esc(url)}"${/^(opd\/|https:\/\/(pka-pdc\.github\.io|ppd-kontrindo-group\.web\.app)\/)/.test(url) ? '' : ' target="_blank" rel="noopener"'}>${inner}</a>` : it.go ? `<button class="ib" data-go="${it.go}">${inner}</button>` : `<div class="ib off">${inner}</div>`; }).join('')}</div>`;
 }
 function renderAny(d){
   if (d == null) return '<p class="note">Tidak ada data.</p>';
