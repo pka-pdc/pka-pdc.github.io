@@ -1,4 +1,4 @@
-/* PDC PKA – area internal (Dashboard, Aktivitas Harian, Agenda, Kompetensi, Pengaturan)
+/* PDC Kontrindo Group – area internal (Dashboard, Aktivitas Harian, Agenda, Kompetensi, Pengaturan)
    Data: Google Sheets lewat Apps Script bila API_URL diisi; kalau kosong, mode contoh di perangkat ini. */
 {
 // Isi dengan URL Web App Apps Script (…/exec) setelah backend dipasang.
@@ -146,8 +146,8 @@ const R = {
     ], true)}</div>
     <h3 style="margin:26px 0 12px">Menu lainnya</h3>${iconGrid([
       {ic:'mechdev', label:'Aplikasi PPD Kontrindo', link:{url:'https://ppd-kontrindo-group.web.app/'}},
-      {ic:'gauge', label:'Observasi Productivity (OPD)', link:{url:'opd/'}},
-      {ic:'instr', label:'LPD Kontrindo Group', link:{url:'lpd/'}},
+      {ic:'gauge', label:'OPD Kontrindo Group', link:{url:'https://opd-kontrindo-group.web.app/'}},
+      {ic:'instr', label:'LPD Kontrindo Group', link:{url:'https://lpd-kontrindo-group.web.app/'}},
       {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
       {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
     ])}`;
@@ -604,7 +604,7 @@ async function mpData(){
   return mpCache;
 }
 function iconGrid(items, dark){
-  return `<div class="igrid${dark ? ' dark' : ''}">${items.map(it => { const url = it.link && it.link.url; const inner = `${IC(it.ic)}<span>${esc(it.label)}</span>${!url && !it.go ? '<small>belum diatur</small>' : ''}`; return url ? `<a class="ib" href="${esc(url)}"${/^((opd|lpd)\/|https:\/\/(pka-pdc\.github\.io|ppd-kontrindo-group\.web\.app)\/)/.test(url) ? '' : ' target="_blank" rel="noopener"'}>${inner}</a>` : it.go ? `<button class="ib" data-go="${it.go}">${inner}</button>` : `<div class="ib off">${inner}</div>`; }).join('')}</div>`;
+  return `<div class="igrid${dark ? ' dark' : ''}">${items.map(it => { const url = it.link && it.link.url; const inner = `${IC(it.ic)}<span>${esc(it.label)}</span>${!url && !it.go ? '<small>belum diatur</small>' : ''}`; return url ? `<a class="ib" href="${esc(url)}"${/^((opd|lpd)\/|https:\/\/(pka-pdc\.github\.io|(ppd|opd|lpd)-kontrindo-group\.web\.app)\/)/.test(url) ? '' : ' target="_blank" rel="noopener"'}>${inner}</a>` : it.go ? `<button class="ib" data-go="${it.go}">${inner}</button>` : `<div class="ib off">${inner}</div>`; }).join('')}</div>`;
 }
 function renderAny(d){
   if (d == null) return '<p class="note">Tidak ada data.</p>';

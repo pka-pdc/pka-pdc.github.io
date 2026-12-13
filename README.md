@@ -1,4 +1,4 @@
-# PDC PKA – aplikasi web (PWA)
+# PDC Kontrindo Group – aplikasi web (PWA)
 
 Portal People Development Center PT Putera Kontrindo Abadi yang bisa dipasang di HP dan laptop.
 
