@@ -1,0 +1,39 @@
+/* Shell bersama aplikasi divisi PDC (OPD, LPD), mengikuti tampilan PPD Kontrindo Group. */
+:root{--pka-b:#025597;--pka-dark:#023e70;--pka-o:#fe6b03;--pka-t:#26C9B4}
+body.kg{font-family:Barlow,Manrope,system-ui,sans-serif}
+.kg-top{background:#fff;color:#10161c;border-bottom:1px solid #d9dee3;position:sticky;top:0;z-index:50}
+.kg-in{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.kg-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#10161c;font:600 22px/1 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.01em}
+.kg-brand b{color:var(--pka-b);font-weight:700}
+.kg-brand span{color:#3a4043;font-weight:500}
+.kg-nav{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.kg-nav::-webkit-scrollbar{display:none}
+.kg-nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 10px 9px;font:600 15px Barlow,sans-serif;color:#10161c;cursor:pointer;white-space:nowrap}
+.kg-nav button[aria-selected=true]{color:var(--pka-b);border-bottom-color:var(--pka-o)}
+.kg-nav button:hover{color:var(--pka-b)}
+.kg-who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#3a4043}
+.kg-who a{color:var(--pka-b);font-weight:600}
+.kg-who .btn{min-height:36px;padding:0 14px}
+.kg-hero{text-align:center;padding:42px 16px 36px;background:#f3f5f7}
+.kg-logos{display:flex;justify-content:center;gap:18px;align-items:center;margin-bottom:14px}
+.kg-title{font:700 clamp(36px,6.4vw,66px)/1 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.02em;color:#10161c;margin:0}
+.kg-line{display:flex;justify-content:center;gap:0;margin:16px auto 12px;width:180px;height:4px;border-radius:2px;overflow:hidden}
+.kg-line i{flex:1}.kg-line i:nth-child(1){background:var(--pka-t)}.kg-line i:nth-child(2){background:var(--pka-b)}.kg-line i:nth-child(3){background:var(--pka-o)}
+.kg-sub{color:#4a5560;font-size:17px;margin:0}
+.kg-band{background:linear-gradient(180deg,var(--pka-b),var(--pka-dark));color:#fff;padding:26px 16px 34px}
+.kg-band h3{text-align:center;font:700 18px 'Barlow Semi Condensed',Barlow,sans-serif;letter-spacing:.14em;margin:0 0 22px;color:#fff}
+.kg-rounds{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 12px}
+.kg-round{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:#fff;background:none;border:0;cursor:pointer;font:600 15px Barlow,sans-serif;text-align:center;padding:4px}
+.kg-round .circ{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .15s}
+.kg-round:hover .circ{transform:translateY(-3px)}
+.kg-round svg{width:48px;height:48px}
+.kg-band.light{background:#fff;color:#10161c}
+.kg-band.light h3{color:var(--pka-dark)}
+.kg-band.light .kg-round{color:#10161c}
+.kg-band.light .kg-round .circ{background:#eef4fa;box-shadow:none;border:1px solid #d9dee3}
+.kg-foot{background:var(--pka-dark);color:#cfe0f0;text-align:center;font-size:12px;font-weight:600;padding:8px;letter-spacing:.04em}
+.kg-main{max-width:1240px;margin:0 auto;padding:20px 16px 70px}
+.kg-page-h{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.kg-page-h h2{font:700 28px 'Barlow Semi Condensed',Barlow,sans-serif;margin:0;color:#10161c}
+@media (max-width:760px){.kg-nav{order:3;flex-basis:100%}.kg-who{margin-left:auto}.kg-brand{font-size:19px}.kg-round .circ{width:70px;height:70px}.kg-round svg{width:40px;height:40px}}
+@media print{.kg-top,.kg-foot,#pdc-switch,.noprint{display:none!important}.kg-main{padding:0}}
