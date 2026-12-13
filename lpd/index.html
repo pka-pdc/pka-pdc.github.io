@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#023e70">
+<title>LPD Kontrindo Group · Learning People Development</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../core/kg.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1622);--card:light-dark(#fff,#10202f);--soft:light-dark(#eef4fa,#122235);--ink:light-dark(#0f1b2a,#e8f0f8);--mut:light-dark(#4a5a6d,#9fb2c6);--line:light-dark(#d5e0eb,#21364d);--blue:#15689A;--navy:#0B3F60;--teal:#26C9B4;--tealD:#0b8a7a;--org:#FF9144;--orgd:#E8701F;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer;text-decoration:none}
+.p{background:var(--org);color:#1b1206}.p:hover{background:var(--orgd);color:#fff}
+.s{background:transparent;border:2px solid currentColor}
+.t{background:var(--teal);color:#062b26}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--red);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card h3{font-size:16px;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#062b26}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
+.fg .w2{grid-column:span 2}.fg .w4{grid-column:1/-1}
+@media(max-width:820px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi .card{margin:0;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--blue);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.br i{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:block}.br i b{display:block;height:100%;border-radius:6px}
+.br em{font-style:normal;font-weight:800;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:13px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.open{background:#ffe8d6;color:#9a4a10}.close{background:#d4f4ef;color:#0b6e62}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
+main{padding:20px 16px 70px}
+body.is-home #main{max-width:none;padding:0}body.is-home #msg{display:none}
+.row-act{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);margin:2px 4px 2px 0}
+.hav{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px}
+.hav .ax{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--mut)}
+.hav .cell{border-radius:12px;padding:12px;min-height:120px;border:1px solid var(--line)}
+.hav .cell h4{margin:0 0 4px;font-size:15px}.hav .cell .n{font:800 28px/1 Manrope,sans-serif}
+.hav .cell ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+.hav .xl{grid-column:2/-1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-weight:800;font-size:13px;color:var(--mut)}
+.c-star{background:#d9f4ec}.c-prom{background:#e3eefb}.c-solid{background:#eef1f4}.c-sleep{background:#fff1dd}.c-unfit{background:#fde3e1}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.prog b{display:block;height:100%;background:var(--teal)}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(920px,96vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,35,.55)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-h h2{font-size:19px;flex:1}.dlg-b{padding:4px 18px 18px;max-height:75vh;overflow:auto}
+.lst textarea{min-height:120px}
+/* Lembar job description (cetak) */
+.jd{background:#fff;color:#000;font:13px/1.45 Arial,sans-serif;max-width:800px;margin:0 auto;padding:24px;border:1px solid #ccc}
+.jd h1{text-align:center;font-size:20px;letter-spacing:.06em;margin:0}
+.jd .meta{text-align:center;margin:4px 0 14px}
+.jd h3{font-size:14px;margin:16px 0 6px;background:#e7eef5;padding:4px 8px}
+.jd table{font-size:13px}.jd td,.jd th{border:1px solid #888;padding:5px 7px;color:#000}.jd th{background:#d9e2ea;color:#000}
+.jd .sign{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:10px}.jd .sign div{border:1px solid #888;padding:6px 6px 52px}
+@media print{body{background:#fff}.kg-top,.kg-foot,#msg,.noprint{display:none!important}.jd{border:0;padding:0}main{padding:0}}
+</style>
+</head>
+<body class="kg">
+<header class="kg-top"><div class="kg-in">
+ <a class="kg-brand" href="./" aria-label="LPD Kontrindo Group, beranda"><svg width="34" height="26" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg><b>LPD</b><span>KONTRINDO GROUP</span></a>
+ <nav class="kg-nav" role="tablist" id="tabs" aria-label="Menu LPD"></nav>
+ <div class="kg-who" id="who"></div>
+</div></header>
+<main class="wrap" id="main">
+ <div class="card" id="login" hidden>
+  <h2>Masuk</h2>
+  <p class="note" style="margin-top:0">Gunakan NIK dan password yang sama dengan portal PDC.</p>
+  <form id="lf" style="max-width:420px">
+   <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
+   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+   <p class="err" id="le" role="alert"></p>
+   <button class="btn p" type="submit">Masuk</button>
+  </form>
+ </div>
+ <div id="app" hidden>
+  <p class="note" id="msg" role="status" style="margin:0 0 12px"></p>
+  <div id="view"></div>
+ </div>
+</main>
+<dialog id="dlg"><div class="dlg-h"><h2 id="dlg-t"></h2><button class="btn s sm" type="button" id="dlg-x">Tutup</button></div><div class="dlg-b" id="dlg-b"></div></dialog>
+<footer class="kg-foot">© Muhammad Khoirul Umam Attamimi · People Development Center PKA</footer>
+
+<script>
+{
+/* ================= Konfigurasi ================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWVSYTTgiV6NaD-kezYQTdzgQzVIspfk1vznREOU49cOsE/exec';
+const DEMO = /[?&]demo\b/.test(location.search);
+const SITES = ['HO','TRA','BEI','MME','BGG','BMP','WKA-HAULING'];
+const DOC_KAT = ['SOP','IK','Form','Template','Panduan','Materi'];
+const PROGRAMS = [
+  ['PSDP','Plant Staff Development Program','Fresh graduate S1 disiapkan menjadi staff Plant: Planner, Tyre Foreman, Foreman, Admin, MCC, Tool Keeper (tidak termasuk Supervisor).'],
+  ['FGDP','Fresh Graduate Development Program','Pengembangan lulusan baru di luar Plant sesuai kebutuhan departemen.'],
+  ['Calon Foreman','Program calon Foreman','Mekanik / operator senior bertalenta yang disiapkan menjadi Foreman.'],
+  ['Calon Supervisor','Program calon Supervisor','Foreman bertalenta yang disiapkan menjadi Supervisor.'],
+  ['Calon Section Head','Program calon Section Head','Supervisor bertalenta yang disiapkan menjadi Section Head.'],
+  ['MDP','Mechanic Development Program','Jalur pengembangan mekanik Level 1–3.'],
+  ['Spotlight','Spotlight Talent','Talent Star dari HAV mapping dengan penugasan khusus.'],
+  ['Instruktur','Training Instructor Program (TIP)','Pembekalan instruktur PDC: TIP #1–#11.']
+];
+const PSDP_POS = ['Planner','Tyre Foreman','Foreman','Admin','MCC','Tool Keeper'];
+// Kurikulum materi pembelajaran. File-nya disimpan di register Dokumen (kategori Materi, nomor = kode).
+const MATERI = [
+  ['TIP-01','Miss Operation & Productivity Awareness','Instruktur','Tugas pokok instruktur, miss operation vs good operation, kesadaran produktivitas.'],
+  ['TIP-02','Communication & Interpersonal Skill','Instruktur','Komunikasi level 3: berempati dan menangkap pesan verbal maupun non verbal.'],
+  ['TIP-03','Develop Oneself, People Development, Planning & Organizing','Instruktur','Mengembangkan diri dengan sumber daya organisasi (level 3), mengembangkan orang, merencanakan dan mengorganisasi.'],
+  ['TIP-04','Leadership Skill','Instruktur','Kepemimpinan level 2: mendorong dan memotivasi tim.'],
+  ['TIP-05','Maintenance Knowledge & Tyre Condition Analysis','Instruktur, Tyre Foreman','Definisi, tujuan dan klasifikasi maintenance; fungsi dan bagian tyre; analisa kondisi tyre.'],
+  ['TIP-06','(materi belum tersedia)','Instruktur',''],
+  ['TIP-07','Continuous Improvement','Instruktur, Planner, MCC','Mindset dan metode perbaikan berkelanjutan.'],
+  ['TIP-08','(materi belum tersedia)','Instruktur',''],
+  ['TIP-09','Operational Excellent, Cost Awareness, Tugas & Tanggung Jawab Pengawas Operasional','Instruktur, Foreman','Produktivitas, effective working hours, kesadaran biaya, peran pengawas operasional.'],
+  ['TIP-10','(materi belum tersedia)','Instruktur',''],
+  ['TIP-11','Fungsi dan Peran Instruktur','Instruktur','Jiwa mengajar, melatih, menyiapkan bahan latihan dan membuat laporan akhir pelatihan.'],
+  ['ML-01','Managerial Leadership – Work Load Analysis','Calon Foreman / Supervisor / Section Head','Struktur organisasi, SDM, motivasi, perencanaan & pengarahan (KPI), prinsip manajemen, analisa beban kerja (FTE).']
+];
+// Usulan korelasi PSDP: materi yang dianjurkan per posisi tujuan.
+const PSDP_MATERI = {Planner:['TIP-03','TIP-07','TIP-05','ML-01'], 'Tyre Foreman':['TIP-05','TIP-04','TIP-01','TIP-09'], Foreman:['TIP-02','TIP-04','TIP-09','ML-01'], Admin:['TIP-02','TIP-03'], MCC:['TIP-02','TIP-07','TIP-03'], 'Tool Keeper':['TIP-02','TIP-07']};
+const HAVK = {
+  'Star':['c-star','Performa tinggi, potensi tinggi','Jalur percepatan karier, Spotlight, penugasan proyek, mentoring oleh atasan dua tingkat.'],
+  'Promotable':['c-prom','Siap dikembangkan ke level berikutnya','Masuk program calon (Foreman/Supervisor/SH), IDP 70% penugasan.'],
+  'Solid contributor':['c-solid','Performa tinggi, potensi rendah','Pertahankan di posisi, perdalam keahlian teknis, jadikan coach.'],
+  'Sleeping tiger':['c-sleep','Potensi ada, performa belum keluar','Coaching, cari penyebab performa (4M1E/motivasi), target jangka pendek.'],
+  'Unfit':['c-unfit','Performa dan potensi rendah','Performance Improvement Plan, evaluasi penempatan.']
+};
+function havKat(perf, pot){
+  const hi = num(perf) >= 3.5, p = num(pot) >= 3.5 ? 2 : num(pot) >= 2.5 ? 1 : 0;
+  return hi ? ['Solid contributor','Promotable','Star'][p] : ['Unfit','Sleeping tiger','Promotable'][p];
+}
+
+/* ================= Utilitas ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => +String(v ?? '').replace(',', '.') || 0;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => ymd(new Date());
+const fmtD = s => { const d = new Date(String(s).slice(0,10)+'T00:00:00'); return isNaN(d) ? (s || '') : d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
+const ss = { get(k){ try{ return JSON.parse(sessionStorage.getItem(k)||'null') }catch(e){ return null } }, set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const ls = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const flash = (t, bad) => { const m = $('#msg'); m.textContent = t; m.style.color = bad ? 'var(--red)' : ''; };
+const opts = (a, sel) => a.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}"${x[0]===sel?' selected':''}>${esc(x[1])}</option>` : `<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const fld = (id, lbl, inp, cls) => `<div${cls ? ` class="${cls}"` : ''}><label for="${id}">${lbl}</label>${inp}</div>`;
+const J = v => { try { const x = JSON.parse(v || 'null'); return x == null ? null : x; } catch(e){ return null; } };
+const lines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
+const safeUrl = u => /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+
+/* ================= Data ================= */
+const Local = {
+  async call(a, d){
+    const k = 'lpd-demo-' + d.sheet;
+    if (a === 'login') return {token:'demo', nik:d.nik, nama:'Admin Demo', role:'admin', site:'HO'};
+    if (a === 'list') return ls.get(k, SEED[d.sheet] ? SEED[d.sheet]() : []);
+    const cur = ls.get(k, SEED[d.sheet] ? SEED[d.sheet]() : []);
+    if (a === 'add') { const r = {...d.row, id: Date.now().toString(36), nik:'demo', nama:'Admin Demo', dibuat:new Date().toISOString()}; ls.set(k, [...cur, r]); return r; }
+    if (a === 'update') { ls.set(k, cur.map(r => r.id === d.id ? {...r, ...d.patch} : r)); return true; }
+    if (a === 'remove') { ls.set(k, cur.filter(r => r.id !== d.id)); return true; }
+    return true;
+  }
+};
+const SEED = {
+  Dokumen: () => [
+    {id:'d1',kategori:'SOP',nomor:'PKA-PLT-SOP-001',judul:'Contoh: SOP Pelaksanaan Training',divisi:'PDC',departemen:'Plant',revisi:'0',tanggal:today(),link:'',status:'Draft'},
+    {id:'d2',kategori:'IK',nomor:'PKA-PLT-IK-001',judul:'Contoh: IK Pengukuran Tekanan Ban',divisi:'PDC',departemen:'Plant',revisi:'0',tanggal:today(),link:'',status:'Draft'}],
+  HAV: () => [
+    {id:'h1',periode:'2026',nikk:'C-001',namak:'Contoh Karyawan A',jabatan:'Mechanic',site:'TRA',perf:4.2,pot:4,kategori:'Star'},
+    {id:'h2',periode:'2026',nikk:'C-002',namak:'Contoh Karyawan B',jabatan:'Foreman',site:'BGG',perf:3.8,pot:2,kategori:'Solid contributor'},
+    {id:'h3',periode:'2026',nikk:'C-003',namak:'Contoh Karyawan C',jabatan:'Mechanic',site:'TRA',perf:3,pot:3,kategori:'Sleeping tiger'}],
+  IDP: () => [{id:'i1',nikk:'C-001',namak:'Contoh Karyawan A',jabatan:'Mechanic',site:'TRA',hav:'Star',aktivitas:'Memimpin perbaikan backlog unit DT',tipe:'70 (penugasan)',target:today(),status:'Berjalan',catatan:''}],
+  ProgramLPD: () => [{id:'p1',program:'PSDP',batch:'2027-1',nikk:'C-010',namak:'Contoh Peserta',posisi:'Planner',site:'TRA',mulai:today(),selesai:'',status:'Berjalan',nilai:'',catatan:''}],
+  JobDesc: () => []
+};
+const API = {
+  token: ss.get('pdc-token') || '', user: ss.get('pdc-user'),
+  save(){ ss.set('pdc-token', this.token); ss.set('pdc-user', this.user); },
+  async call(action, d = {}){
+    if (DEMO) return Local.call(action, d);
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({action, token:this.token, ...d})});
+    const j = await r.json();
+    if (!j.ok) { if (j.error === 'SESSION') { logout(); throw new Error('Sesi habis, silakan masuk lagi.'); } throw new Error(j.error || 'Gagal'); }
+    return j.data;
+  }
+};
+const role = () => String(API.user?.role || '').toLowerCase();
+const isAdmin = () => DEMO || role() === 'admin';
+const canWrite = () => DEMO || role() !== 'manajemen';
+const lockSite = () => role() === 'instruktur' && SITES.includes(String(API.user?.site || '').toUpperCase()) && String(API.user?.site).toUpperCase() !== 'HO';
+const defSite = () => { const s = String(API.user?.site || '').toUpperCase(); return SITES.includes(s) ? s : 'TRA'; };
+const siteFld = id => fld(id, 'Site', lockSite() ? `<input id="${id}" value="${esc(defSite())}" readonly>` : `<select id="${id}">${opts(SITES.filter(s => s !== 'HO'), defSite())}</select>`);
+const list = async s => (await API.call('list', {sheet:s})).map(r => ({...r, tanggal: r.tanggal ? String(r.tanggal).slice(0,10) : r.tanggal}));
+
+/* ================= Kerangka ================= */
+const VIEWS = [['home','Home'],['jd','Job Description'],['dok','SOP & IK'],['form','Form & Dokumen'],['materi','Materi Pembelajaran'],['hav','HAV Mapping'],['idp','IDP'],['prog','Program & Training'],['dash','Dashboard LPD']];
+let view = 'home';
+const box = () => $('#view');
+function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+async function show(v){
+  view = v; tabs(); flash(''); document.body.classList.toggle('is-home', v === 'home'); scrollTo(0, 0);
+  box().innerHTML = '<p class="note">Memuat…</p>';
+  try { await R[v](); } catch(e){ box().innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+const dlg = $('#dlg');
+function openDlg(title, html){ $('#dlg-t').textContent = title; $('#dlg-b').innerHTML = html; dlg.showModal(); }
+$('#dlg-x').onclick = () => dlg.close();
+const head = (t, sub, btn) => `<div class="kg-page-h"><h2>${t}</h2>${btn || ''}</div>${sub ? `<p class="note" style="margin-top:-8px">${sub}</p>` : ''}`;
+async function del(sheet, id, again){ if (!confirmDel()) return; try { await API.call('remove', {sheet, id}); flash('Dihapus.'); again(); } catch(e){ flash(e.message, 1); } }
+let delArm = 0; function confirmDel(){ const n = Date.now(); if (n - delArm < 4000) { delArm = 0; return true; } delArm = n; flash('Tekan hapus sekali lagi untuk konfirmasi.', 1); return false; }
+
+const ICO = {
+ jd:'<rect x="10" y="6" width="28" height="36" rx="3" fill="none" stroke="#025597" stroke-width="3"/><circle cx="24" cy="17" r="5" fill="#fe6b03"/><path d="M16 32h16M16 37h10" stroke="#025597" stroke-width="3"/>',
+ dok:'<path d="M12 6h18l8 8v28H12z" fill="none" stroke="#025597" stroke-width="3"/><path d="M18 22h14M18 28h14M18 34h9" stroke="#fe6b03" stroke-width="3"/>',
+ form:'<rect x="8" y="8" width="32" height="32" rx="3" fill="none" stroke="#025597" stroke-width="3"/><path d="M14 18l4 4 7-8M14 32l4 4 7-8" stroke="#fe6b03" stroke-width="3" fill="none"/><path d="M29 20h6M29 34h6" stroke="#025597" stroke-width="3"/>',
+ materi:'<path d="M6 12c6-3 12-3 18 1 6-4 12-4 18-1v26c-6-3-12-3-18 1-6-4-12-4-18-1z" fill="none" stroke="#025597" stroke-width="3"/><path d="M24 13v26" stroke="#fe6b03" stroke-width="3"/>',
+ hav:'<rect x="6" y="6" width="11" height="11" fill="#26C9B4"/><rect x="19" y="6" width="11" height="11" fill="#025597"/><rect x="32" y="6" width="11" height="11" fill="#fe6b03"/><rect x="6" y="19" width="11" height="11" fill="#025597"/><rect x="19" y="19" width="11" height="11" fill="#26C9B4"/><rect x="32" y="19" width="11" height="11" fill="#025597"/><rect x="6" y="32" width="11" height="11" fill="#fe6b03"/><rect x="19" y="32" width="11" height="11" fill="#025597"/><rect x="32" y="32" width="11" height="11" fill="#26C9B4"/>',
+ idp:'<path d="M8 40l10-12 8 6 14-20" stroke="#025597" stroke-width="3" fill="none"/><circle cx="40" cy="14" r="4" fill="#fe6b03"/>',
+ prog:'<path d="M6 14l18-8 18 8-18 8z" fill="#025597"/><path d="M13 19v10c0 4 22 4 22 0V19l-11 5z" fill="#fe6b03"/>',
+ dash:'<rect x="7" y="26" width="7" height="14" fill="#025597"/><rect x="20" y="16" width="7" height="24" fill="#fe6b03"/><rect x="33" y="8" width="7" height="32" fill="#26C9B4"/>',
+ portal:'<path d="M8 22L24 9l16 13v18H8z" fill="none" stroke="#025597" stroke-width="3"/><rect x="20" y="28" width="8" height="12" fill="#fe6b03"/>',
+ ppd:'<circle cx="24" cy="16" r="7" fill="#025597"/><path d="M10 40c2-9 8-13 14-13s12 4 14 13z" fill="#fe6b03"/>',
+ opd:'<path d="M4 18h24l6 8h10v10H4z" fill="#025597"/><path d="M6 10h20l2 8H4z" fill="#fe6b03"/><circle cx="12" cy="38" r="4" fill="#023e70"/><circle cx="36" cy="38" r="4" fill="#023e70"/>'
+};
+const svg = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[k]}</svg>`;
+const round = (k, label, href) => href ? `<a class="kg-round" href="${href}"><span class="circ">${svg(k)}</span><b>${label}</b></a>` : `<button class="kg-round" type="button" data-go="${k}"><span class="circ">${svg(k)}</span><b>${label}</b></button>`;
+
+const R = {};
+R.home = () => {
+  box().innerHTML = `<section class="kg-hero">
+    <div class="kg-logos"><svg width="64" height="48" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg></div>
+    <h1 class="kg-title">LPD KONTRINDO GROUP</h1><div class="kg-line"><i></i><i></i><i></i></div>
+    <p class="kg-sub">Learning People Development · Dokumen, Talent HAV &amp; Program Pengembangan</p></section>
+   <section class="kg-band"><h3>DOKUMEN &amp; PEMBELAJARAN</h3><div class="kg-rounds">
+    ${round('jd','Job Description')}${round('dok','SOP & IK')}${round('form','Form & Dokumen')}${round('materi','Materi Pembelajaran')}
+   </div></section>
+   <section class="kg-band" style="background:linear-gradient(180deg,#023e70,#012a4c)"><h3>TALENT &amp; PROGRAM</h3><div class="kg-rounds">
+    ${round('hav','HAV Mapping')}${round('idp','IDP')}${round('prog','Program & Training')}${round('dash','Dashboard LPD')}
+   </div></section>
+   <section class="kg-band light"><h3>APLIKASI PDC</h3><div class="kg-rounds">
+    ${round('portal','Portal PDC','../')}${round('ppd','PPD Kontrindo','https://ppd-kontrindo-group.web.app/')}${round('opd','OPD Kontrindo','../opd/')}
+   </div></section>`;
+  box().querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+};
+
+/* ================= Register dokumen (SOP, IK, Form, dll.) ================= */
+async function docView(kats, title, sub){
+  const all = (await list('Dokumen')).filter(r => kats.includes(r.kategori));
+  box().innerHTML = head(title, sub, isAdmin() ? '<button class="btn p sm" id="d-add" type="button">+ Tambah dokumen</button>' : '') + `
+   <div class="card"><div class="bar"><select id="d-k"><option value="">Semua jenis</option>${opts(kats)}</select><select id="d-s"><option value="">Semua status</option>${opts(['Aktif','Draft','Obsolete'])}</select><input id="d-q" placeholder="Cari nomor / judul"></div>
+   <div class="scroll"><table><thead><tr><th>Jenis</th><th>Nomor</th><th>Judul</th><th>Departemen</th><th>Rev.</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody id="d-body"></tbody></table></div></div>`;
+  const draw = () => {
+    const k = $('#d-k').value, st = $('#d-s').value, q = $('#d-q').value.toLowerCase();
+    const a = all.filter(r => (!k || r.kategori === k) && (!st || r.status === st) && (!q || (r.nomor + ' ' + r.judul).toLowerCase().includes(q)));
+    $('#d-body').innerHTML = a.map(r => `<tr><td><span class="tag">${esc(r.kategori)}</span></td><td>${esc(r.nomor)}</td><td><b>${esc(r.judul)}</b></td><td>${esc(r.departemen)}</td><td>${esc(r.revisi)}</td><td>${fmtD(r.tanggal)}</td><td>${esc(r.status)}</td>
+      <td class="row-act">${safeUrl(r.link) ? `<a class="btn t sm" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">Buka</a>` : ''}${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada dokumen.</td></tr>';
+    $('#d-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('Dokumen', b.dataset.del, () => docView(kats, title, sub)));
+  };
+  ['#d-k','#d-s','#d-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#d-add')) $('#d-add').onclick = () => {
+    openDlg('Tambah dokumen', `<form id="df"><div class="fg">
+      ${fld('df-k','Jenis',`<select id="df-k">${opts(kats)}</select>`)}
+      ${fld('df-n','Nomor dokumen',`<input id="df-n" required placeholder="mis. PKA-PLT-SOP-001">`)}
+      ${fld('df-j','Judul',`<input id="df-j" required>`,'w2')}
+      ${fld('df-dv','Divisi',`<select id="df-dv">${opts(['PDC','PPD','OPD','LPD','Plant','HRGA','Operation','SHE'])}</select>`)}
+      ${fld('df-dp','Departemen',`<input id="df-dp" value="Plant">`)}
+      ${fld('df-r','Revisi',`<input id="df-r" value="0">`)}
+      ${fld('df-t','Tanggal berlaku',`<input id="df-t" type="date" value="${today()}">`)}
+      ${fld('df-l','Link file (Google Drive / SharePoint, https)',`<input id="df-l" type="url" placeholder="https://drive.google.com/…">`,'w4')}
+      ${fld('df-s','Status',`<select id="df-s">${opts(['Aktif','Draft','Obsolete'])}</select>`)}
+      ${fld('df-p','Pemilik proses',`<input id="df-p">`)}
+     </div><p class="err" id="df-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+    $('#df').onsubmit = async e => { e.preventDefault();
+      const row = {kategori:$('#df-k').value, nomor:$('#df-n').value.trim(), judul:$('#df-j').value.trim(), divisi:$('#df-dv').value, departemen:$('#df-dp').value, revisi:$('#df-r').value, tanggal:$('#df-t').value, link:safeUrl($('#df-l').value), status:$('#df-s').value, pemilik:$('#df-p').value};
+      if ($('#df-l').value && !row.link) { $('#df-e').textContent = 'Link harus diawali https://'; return; }
+      try { await API.call('add', {sheet:'Dokumen', row}); dlg.close(); flash('Dokumen tersimpan ✓'); docView(kats, title, sub); } catch(err){ $('#df-e').textContent = err.message; } };
+  };
+}
+R.dok = () => docView(['SOP','IK'], 'SOP & Instruksi Kerja', 'SOP mengatur alur proses antar fungsi; IK (Instruksi Kerja) mengatur langkah kerja satu pekerjaan. Klik Buka untuk melihat file.');
+R.form = () => docView(['Form','Template','Panduan'], 'Form & Dokumen', 'Formulir, template dan panduan yang dipakai di kegiatan PDC.');
+
+/* ================= Materi pembelajaran ================= */
+R.materi = async () => {
+  const docs = (await list('Dokumen')).filter(r => r.kategori === 'Materi');
+  const file = kode => docs.find(r => String(r.nomor).toUpperCase() === kode);
+  box().innerHTML = head('Materi Pembelajaran', 'Kurikulum Training Instructor Program (TIP) dan Managerial Leadership. File materi disimpan di Google Drive PDC dan dicatat di register dokumen (jenis Materi, nomor = kode).', isAdmin() ? '<button class="btn p sm" id="m-add" type="button">+ Tautkan file materi</button>' : '') +
+   `<div class="kpi"><div class="card"><b>${MATERI.filter(m => !m[1].startsWith('(')).length}</b><span>Modul tersedia</span></div><div class="card"><b>${MATERI.filter(m => file(m[0]) && safeUrl(file(m[0]).link)).length}</b><span>Modul dengan file</span></div><div class="card"><b>${MATERI.filter(m => m[1].startsWith('(')).length}</b><span>Modul belum ada materi</span></div></div>
+   <div class="card"><div class="scroll"><table><thead><tr><th>Kode</th><th>Modul</th><th>Peserta</th><th>Isi pokok</th><th>File</th></tr></thead><tbody>
+   ${MATERI.map(([k,t,p,d]) => { const f = file(k), u = f && safeUrl(f.link); return `<tr><td><b>${k}</b></td><td>${esc(t)}</td><td>${esc(p)}</td><td class="note">${esc(d)}</td><td>${u ? `<a class="btn t sm" href="${esc(u)}" target="_blank" rel="noopener">Buka</a>` : '<span class="note">belum ditautkan</span>'}</td></tr>`; }).join('')}
+   </tbody></table></div></div>`;
+  if ($('#m-add')) $('#m-add').onclick = () => {
+    openDlg('Tautkan file materi', `<form id="mf">${fld('mf-k','Modul',`<select id="mf-k">${opts(MATERI.map(m => [m[0], m[0] + ' · ' + m[1]]))}</select>`)}${fld('mf-l','Link file (https)',`<input id="mf-l" type="url" required placeholder="https://drive.google.com/…">`)}<p class="err" id="mf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+    $('#mf').onsubmit = async e => { e.preventDefault(); const k = $('#mf-k').value, m = MATERI.find(x => x[0] === k), link = safeUrl($('#mf-l').value);
+      if (!link) { $('#mf-e').textContent = 'Link harus diawali https://'; return; }
+      try { const old = file(k); if (old) await API.call('update', {sheet:'Dokumen', id:old.id, patch:{link}}); else await API.call('add', {sheet:'Dokumen', row:{kategori:'Materi', nomor:k, judul:m[1], divisi:'LPD', departemen:'PDC', revisi:'0', tanggal:today(), link, status:'Aktif'}}); dlg.close(); R.materi(); } catch(err){ $('#mf-e').textContent = err.message; } };
+  };
+};
+
+/* ================= Job description ================= */
+const JD_SEC = [['tugas','4. Tugas dan tanggung jawab','Satu baris = satu tugas. Pisahkan hasil kerja dengan " | ", mis. Memastikan availability unit | Availability sesuai target'],
+  ['hubungan','5. Hubungan kerja','Satu baris = satu pihak. Format: Pihak | Sifat hubungan'],
+  ['perlengkapan','7. Perlengkapan kerja','Satu baris = satu perlengkapan'],
+  ['kualifikasi','8. Kualifikasi','Satu baris = satu syarat. Format: Aspek | Syarat (mis. Pendidikan | D3/S1 Teknik Mesin)'],
+  ['soft','9. Soft competencies','Format: Kompetensi | Level'],
+  ['technical','9. Technical competencies','Format: Kompetensi | Level'],
+  ['training','10. Training','Format: Nama training | Proficiency level']];
+const toLines = v => (J(v) || []).map(x => Array.isArray(x) ? x.join(' | ') : x).join('\n');
+const fromLines = t => JSON.stringify(lines(t).map(l => l.includes('|') ? l.split('|').map(x => x.trim()) : l));
+R.jd = async () => {
+  const all = await list('JobDesc');
+  box().innerHTML = head('Job Description', 'Format standar 11 bagian: identitas jabatan, struktur, tujuan, tugas & tanggung jawab, hubungan kerja, kondisi kerja, perlengkapan, kualifikasi, kompetensi, training dan lembar pengesahan.',
+    isAdmin() ? '<div class="row-act"><button class="btn p sm" id="j-add" type="button">+ Buat JD</button><label class="btn s sm" style="margin:0">Impor Excel JD<input id="j-imp" type="file" accept=".xlsx,.xls" multiple hidden></label></div>' : '') +
+   `<div class="card"><div class="bar"><select id="j-dv"><option value="">Semua divisi</option>${opts([...new Set(all.map(r => r.divisi).filter(Boolean))])}</select><input id="j-q" placeholder="Cari jabatan / nomor"></div>
+    <div class="scroll"><table><thead><tr><th>Nomor</th><th>Jabatan</th><th>Seksi</th><th>Departemen</th><th>Divisi</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody id="j-body"></tbody></table></div><p class="note" id="j-msg"></p></div>`;
+  const draw = () => {
+    const dv = $('#j-dv').value, q = $('#j-q').value.toLowerCase();
+    const a = all.filter(r => (!dv || r.divisi === dv) && (!q || (r.jabatan + ' ' + r.nomor).toLowerCase().includes(q))).sort((x, y) => String(x.jabatan).localeCompare(y.jabatan));
+    $('#j-body').innerHTML = a.map(r => `<tr><td>${esc(r.nomor)}</td><td><b>${esc(r.jabatan)}</b></td><td>${esc(r.seksi)}</td><td>${esc(r.departemen)}</td><td>${esc(r.divisi)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td>
+      <td class="row-act"><button class="btn t sm" data-see="${esc(r.id)}" type="button">Lihat</button>${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada job description. Buat baru atau impor file Excel JD.</td></tr>';
+    $('#j-body').querySelectorAll('[data-see]').forEach(b => b.onclick = () => jdSheet(all.find(r => r.id === b.dataset.see)));
+    $('#j-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('JobDesc', b.dataset.del, R.jd));
+  };
+  ['#j-dv','#j-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#j-add')) $('#j-add').onclick = () => jdForm();
+  if ($('#j-imp')) $('#j-imp').onchange = async e => {
+    const m = $('#j-msg'), files = [...e.target.files]; let ok = 0;
+    try {
+      if (!window.XLSX) throw new Error('Pembaca Excel belum termuat. Coba lagi sebentar.');
+      for (const f of files) { m.textContent = `Membaca ${f.name}…`; const jd = parseJD(XLSX.read(await f.arrayBuffer())); if (!jd.jabatan) continue; jd.status = 'Draft'; await API.call('add', {sheet:'JobDesc', row:jd}); ok++; }
+      flash(`${ok} dari ${files.length} job description diimpor sebagai Draft. Periksa isinya sebelum dipakai.`); R.jd();
+    } catch(err){ m.textContent = err.message; m.style.color = 'var(--red)'; }
+  };
+};
+function jdForm(){
+  openDlg('Job description baru', `<form id="jf"><div class="fg">
+    ${fld('jf-no','Nomor dokumen',`<input id="jf-no" placeholder="mis. 001/PKA/HRD/JD/2027/PLT">`,'w2')}
+    ${fld('jf-tg','Tanggal',`<input id="jf-tg" type="date" value="${today()}">`)}
+    ${fld('jf-rv','Revisi',`<input id="jf-rv" value="0.0">`)}
+    ${fld('jf-jb','Nama jabatan',`<input id="jf-jb" required>`,'w2')}
+    ${fld('jf-sk','Seksi',`<input id="jf-sk">`)}
+    ${fld('jf-dp','Departemen',`<input id="jf-dp" value="Plant">`)}
+    ${fld('jf-dv','Divisi',`<input id="jf-dv" value="Operation">`)}
+    ${fld('jf-lk','Lokasi',`<select id="jf-lk">${opts(['Site','Head Office'])}</select>`)}
+    ${fld('jf-at','Atasan langsung',`<input id="jf-at">`)}
+    ${fld('jf-bw','Bawahan langsung (pisahkan koma)',`<input id="jf-bw">`)}
+    ${fld('jf-tj','3. Tujuan jabatan',`<textarea id="jf-tj"></textarea>`,'w4')}
+    ${fld('jf-kd','6. Kondisi lingkungan kerja',`<input id="jf-kd" placeholder="mis. 70% di dalam kantor, 30% di luar kantor">`,'w4')}
+   </div><div class="lst">${JD_SEC.map(([k,t,h]) => fld('jf-' + k, t + ` <span class="note">(${h})</span>`, `<textarea id="jf-${k}"></textarea>`)).join('')}</div>
+   ${fld('jf-ps','11. Pengesahan (Dibuat | Diketahui | Disetujui)',`<input id="jf-ps" value="Superintendent PDC | Manager HR | Direktur Utama">`)}
+   <p class="err" id="jf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+  $('#jf').onsubmit = async e => { e.preventDefault();
+    const v = id => $('#jf-' + id).value.trim();
+    const row = {nomor:v('no'), tanggal:v('tg'), revisi:v('rv'), jabatan:v('jb'), seksi:v('sk'), departemen:v('dp'), divisi:v('dv'), lokasi:v('lk'), atasan:v('at'), bawahan:JSON.stringify(v('bw').split(',').map(x => x.trim()).filter(Boolean)), tujuan:v('tj'), kondisi:v('kd'), pengesahan:JSON.stringify(v('ps').split('|').map(x => x.trim())), status:'Aktif'};
+    JD_SEC.forEach(([k]) => row[k] = fromLines($('#jf-' + k).value));
+    try { await API.call('add', {sheet:'JobDesc', row}); dlg.close(); flash('Job description tersimpan ✓'); R.jd(); } catch(err){ $('#jf-e').textContent = err.message; } };
+}
+function jdSheet(r){
+  const L = k => J(r[k]) || [], row2 = (a, h1, h2) => `<table><thead><tr><th style="width:40px">No</th><th>${h1}</th><th>${h2}</th></tr></thead><tbody>${a.map((x,i) => `<tr><td>${i+1}</td><td>${esc(Array.isArray(x) ? x[0] : x)}</td><td>${esc(Array.isArray(x) ? x.slice(1).join(' ') : '')}</td></tr>`).join('')}</tbody></table>`;
+  const ps = L('pengesahan');
+  box().innerHTML = `<div class="row-act noprint" style="margin-bottom:12px"><button class="btn s sm" type="button" id="jb">← Daftar JD</button><button class="btn p sm" type="button" onclick="print()">Cetak / PDF</button></div>
+  <div class="jd"><h1>JOB DESCRIPTION</h1><p class="meta">Nomor: ${esc(r.nomor)} · Tanggal: ${esc(fmtD(r.tanggal))} · Revisi: ${esc(r.revisi)}</p>
+   <h3>1. IDENTITAS JABATAN</h3><table><tbody>${[['Nama jabatan',r.jabatan],['Seksi',r.seksi],['Departemen',r.departemen],['Divisi',r.divisi],['Lokasi',r.lokasi],['Jabatan atasan langsung',r.atasan],['Jabatan bawahan langsung',L('bawahan').join(', ')]].map(([a,b]) => `<tr><th style="width:34%">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+   <h3>2. STRUKTUR ORGANISASI</h3><p style="text-align:center">${esc(r.atasan || '—')}<br>↓<br><b>${esc(r.jabatan)}</b><br>↓<br>${esc(L('bawahan').join(' · ') || '—')}</p>
+   <h3>3. TUJUAN JABATAN</h3><p>${esc(r.tujuan || '—')}</p>
+   <h3>4. TUGAS DAN TANGGUNG JAWAB</h3>${row2(L('tugas'),'Tugas dan tanggung jawab','Hasil kerja')}
+   <h3>5. SISTEM OPERASI DAN HUBUNGAN KERJA</h3>${row2(L('hubungan'),'Pihak terkait','Keterangan')}
+   <h3>6. KONDISI LINGKUNGAN KERJA</h3><p>${esc(r.kondisi || '—')}</p>
+   <h3>7. PERLENGKAPAN KERJA</h3><ol>${L('perlengkapan').map(x => `<li>${esc(Array.isArray(x) ? x.join(' ') : x)}</li>`).join('')}</ol>
+   <h3>8. KUALIFIKASI</h3><table><tbody>${L('kualifikasi').map(x => Array.isArray(x) ? `<tr><th style="width:34%">${esc(x[0])}</th><td>${esc(x.slice(1).join(' '))}</td></tr>` : `<tr><td colspan="2">${esc(x)}</td></tr>`).join('')}</tbody></table>
+   <h3>9. KOMPETENSI</h3><p><b>Soft competencies</b></p>${row2(L('soft'),'Soft competencies','Level')}<p><b>Technical competencies</b></p>${row2(L('technical'),'Technical competencies','Level')}
+   <h3>10. TRAINING</h3>${row2(L('training'),'Nama training','Proficiency level')}
+   <h3>11. LEMBAR PENGESAHAN</h3><div class="sign"><div>Dibuat oleh,<br><b>${esc(ps[0] || '')}</b></div><div>Diketahui oleh,<br><b>${esc(ps[1] || '')}</b></div><div>Disetujui,<br><b>${esc(ps[2] || '')}</b></div></div>
+  </div>`;
+  $('#jb').onclick = R.jd;
+}
+// Baca file Excel job description format standar (sheet "Job Description").
+function parseJD(wb){
+  const ws = wb.Sheets[wb.SheetNames.find(n => /job/i.test(n)) || wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''}).map(r => r.map(c => String(c).trim()).filter(Boolean)).filter(r => r.length);
+  const jd = {tugas:[], hubungan:[], perlengkapan:[], kualifikasi:[], soft:[], technical:[], training:[], bawahan:[], pengesahan:[]};
+  let sec = '', sub = '';
+  const val = r => r.slice(1).join(' ');
+  for (const r of rows) {
+    const t = r.join(' '), lo = t.toLowerCase(), m = t.match(/^(\d{1,2})\.\s*([A-Z][A-Z &]+)$/);
+    if (m) { sec = +m[1]; sub = ''; continue; }
+    if (/^nomor\s*:/i.test(r[0])) { jd.nomor = r[0].replace(/^nomor\s*:\s*/i, ''); continue; }
+    if (/^tanggal\s*:/i.test(r[0])) { jd.tanggal = r[0].replace(/^tanggal\s*:\s*/i, ''); const rv = r.find(x => /revisi/i.test(x)); if (rv) jd.revisi = rv.replace(/revisi\s*:\s*/i, ''); continue; }
+    if (sec === 1) {
+      const k = r[0].toLowerCase();
+      if (k === 'nama jabatan') jd.jabatan = val(r); else if (k === 'seksi') jd.seksi = val(r); else if (k === 'departemen') jd.departemen = val(r);
+      else if (k === 'divisi') jd.divisi = val(r); else if (k === 'lokasi') jd.lokasi = val(r); else if (k.startsWith('jabatan atasan')) jd.atasan = val(r);
+      else if (k.startsWith('jabatan bawahan')) jd.bawahan.push(val(r)); else if (r.length === 1 && jd.bawahan.length) jd.bawahan.push(r[0]);
+    } else if (sec === 3) jd.tujuan = ((jd.tujuan || '') + ' ' + t).trim();
+    else if (sec === 4) { if (/^tugas dan tanggung jawab/i.test(t)) continue; if (/^[a-z]\.$/i.test(r[0]) || /^\d+$/.test(r[0])) jd.tugas.push(r.slice(1)); }
+    else if (sec === 5) { if (/^\d+\.?$/.test(r[0]) && r.length > 1) jd.hubungan.push(r.slice(1)); }
+    else if (sec === 6) jd.kondisi = ((jd.kondisi || '') + (jd.kondisi ? '; ' : '') + t).trim();
+    else if (sec === 7) { if (/^\d+\.\s*/.test(t)) jd.perlengkapan.push(t.replace(/^\d+\.\s*/, '')); }
+    else if (sec === 8) { if (r.length > 1) jd.kualifikasi.push([r[0], val(r)]); }
+    else if (sec === 9) { if (/soft competenc/i.test(lo) && r.length === 1) sub = 'soft'; else if (/technical competenc/i.test(lo) && r.length === 1) sub = 'technical'; else if (sub && /^\d+\.?$/.test(r[0]) && r.length > 1) jd[sub].push(r.slice(1)); }
+    else if (sec === 10) { if (/^\d+\.?$/.test(r[0]) && r.length > 1) jd.training.push(r.slice(1)); }
+    else if (sec === 11) { if (/dibuat/i.test(lo)) continue; if (/head|manager|officer|director|direktur/i.test(lo) && !jd.pengesahan.length) jd.pengesahan = r; }
+  }
+  const out = {...jd}; ['tugas','hubungan','perlengkapan','kualifikasi','soft','technical','training','bawahan','pengesahan'].forEach(k => out[k] = JSON.stringify(jd[k]));
+  return out;
+}
+
+/* ================= HAV mapping ================= */
+R.hav = async () => {
+  const all = await list('HAV'), pers = [...new Set(all.map(r => String(r.periode)))].sort().reverse();
+  box().innerHTML = head('HAV Mapping', 'Human Asset Value: performa (1–5) × potensi (1–5). Data talent bersifat rahasia — instruktur hanya melihat site-nya sendiri.', canWrite() ? '<button class="btn p sm" id="h-add" type="button">+ Nilai karyawan</button>' : '') +
+   `<div class="card"><div class="bar"><select id="h-p">${opts(pers.length ? pers : [String(new Date().getFullYear())])}</select><select id="h-s"><option value="">Semua site</option>${opts(SITES.filter(s => s !== 'HO'))}</select></div><div id="h-box"></div></div>
+    <div class="card"><h3>Daftar penilaian</h3><div class="scroll"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Site</th><th>Performa</th><th>Potensi</th><th>Kategori</th><th>Catatan</th><th></th></tr></thead><tbody id="h-body"></tbody></table></div></div>`;
+  const draw = () => {
+    const p = $('#h-p').value, st = $('#h-s').value, a = all.filter(r => String(r.periode) === p && (!st || r.site === st)).map(r => ({...r, kategori: r.kategori || havKat(r.perf, r.pot)}));
+    const cell = k => { const x = a.filter(r => r.kategori === k), [c, d] = HAVK[k]; return `<div class="cell ${c}"><h4>${k}</h4><div class="n">${x.length}</div><p class="note" style="margin:4px 0 0">${d}</p><ul>${x.slice(0,6).map(r => `<li>${esc(r.namak)}</li>`).join('')}${x.length > 6 ? `<li>+${x.length-6} lainnya</li>` : ''}</ul></div>`; };
+    $('#h-box').innerHTML = `<div class="hav"><div class="ax">Performa tinggi</div>${cell('Solid contributor')}${cell('Promotable')}${cell('Star')}
+      <div class="ax">Performa rendah</div>${cell('Unfit')}${cell('Sleeping tiger')}<div class="cell c-prom" style="opacity:.75"><h4>Promotable</h4><p class="note">Potensi tinggi, performa belum tinggi — digabung dengan kotak Promotable di atas.</p></div>
+      <div class="xl"><span>Potensi rendah</span><span>Potensi sedang</span><span>Potensi tinggi</span></div></div>
+      <h3 style="margin-top:16px">Tindak lanjut per kategori</h3><div class="scroll"><table><tbody>${Object.entries(HAVK).map(([k,[c,d,t]]) => `<tr><td><span class="tag ${c}">${k}</span></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#h-body').innerHTML = a.map(r => `<tr><td><b>${esc(r.namak)}</b><br><span class="note">${esc(r.nikk)}</span></td><td>${esc(r.jabatan)}</td><td>${esc(r.site)}</td><td>${num(r.perf)}</td><td>${num(r.pot)}</td><td><span class="tag ${HAVK[r.kategori]?.[0] || ''}">${esc(r.kategori)}</span></td><td class="note">${esc(r.catatan)}</td>
+      <td>${canWrite() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada penilaian di periode ini.</td></tr>';
+    $('#h-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('HAV', b.dataset.del, R.hav));
+  };
+  ['#h-p','#h-s'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#h-add')) $('#h-add').onclick = () => {
+    openDlg('Penilaian HAV', `<form id="hf"><div class="fg">
+      ${fld('hf-p','Periode',`<input id="hf-p" value="${new Date().getFullYear()}" required>`)}
+      ${fld('hf-n','NIK karyawan',`<input id="hf-n" required>`)}
+      ${fld('hf-m','Nama karyawan',`<input id="hf-m" required>`,'w2')}
+      ${fld('hf-j','Jabatan',`<input id="hf-j" required>`)}${siteFld('hf-s')}
+      ${fld('hf-pf','Performa (1–5)',`<input id="hf-pf" type="number" min="1" max="5" step="0.1" required>`)}
+      ${fld('hf-pt','Potensi (1–5)',`<input id="hf-pt" type="number" min="1" max="5" step="0.1" required>`)}
+      ${fld('hf-c','Catatan penilai',`<textarea id="hf-c"></textarea>`,'w4')}</div>
+      <p class="note" id="hf-k">Kategori dihitung otomatis.</p><p class="err" id="hf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+    const k = () => { const a = $('#hf-pf').value, b = $('#hf-pt').value; if (a && b) $('#hf-k').textContent = 'Kategori: ' + havKat(a, b); };
+    $('#hf-pf').oninput = k; $('#hf-pt').oninput = k;
+    $('#hf').onsubmit = async e => { e.preventDefault();
+      const row = {periode:$('#hf-p').value.trim(), nikk:$('#hf-n').value.trim(), namak:$('#hf-m').value.trim(), jabatan:$('#hf-j').value.trim(), site:$('#hf-s').value, perf:num($('#hf-pf').value), pot:num($('#hf-pt').value), catatan:$('#hf-c').value.trim()};
+      row.kategori = havKat(row.perf, row.pot);
+      try { await API.call('add', {sheet:'HAV', row}); dlg.close(); flash('Penilaian tersimpan ✓'); R.hav(); } catch(err){ $('#hf-e').textContent = err.message; } };
+  };
+};
+
+/* ================= IDP ================= */
+R.idp = async () => {
+  const all = await list('IDP'), hav = await list('HAV');
+  box().innerHTML = head('Individual Development Plan', 'Pola 10-20-70: 10% pelatihan formal, 20% coaching & mentoring, 70% penugasan di pekerjaan.', canWrite() ? '<button class="btn p sm" id="i-add" type="button">+ Tambah IDP</button>' : '') +
+   `<div class="card"><div class="bar"><select id="i-s"><option value="">Semua site</option>${opts(SITES.filter(s => s !== 'HO'))}</select><select id="i-st"><option value="">Semua status</option>${opts(['Rencana','Berjalan','Selesai','Batal'])}</select></div>
+    <div class="scroll"><table><thead><tr><th>Karyawan</th><th>HAV</th><th>Aktivitas</th><th>Tipe</th><th>Target</th><th>Status</th><th></th></tr></thead><tbody id="i-body"></tbody></table></div></div>`;
+  const draw = () => {
+    const st = $('#i-s').value, s2 = $('#i-st').value, a = all.filter(r => (!st || r.site === st) && (!s2 || r.status === s2));
+    $('#i-body').innerHTML = a.map(r => `<tr><td><b>${esc(r.namak)}</b><br><span class="note">${esc(r.jabatan)} · ${esc(r.site)}</span></td><td><span class="tag ${HAVK[r.hav]?.[0] || ''}">${esc(r.hav)}</span></td><td>${esc(r.aktivitas)}</td><td>${esc(r.tipe)}</td><td>${fmtD(r.target)}</td>
+      <td>${canWrite() ? `<select data-st="${esc(r.id)}" aria-label="Status IDP">${opts(['Rencana','Berjalan','Selesai','Batal'], r.status)}</select>` : esc(r.status)}</td><td>${canWrite() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Belum ada IDP.</td></tr>';
+    $('#i-body').querySelectorAll('[data-st]').forEach(s => s.onchange = async () => { try { await API.call('update', {sheet:'IDP', id:s.dataset.st, patch:{status:s.value}}); flash('Status diperbarui ✓'); all.find(r => r.id === s.dataset.st).status = s.value; } catch(e){ flash(e.message, 1); } });
+    $('#i-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('IDP', b.dataset.del, R.idp));
+  };
+  ['#i-s','#i-st'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#i-add')) $('#i-add').onclick = () => {
+    openDlg('Tambah IDP', `<form id="if"><div class="fg">
+      ${fld('if-h','Ambil dari HAV (opsional)',`<select id="if-h"><option value="">— isi manual —</option>${hav.map(r => `<option value="${esc(r.id)}">${esc(r.namak)} · ${esc(r.kategori || havKat(r.perf, r.pot))} · ${esc(r.periode)}</option>`).join('')}</select>`,'w4')}
+      ${fld('if-n','NIK karyawan',`<input id="if-n" required>`)}${fld('if-m','Nama karyawan',`<input id="if-m" required>`)}
+      ${fld('if-j','Jabatan',`<input id="if-j">`)}${siteFld('if-s')}
+      ${fld('if-k','Kategori HAV',`<select id="if-k">${opts(Object.keys(HAVK))}</select>`)}
+      ${fld('if-t','Tipe',`<select id="if-t">${opts(['10 (pelatihan formal)','20 (coaching & mentoring)','70 (penugasan)'])}</select>`)}
+      ${fld('if-tg','Target selesai',`<input id="if-tg" type="date">`)}
+      ${fld('if-a','Aktivitas pengembangan',`<textarea id="if-a" required></textarea>`,'w4')}</div>
+      <p class="err" id="if-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+    $('#if-h').onchange = () => { const r = hav.find(x => x.id === $('#if-h').value); if (!r) return; $('#if-n').value = r.nikk; $('#if-m').value = r.namak; $('#if-j').value = r.jabatan; if ($('#if-s').tagName === 'SELECT') $('#if-s').value = r.site; $('#if-k').value = r.kategori || havKat(r.perf, r.pot); };
+    $('#if').onsubmit = async e => { e.preventDefault();
+      const row = {nikk:$('#if-n').value.trim(), namak:$('#if-m').value.trim(), jabatan:$('#if-j').value.trim(), site:$('#if-s').value, hav:$('#if-k').value, tipe:$('#if-t').value, target:$('#if-tg').value, aktivitas:$('#if-a').value.trim(), status:'Rencana'};
+      try { await API.call('add', {sheet:'IDP', row}); dlg.close(); flash('IDP tersimpan ✓'); R.idp(); } catch(err){ $('#if-e').textContent = err.message; } };
+  };
+};
+
+/* ================= Program & training ================= */
+R.prog = async () => {
+  const all = await list('ProgramLPD');
+  const mt = k => MATERI.find(m => m[0] === k)?.[1] || k;
+  box().innerHTML = head('Program & Training', 'Peserta program pengembangan per batch. Riwayat training per orang tetap dicatat di Training Record portal PDC.', canWrite() ? '<div class="row-act"><button class="btn p sm" id="g-add" type="button">+ Tambah peserta</button><a class="btn s sm" href="../#trn">Training Record</a></div>' : '') +
+   `<div class="kpi">${PROGRAMS.slice(0,6).map(([k]) => `<div class="card"><b>${all.filter(r => r.program === k && r.status === 'Berjalan').length}</b><span>${k} berjalan</span></div>`).join('')}</div>
+    <div class="card"><h3>Korelasi PSDP · Plant Staff Development Program</h3><p class="note" style="margin-top:0">Fresh graduate S1 → posisi staff Plant (tidak termasuk Supervisor). Kolom materi adalah usulan kurikulum dari Materi Pembelajaran dan bisa disesuaikan.</p>
+     <div class="scroll"><table><thead><tr><th>Posisi tujuan</th><th style="text-align:right">Peserta berjalan</th><th style="text-align:right">Lulus</th><th>Materi dianjurkan</th></tr></thead><tbody>
+     ${PSDP_POS.map(p => { const a = all.filter(r => r.program === 'PSDP' && r.posisi === p); return `<tr><td><b>${p}</b></td><td style="text-align:right">${a.filter(r => r.status === 'Berjalan').length}</td><td style="text-align:right">${a.filter(r => r.status === 'Lulus').length}</td><td>${(PSDP_MATERI[p] || []).map(k => `<span class="tag" title="${esc(mt(k))}">${k}</span>`).join('')}</td></tr>`; }).join('')}
+     </tbody></table></div></div>
+    <div class="card"><div class="bar"><select id="g-p"><option value="">Semua program</option>${opts(PROGRAMS.map(p => p[0]))}</select><select id="g-s"><option value="">Semua site</option>${opts(SITES.filter(s => s !== 'HO'))}</select><select id="g-st"><option value="">Semua status</option>${opts(['Berjalan','Lulus','Tidak lulus','Mundur'])}</select></div>
+     <div class="scroll"><table><thead><tr><th>Program</th><th>Batch</th><th>Peserta</th><th>Posisi tujuan</th><th>Site</th><th>Mulai</th><th>Nilai</th><th>Status</th><th></th></tr></thead><tbody id="g-body"></tbody></table></div></div>
+    <div class="card"><h3>Daftar program</h3><div class="scroll"><table><tbody>${PROGRAMS.map(([k,t,d]) => `<tr><td><b>${k}</b></td><td>${t}</td><td class="note">${d}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const draw = () => {
+    const p = $('#g-p').value, st = $('#g-s').value, s2 = $('#g-st').value, a = all.filter(r => (!p || r.program === p) && (!st || r.site === st) && (!s2 || r.status === s2));
+    $('#g-body').innerHTML = a.map(r => `<tr><td><span class="tag">${esc(r.program)}</span></td><td>${esc(r.batch)}</td><td><b>${esc(r.namak)}</b><br><span class="note">${esc(r.nikk)}</span></td><td>${esc(r.posisi)}</td><td>${esc(r.site)}</td><td>${fmtD(r.mulai)}</td>
+      <td>${canWrite() ? `<input data-nl="${esc(r.id)}" value="${esc(r.nilai)}" style="width:80px;min-height:36px" aria-label="Nilai">` : esc(r.nilai)}</td>
+      <td>${canWrite() ? `<select data-st="${esc(r.id)}" aria-label="Status peserta">${opts(['Berjalan','Lulus','Tidak lulus','Mundur'], r.status)}</select>` : esc(r.status)}</td><td>${canWrite() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada peserta.</td></tr>';
+    const upd = async (id, patch) => { try { await API.call('update', {sheet:'ProgramLPD', id, patch}); Object.assign(all.find(r => r.id === id), patch); flash('Tersimpan ✓'); } catch(e){ flash(e.message, 1); } };
+    $('#g-body').querySelectorAll('[data-st]').forEach(s => s.onchange = () => upd(s.dataset.st, {status:s.value, ...(s.value !== 'Berjalan' ? {selesai:today()} : {})}));
+    $('#g-body').querySelectorAll('[data-nl]').forEach(s => s.onchange = () => upd(s.dataset.nl, {nilai:s.value}));
+    $('#g-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('ProgramLPD', b.dataset.del, R.prog));
+  };
+  ['#g-p','#g-s','#g-st'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#g-add')) $('#g-add').onclick = () => {
+    openDlg('Tambah peserta program', `<form id="gf"><div class="fg">
+      ${fld('gf-p','Program',`<select id="gf-p">${opts(PROGRAMS.map(p => p[0]))}</select>`)}
+      ${fld('gf-b','Batch',`<input id="gf-b" value="${new Date().getFullYear()}-1">`)}
+      ${fld('gf-n','NIK peserta',`<input id="gf-n">`)}${fld('gf-m','Nama peserta',`<input id="gf-m" required>`)}
+      ${fld('gf-ps','Posisi tujuan',`<input id="gf-ps" list="gf-pl" required><datalist id="gf-pl">${opts(PSDP_POS.concat(['Foreman','Supervisor','Section Head','Mechanic Lv.1','Mechanic Lv.2','Mechanic Lv.3','Instruktur']))}</datalist>`)}
+      ${siteFld('gf-s')}${fld('gf-mu','Mulai',`<input id="gf-mu" type="date" value="${today()}">`)}
+      ${fld('gf-c','Catatan',`<input id="gf-c">`)}</div><p class="err" id="gf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+    $('#gf-p').onchange = () => { if ($('#gf-p').value === 'PSDP') $('#gf-ps').placeholder = PSDP_POS.join(' / '); };
+    $('#gf').onsubmit = async e => { e.preventDefault();
+      const row = {program:$('#gf-p').value, batch:$('#gf-b').value.trim(), nikk:$('#gf-n').value.trim(), namak:$('#gf-m').value.trim(), posisi:$('#gf-ps').value.trim(), site:$('#gf-s').value, mulai:$('#gf-mu').value, status:'Berjalan', catatan:$('#gf-c').value.trim()};
+      if (row.program === 'PSDP' && !PSDP_POS.includes(row.posisi)) { $('#gf-e').textContent = 'Posisi PSDP: ' + PSDP_POS.join(', ') + '.'; return; }
+      try { await API.call('add', {sheet:'ProgramLPD', row}); dlg.close(); flash('Peserta tersimpan ✓'); R.prog(); } catch(err){ $('#gf-e').textContent = err.message; } };
+  };
+};
+
+/* ================= Dashboard ================= */
+R.dash = async () => {
+  const [hav, idp, prog, doc, jd] = await Promise.all(['HAV','IDP','ProgramLPD','Dokumen','JobDesc'].map(list));
+  const per = String(Math.max(0, ...hav.map(r => num(r.periode))) || new Date().getFullYear());
+  const h = hav.filter(r => String(r.periode) === per).map(r => ({...r, kategori: r.kategori || havKat(r.perf, r.pot)}));
+  const idpDone = idp.filter(r => r.status === 'Selesai').length, idpAct = idp.filter(r => r.status !== 'Batal').length;
+  const fin = prog.filter(r => ['Lulus','Tidak lulus'].includes(r.status)), lulus = fin.filter(r => r.status === 'Lulus').length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const bar = (lbl, v, max, color) => `<div class="br"><span>${esc(lbl)}</span><i><b style="width:${pct(v, max)}%;background:${color}"></b></i><em>${v}</em></div>`;
+  const kmax = Math.max(1, ...Object.keys(HAVK).map(k => h.filter(r => r.kategori === k).length));
+  box().innerHTML = head('Dashboard LPD', `Periode HAV ${esc(per)}.`) + `
+   <div class="kpi">
+    <div class="card"><b>${h.filter(r => r.kategori === 'Star').length}</b><span>Talent Star (HAV ${esc(per)})</span></div>
+    <div class="card"><b>${pct(idpDone, idpAct)}%</b><span>IDP selesai (${idpDone}/${idpAct})</span></div>
+    <div class="card"><b>${pct(lulus, fin.length)}%</b><span>Kelulusan program (${lulus}/${fin.length})</span></div>
+    <div class="card"><b>${prog.filter(r => r.status === 'Berjalan').length}</b><span>Peserta program berjalan</span></div>
+    <div class="card"><b>${doc.filter(r => r.status === 'Aktif').length}</b><span>Dokumen aktif</span></div>
+    <div class="card"><b>${jd.length}</b><span>Job description</span></div>
+   </div>
+   <div class="grid2">
+    <div class="card"><h3>Sebaran HAV</h3>${Object.keys(HAVK).map((k, i) => bar(k, h.filter(r => r.kategori === k).length, kmax, ['#0f9d7a','#025597','#7a8794','#e08a1e','#c9372c'][i])).join('')}</div>
+    <div class="card"><h3>Peserta program berjalan</h3>${PROGRAMS.map(([k]) => bar(k, prog.filter(r => r.program === k && r.status === 'Berjalan').length, Math.max(1, prog.length), '#fe6b03')).join('')}</div>
+    <div class="card"><h3>IDP per tipe 10-20-70</h3>${['10','20','70'].map(t => bar(t + '%', idp.filter(r => String(r.tipe).startsWith(t)).length, Math.max(1, idp.length), '#26C9B4')).join('')}</div>
+    <div class="card"><h3>Dokumen per jenis</h3>${DOC_KAT.map(k => bar(k, doc.filter(r => r.kategori === k).length, Math.max(1, doc.length), '#025597')).join('')}</div>
+   </div>`;
+};
+
+/* ================= Masuk / keluar ================= */
+function enter(){
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s sm" type="button" id="out">Keluar</button>`;
+  $('#out').onclick = logout;
+  tabs(); show(view);
+}
+function logout(){ API.token = ''; API.user = null; API.save(); document.body.classList.remove('is-home'); $('#app').hidden = true; $('#login').hidden = false; $('#who').innerHTML = '<a href="../">← Portal PDC</a>'; $('#tabs').innerHTML = ''; }
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nik = $('#nik').value.trim(), pw = $('#pw').value, le = $('#le');
+  le.textContent = 'Memeriksa…';
+  try {
+    const u = await API.call('login', {nik, password:pw});
+    if (u.mustChange) { le.textContent = 'Ini login pertama. Buat password baru dulu di portal PDC, lalu masuk lagi di sini.'; return; }
+    API.token = u.token; API.user = u; API.save(); le.textContent = ''; $('#pw').value = ''; enter();
+  } catch(err){ le.textContent = err.message; }
+});
+if (API.token && API.user && !API.user.mustChange) enter(); else logout();
+}
+</script>
+<!-- pdc-switch: pindah antar aplikasi PDC -->
+<style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
+<div id="pdc-switch" data-here="lpd"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">Portal PDC<small>Beranda People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://pka-pdc.github.io/opd/">OPD<small>Observasi Productivity</small></a><a data-k="lpd" href="https://pka-pdc.github.io/lpd/">LPD<small>Learning People Development</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
+<script>(function(){var w=document.getElementById('pdc-switch');if(!w)return;var b=w.querySelector('button'),k=w.getAttribute('data-here');w.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-k')===k)a.setAttribute('aria-current','page')});b.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});document.addEventListener('click',function(){w.classList.remove('open');b.setAttribute('aria-expanded','false')})})();</script>
+
+</body>
+</html>
