@@ -148,7 +148,7 @@ const R = {
       {ic:'mechdev', label:'Aplikasi PPD Kontrindo', link:{url:'https://ppd-kontrindo-group.web.app/'}},
       {ic:'gauge', label:'OPD Kontrindo Group', link:{url:'https://opd-kontrindo-group.web.app/'}},
       {ic:'instr', label:'LPD Kontrindo Group', link:{url:'https://lpd-kontrindo-group.web.app/'}},
-      {ic:'gauge', label:'TMS Kontrindo Group', link:{url:'https://script.google.com/macros/s/AKfycby4xZ42WQCq1OhxjdVjoKdAY_q7id-F53ilB3rZXHQ32sQBxQpRQEYgELEBQYAZAhsl1w/exec'}},
+      {ic:'gauge', label:'TMS Kontrindo Group', link:{url:'https://tinyurl.com/TMS-Kontrindo-Web-App'}},
       {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
       {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
     ])}`;
