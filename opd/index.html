@@ -47,7 +47,18 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .steps span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
 .steps span b{color:var(--teal)}
-body.is-home #main{max-width:none;padding:0}body.is-home #msg{display:none}.kg-foot{margin-top:0}
+body.is-home #main{max-width:none;padding:0}
+.steps-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stp{display:flex;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.stp:hover{border-color:#fe6b03}.stp>b{flex:none;width:34px;height:34px;border-radius:50%;background:#025597;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.stp strong{display:block;font-size:15px}.stp small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.stp em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#fe6b03;margin-top:4px}
+.track{display:flex;flex-wrap:wrap;gap:4px}.track span{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mut)}.track span.on{background:#26C9B4;color:#062b26}
+table.mx td{text-align:center}table.mx td:first-child{text-align:left}.mx-K{background:#d4f4ef;font-weight:800;color:#0b6e62}.mx-T{background:#e3eefb;font-weight:800;color:#025597}.mx-R{background:#ffe8d6;font-weight:800;color:#9a4a10}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.mgc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.mgc strong{display:block}.mgc small{display:block;color:var(--mut);font-size:12px}.mgc em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#025597;margin-top:4px}.mgc[aria-pressed=true]{border-color:#fe6b03;box-shadow:inset 0 0 0 2px #fe6b03}
+.row-act{display:flex;gap:6px}
+#odlg{border:0;border-radius:16px;padding:0;width:min(900px,96vw);background:var(--card);color:var(--ink)}#odlg::backdrop{background:rgba(5,20,35,.55)}
+#odlg .h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}#odlg .h h2{flex:1;font-size:19px}#odlg .b{padding:6px 18px 18px;max-height:78vh;overflow:auto}body.is-home #msg{display:none}.kg-foot{margin-top:0}
 body.in .hero{padding:16px 0 58px}body.in .hero p,body.in .steps{display:none}body.in .hero h1{font-size:clamp(20px,3vw,26px)}
 </style>
 <header class="kg-top"><div class="kg-in">
@@ -206,7 +217,7 @@ const defSite = () => { const s = String(API.user?.site || '').toUpperCase(); re
 const lockSite = () => role() === 'instruktur' && SITES.includes(String(API.user?.site || '').toUpperCase());
 
 /* ================= Kerangka ================= */
-const VIEWS = [['home','Home'],['kegiatan','Input Kegiatan'],['training','Training Record'],['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['dash','Dashboard Observasi'],['rekap','Rekap Instruktur'],['instruktur','Instruktur'],['pop','Populasi Unit']];
+const VIEWS = [['home','Home'],['alur','Alur Training'],['operator','Data Operator'],['training','Training Record'],['kegiatan','Input Kegiatan'],['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['matrix','Skill Matrix'],['manajemen','Perencanaan & Manajemen'],['rekap','Rekap & KPI'],['dash','Dashboard Observasi'],['instruktur','Instruktur'],['pop','Populasi Unit']];
 let view = 'home';
 const box = () => $('#view');
 function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
@@ -373,19 +384,19 @@ function prod(){
 }
 
 /* ================= Tampilan ================= */
-const ICO = {"loader": "<path d=\"M6 34h22l6-10h8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/><path d=\"M34 24l8-12 6 4-4 10z\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"30\" width=\"24\" height=\"8\" rx=\"2\" fill=\"#025597\"/><circle cx=\"12\" cy=\"40\" r=\"3\" fill=\"#023e70\"/><circle cx=\"24\" cy=\"40\" r=\"3\" fill=\"#023e70\"/>", "hauler": "<path d=\"M4 18h24l6 8h10v10H4z\" fill=\"#025597\"/><path d=\"M6 10h20l2 8H4z\" fill=\"#fe6b03\"/><circle cx=\"12\" cy=\"38\" r=\"4\" fill=\"#023e70\"/><circle cx=\"36\" cy=\"38\" r=\"4\" fill=\"#023e70\"/>", "riwayat": "<rect x=\"9\" y=\"6\" width=\"30\" height=\"36\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 16h18M15 24h18M15 32h11\" stroke=\"#fe6b03\" stroke-width=\"3\"/>", "dash": "<rect x=\"7\" y=\"26\" width=\"7\" height=\"14\" fill=\"#025597\"/><rect x=\"20\" y=\"16\" width=\"7\" height=\"24\" fill=\"#fe6b03\"/><rect x=\"33\" y=\"8\" width=\"7\" height=\"32\" fill=\"#26C9B4\"/>", "pop": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "portal": "<path d=\"M8 22L24 9l16 13v18H8z\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><rect x=\"20\" y=\"28\" width=\"8\" height=\"12\" fill=\"#fe6b03\"/>", "ppd": "<circle cx=\"24\" cy=\"16\" r=\"7\" fill=\"#025597\"/><path d=\"M10 40c2-9 8-13 14-13s12 4 14 13z\" fill=\"#fe6b03\"/>", "lpd": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "kegiatan": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"34\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 6v6M33 6v6M8 18h32\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M16 28l5 5 10-10\" stroke=\"#fe6b03\" stroke-width=\"3\" fill=\"none\"/>", "training": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "instruktur": "<circle cx=\"18\" cy=\"15\" r=\"6\" fill=\"#025597\"/><path d=\"M6 40c1-9 6-13 12-13s11 4 12 13z\" fill=\"#025597\"/><rect x=\"28\" y=\"10\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#fe6b03\"/>", "rekap": "<circle cx=\"24\" cy=\"24\" r=\"16\" fill=\"none\" stroke=\"#025597\" stroke-width=\"6\"/><path d=\"M24 8a16 16 0 0 1 16 16H24z\" fill=\"#fe6b03\"/>"};
+const ICO = {"loader": "<path d=\"M6 34h22l6-10h8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/><path d=\"M34 24l8-12 6 4-4 10z\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"30\" width=\"24\" height=\"8\" rx=\"2\" fill=\"#025597\"/><circle cx=\"12\" cy=\"40\" r=\"3\" fill=\"#023e70\"/><circle cx=\"24\" cy=\"40\" r=\"3\" fill=\"#023e70\"/>", "hauler": "<path d=\"M4 18h24l6 8h10v10H4z\" fill=\"#025597\"/><path d=\"M6 10h20l2 8H4z\" fill=\"#fe6b03\"/><circle cx=\"12\" cy=\"38\" r=\"4\" fill=\"#023e70\"/><circle cx=\"36\" cy=\"38\" r=\"4\" fill=\"#023e70\"/>", "riwayat": "<rect x=\"9\" y=\"6\" width=\"30\" height=\"36\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 16h18M15 24h18M15 32h11\" stroke=\"#fe6b03\" stroke-width=\"3\"/>", "dash": "<rect x=\"7\" y=\"26\" width=\"7\" height=\"14\" fill=\"#025597\"/><rect x=\"20\" y=\"16\" width=\"7\" height=\"24\" fill=\"#fe6b03\"/><rect x=\"33\" y=\"8\" width=\"7\" height=\"32\" fill=\"#26C9B4\"/>", "pop": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "portal": "<path d=\"M8 22L24 9l16 13v18H8z\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><rect x=\"20\" y=\"28\" width=\"8\" height=\"12\" fill=\"#fe6b03\"/>", "ppd": "<circle cx=\"24\" cy=\"16\" r=\"7\" fill=\"#025597\"/><path d=\"M10 40c2-9 8-13 14-13s12 4 14 13z\" fill=\"#fe6b03\"/>", "lpd": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "kegiatan": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"34\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 6v6M33 6v6M8 18h32\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M16 28l5 5 10-10\" stroke=\"#fe6b03\" stroke-width=\"3\" fill=\"none\"/>", "training": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "instruktur": "<circle cx=\"18\" cy=\"15\" r=\"6\" fill=\"#025597\"/><path d=\"M6 40c1-9 6-13 12-13s11 4 12 13z\" fill=\"#025597\"/><rect x=\"28\" y=\"10\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#fe6b03\"/>", "rekap": "<circle cx=\"24\" cy=\"24\" r=\"16\" fill=\"none\" stroke=\"#025597\" stroke-width=\"6\"/><path d=\"M24 8a16 16 0 0 1 16 16H24z\" fill=\"#fe6b03\"/>", "alur": "<circle cx=\"10\" cy=\"12\" r=\"5\" fill=\"#025597\"/><circle cx=\"38\" cy=\"24\" r=\"5\" fill=\"#fe6b03\"/><circle cx=\"10\" cy=\"36\" r=\"5\" fill=\"#26C9B4\"/><path d=\"M15 12h12a11 11 0 0 1 0 0M14 14l20 8M14 34l20-8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/>", "operator": "<circle cx=\"24\" cy=\"14\" r=\"7\" fill=\"#025597\"/><path d=\"M8 42c2-10 8-15 16-15s14 5 16 15z\" fill=\"#025597\"/><rect x=\"14\" y=\"6\" width=\"20\" height=\"6\" rx=\"3\" fill=\"#fe6b03\"/>", "matrix": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "manajemen": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"32\" rx=\"4\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 18h18M15 25h18M15 32h10\" stroke=\"#fe6b03\" stroke-width=\"3\"/>"};
 const svg = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[k]}</svg>`;
 const round = (k, label, href) => href ? `<a class="kg-round" href="${href}"><span class="circ">${svg(k)}</span><b>${label}</b></a>` : `<button class="kg-round" type="button" data-go="${k}"><span class="circ">${svg(k)}</span><b>${label}</b></button>`;
 function homeView(){
   box().innerHTML = `<section class="kg-hero">
     <div class="kg-logos"><svg width="64" height="48" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg></div>
     <h1 class="kg-title">OPD KONTRINDO GROUP</h1><div class="kg-line"><i></i><i></i><i></i></div>
-    <p class="kg-sub">Operation People Development · Instruktur Operator, TKGO, Skill Up &amp; Observasi Productivity</p></section>
-   <section class="kg-band"><h3>AKTIVITAS HARIAN</h3><div class="kg-rounds">
-    ${round('kegiatan','Input Kegiatan')}${round('training','Training Record')}${round('loader','Observasi Loader')}${round('hauler','Observasi Hauler')}${round('riwayat','Riwayat & Follow-up')}
+    <p class="kg-sub">End-to-End Heavy Equipment Operator Training · mulai recruitment sampai evaluasi</p></section>
+   <section class="kg-band"><h3>END-TO-END OPERATOR TRAINING</h3><div class="kg-rounds">
+    ${round('alur','Alur 32 Tahap')}${round('operator','Data Operator')}${round('training','Training Record')}${round('matrix','Skill Matrix')}${round('manajemen','Perencanaan & Manajemen')}
    </div></section>
-   <section class="kg-band" style="background:linear-gradient(180deg,#023e70,#012a4c)"><h3>MONITORING &amp; DATA</h3><div class="kg-rounds">
-    ${round('dash','Dashboard Observasi')}${round('rekap','Rekap Instruktur')}${round('instruktur','Instruktur')}${round('pop','Populasi Unit')}
+   <section class="kg-band" style="background:linear-gradient(180deg,#023e70,#012a4c)"><h3>AKTIVITAS HARIAN &amp; MONITORING</h3><div class="kg-rounds">
+    ${round('kegiatan','Input Kegiatan')}${round('loader','Observasi Loader')}${round('hauler','Observasi Hauler')}${round('riwayat','Riwayat & Follow-up')}${round('rekap','Rekap & KPI')}${round('instruktur','Instruktur')}${round('pop','Populasi Unit')}
    </div></section>
    <section class="kg-band light"><h3>APLIKASI PDC</h3><div class="kg-rounds">
     ${round('portal','Portal PDC','../')}${round('ppd','PPD Kontrindo','https://ppd-kontrindo-group.web.app/')}${round('lpd','LPD Kontrindo','../lpd/')}
@@ -458,6 +469,10 @@ function parseFleet(wb){
 // [nama, kategori, alokasi]. Alokasi: Teaching / OJI / Others / Attendance (pola jam efektif PPD).
 const PROG = [
   ['TKGO','TKGO','Teaching'],
+  ['Basic Training Operator','Basic Training','Teaching'],['Theory Training','Theory Training','Teaching'],['Practical Training','Practical Training','Teaching'],
+  ['On-the-Job Training (OJT)','OJT','OJI'],['Remedial Training','Remedial','Teaching'],['Multiskill Training','Multiskill','Teaching'],['Corrective Training','Corrective','Teaching'],
+  ['Safety Induction','Induksi','Teaching'],['Site Orientation','Induksi','OJI'],['Technical Interview','Recruitment','Teaching'],['Entry Assessment','Recruitment','Teaching'],['Competency Assessment','Assessment','Teaching'],['Reassessment','Assessment','Teaching'],
+  ['Fuel Efficiency Evaluation','Fuel Efficiency','OJI'],['Incident Investigation Support','Investigasi','Others'],['TNA & Desain Program','Planning','Others'],
   ['Skill Up Operator Excavator','Skill Up','Teaching'],['Skill Up Operator Dump Truck','Skill Up','Teaching'],['Skill Up Operator Dozer','Skill Up','Teaching'],['Skill Up Operator Grader','Skill Up','Teaching'],['Skill Up Operator ADT / Hauling','Skill Up','Teaching'],
   ['Familiarisasi Unit Baru','Skill Up','Teaching'],['Refreshment Operator','Refreshment','Teaching'],
   ['Defensive Driving','Mandatory','Teaching'],['Fatigue Management','Mandatory','Teaching'],['P2H / Pre-Use Inspection','Mandatory','Teaching'],['Safety Operasi Alat Berat','Mandatory','Teaching'],['Road Management & Traffic','Mandatory','Teaching'],['Eco Driving / Fuel Awareness','Mandatory','Teaching'],
@@ -537,6 +552,8 @@ async function kegView(){
 }
 
 /* ================= Training record ================= */
+let trnPreset = 0;
+const TRN_MAP = {12:'Basic Training Operator', 13:'Theory Training', 14:'Practical Training', 24:'Skill Up Operator Excavator', 25:'Multiskill Training', 26:'Refreshment Operator'};
 async function trnView(){
   await loadInstr();
   const all = await API.call('list', {sheet:'TrainingOPD'});
@@ -557,6 +574,7 @@ async function trnView(){
     <p class="err" id="t-e"></p><button class="btn p" type="submit">Simpan batch</button></form></div>` : ''}
    <div class="card"><div class="bar"><select id="t-f1"><option value="">Semua program</option>${opts([...new Set(all.map(r => r.program))])}</select><select id="t-f2"><option value="">Semua site</option>${opts(SITES)}</select><select id="t-f3"><option value="">Semua hasil</option>${opts(['Lulus','Remedial'])}</select><input id="t-f4" placeholder="Cari peserta / NRP"></div>
     <div class="scroll"><table><thead><tr><th>Batch</th><th>Program</th><th>Site</th><th>Instruktur</th><th>NRP</th><th>Peserta</th><th style="text-align:right">Pre</th><th style="text-align:right">Post</th><th style="text-align:right">Praktik</th><th>Hasil</th><th></th></tr></thead><tbody id="t-body"></tbody></table></div><p class="note" id="t-sum"></p></div>`;
+  if (trnPreset && $('#t-pr')) { $('#t-pr').value = TRN_MAP[trnPreset] || ''; trnPreset = 0; }
   const hasil = (post, pr) => num(post) >= PASS && (pr === '' || pr === undefined || num(pr) >= PASS) ? 'Lulus' : 'Remedial';
   const rowHtml = (v = []) => `<tr>${['nrp','nama','jab','pre','post','pr'].map((k, i) => `<td><input data-k="${k}" value="${esc(v[i] || '')}" ${i >= 3 ? 'type="number" min="0" max="100" style="width:80px"' : ''} aria-label="${k}"></td>`).join('')}<td class="hs note"></td><td><button class="btn s" style="min-height:36px" type="button" data-rm>×</button></td></tr>`;
   if ($('#tf')) {
@@ -585,9 +603,9 @@ async function trnView(){
 
 /* ================= Rekap instruktur ================= */
 async function rekapView(){
-  const [keg, trn] = await Promise.all([API.call('list', {sheet:'KegiatanOPD'}), API.call('list', {sheet:'TrainingOPD'})]);
+  const [keg, trn, ops, logs] = await Promise.all([API.call('list', {sheet:'KegiatanOPD'}), API.call('list', {sheet:'TrainingOPD'}), loadOps(true), loadLogs(true)]);
   const mo0 = today().slice(0,7);
-  box().innerHTML = `<div class="kg-page-h"><h2>Rekap Instruktur</h2></div>
+  box().innerHTML = `<div class="kg-page-h"><h2>Training Reporting &amp; KPI</h2></div>
    <p class="note" style="margin-top:-8px">Jam efektif = total jam dikurangi Attendance. % Teaching dan OJI dihitung dari jam efektif.</p>
    <div class="card"><div class="bar"><input id="r-m" type="month" value="${mo0}" aria-label="Bulan"><select id="r-s"><option value="">Semua site</option>${opts(SITES)}</select></div><div id="r-out"></div></div>`;
   const draw = () => { const mo = $('#r-m').value, st = $('#r-s').value;
@@ -606,14 +624,283 @@ async function rekapView(){
       <div class="card"><b>${t.length ? Math.round(l / t.length * 100) : 0}%</b><span>Kelulusan</span></div><div class="card"><b>${new Set(t.map(r => r.batch)).size}</b><span>Batch training</span></div></div>
      <div class="grid2"><div><h3>Jam per kategori</h3>${cats.map(([c, v]) => `<div class="br"><span>${esc(c)}</span><i><b style="width:${v / cmax * 100}%;background:#025597"></b></i><em>${v}</em></div>`).join('') || '<p class="note">Belum ada data.</p>'}</div>
       <div><h3>Peserta per program</h3>${[...new Set(t.map(r => r.program))].map(p => { const a = t.filter(r => r.program === p); return `<div class="br"><span>${esc(p)}</span><i><b style="width:${a.length / Math.max(1, t.length) * 100}%;background:#fe6b03"></b></i><em>${a.length}</em></div>`; }).join('') || '<p class="note">Belum ada data.</p>'}</div></div>
+     ${(() => { const o = ops.filter(x => !st || x.site === st), lg = logs.filter(l => (!mo || l.tanggal.slice(0,7) === mo) && (!st || l.site === st));
+        const ass = lg.filter(l => [17,29].includes(l.tahap)), ok = ass.filter(l => l.hasil === 'Kompeten').length;
+        const soon = o.filter(x => x.simperexp && (new Date(String(x.simperexp).slice(0,10)) - new Date()) / 864e5 < 30).length;
+        return `<h3 style="margin-top:12px">KPI operator</h3><div class="kpi">
+         <div class="card"><b>${o.filter(x => x.status === 'Aktif').length}/${o.length}</b><span>Operator aktif / total</span></div>
+         <div class="card"><b>${o.filter(x => x.status === 'Training').length}</b><span>Sedang training</span></div>
+         <div class="card"><b>${o.filter(x => x.status === 'Remedial').length}</b><span>Remedial</span></div>
+         <div class="card"><b>${ass.length ? Math.round(ok / ass.length * 100) : 0}%</b><span>Kompeten saat assessment (${ok}/${ass.length})</span></div>
+         <div class="card"><b>${lg.filter(l => l.tahap === 19 && l.hasil === 'Direkomendasikan').length}</b><span>Rekomendasi SIMPER/KIMPER</span></div>
+         <div class="card"><b>${soon}</b><span>SIMPER habis &lt; 30 hari</span></div>
+         <div class="card"><b>${lg.filter(l => [27,28].includes(l.tahap)).length}</b><span>Investigasi &amp; corrective</span></div>
+         <div class="card"><b>${o.filter(x => logs.some(l => l.nrp === x.nrp && l.tahap === 32)).length}</b><span>Kandidat suksesi</span></div></div>`; })()}
      <h3 style="margin-top:12px">Per instruktur</h3><div class="scroll"><table><thead><tr><th>Instruktur</th><th style="text-align:right">Jam efektif</th><th style="text-align:right">Teaching</th><th style="text-align:right">OJI</th><th style="text-align:right">Others</th><th style="text-align:right">Attendance</th><th style="text-align:right">% Teaching+OJI</th></tr></thead><tbody>
      ${names.map(n => { const a = k.filter(r => r.instruktur === n), s = al => sum(a, r => r.alokasi === al), e = sum(a, () => 1) - s('Attendance'); return `<tr><td><b>${esc(n)}</b></td><td style="text-align:right">${e}</td><td style="text-align:right">${s('Teaching')}</td><td style="text-align:right">${s('OJI')}</td><td style="text-align:right">${s('Others')}</td><td style="text-align:right">${s('Attendance')}</td><td style="text-align:right"><b>${e ? Math.round((s('Teaching') + s('OJI')) / e * 100) : 0}%</b></td></tr>`; }).join('') || '<tr><td colspan="7" class="note">Belum ada kegiatan.</td></tr>'}
      </tbody></table></div>`; };
   ['#r-m','#r-s'].forEach(id => $(id).addEventListener('input', draw)); draw();
 }
 
+/* ================= End-to-end operator training (1–32) ================= */
+const PHASES = [
+  ['A','Perencanaan & Rekrutmen'],['B','Onboarding'],['C','Desain Training'],['D','Pelaksanaan Training'],
+  ['E','Sertifikasi & Penempatan'],['F','Monitoring & Pengembangan'],['G','Evaluasi & Keberlanjutan']
+];
+// [no, nama, deskripsi, fase, tempat pencatatan]
+// tempat: op = catatan tahap per operator, plan = register perencanaan, trn = training record, obs = observasi, mx = skill matrix, kpi = rekap
+const STEPS = [
+  [1,'Manpower Planning','Mengidentifikasi kebutuhan jumlah dan kompetensi operator.','A','plan'],
+  [2,'Recruitment','Mendukung HR dalam seleksi calon operator.','A','op'],
+  [3,'Technical Interview','Wawancara teknis, pengalaman kerja dan penguasaan unit.','A','op'],
+  [4,'Entry Assessment','Tes teori dan praktik awal.','A','op'],
+  [5,'Operator Classification','Menentukan level kompetensi operator.','A','op'],
+  [6,'Safety Induction','Pengenalan keselamatan dan peraturan site.','B','op'],
+  [7,'Site Orientation','Pengenalan unit, area kerja dan kondisi operasional.','B','op'],
+  [8,'Training Needs Analysis (TNA)','Analisis kesenjangan kompetensi.','C','plan'],
+  [9,'Training Design (ADDIE)','Menyusun program dan metode pelatihan.','C','plan'],
+  [10,'Annual Training Master Plan','Menyusun rencana pelatihan tahunan.','C','plan'],
+  [11,'Training & Skill Matrix','Membuat pemetaan kompetensi setiap operator.','C','mx'],
+  [12,'Basic Training','Pelatihan dasar pengoperasian alat berat.','D','trn'],
+  [13,'Theory Training','Pengenalan sistem unit, prosedur dan teknik operasi.','D','trn'],
+  [14,'Practical Training','Demonstrasi dan praktik pengoperasian unit.','D','trn'],
+  [15,'On-the-Job Training (OJT)','Pendampingan langsung di area kerja.','D','op'],
+  [16,'Coaching & Mentoring','Pembinaan teknik dan perilaku operator.','D','op'],
+  [17,'Competency Assessment','Evaluasi teori, praktik dan perilaku kerja.','D','op'],
+  [18,'Remedial Training','Pelatihan ulang bagi operator belum kompeten.','D','op'],
+  [19,'SIMPER/KIMPER','Rekomendasi penerbitan izin operasi sesuai prosedur.','E','op'],
+  [20,'Operator Placement','Memberikan rekomendasi penempatan sesuai kompetensi.','E','op'],
+  [21,'Performance Monitoring','Monitoring produktivitas, keselamatan dan teknik operasi.','F','obs'],
+  [22,'Productivity Improvement','Perbaikan cycle time, spotting, loading dan hauling.','F','obs'],
+  [23,'Fuel Efficiency','Evaluasi konsumsi BBM dan teknik operasi ekonomis.','F','op'],
+  [24,'Skill-Up Training','Peningkatan level kompetensi operator.','F','trn'],
+  [25,'Multiskill Training','Pengembangan kemampuan mengoperasikan unit tambahan.','F','trn'],
+  [26,'Refreshment Training','Penyegaran kompetensi dan keselamatan kerja.','F','trn'],
+  [27,'Incident Investigation Support','Mendukung investigasi terkait kompetensi dan teknik operasi.','F','op'],
+  [28,'Corrective Training','Pembinaan berdasarkan temuan insiden atau pelanggaran.','F','op'],
+  [29,'Reassessment','Evaluasi ulang kompetensi operator.','F','op'],
+  [30,'Training Reporting & KPI','Evaluasi jam training, kelulusan, pencapaian target dan efektivitas.','G','kpi'],
+  [31,'Continuous Improvement','Pengembangan metode, materi dan program pelatihan.','G','plan'],
+  [32,'Succession Planning','Pengembangan calon senior operator, mentor dan trainer.','G','op']
+];
+const stepOf = n => STEPS.find(s => s[0] === +n);
+const HASIL = {
+  2:['Lolos seleksi','Tidak lolos'], 3:['Direkomendasikan','Tidak direkomendasikan'], 4:['Lulus','Tidak lulus'],
+  5:['Trainee','Operator Level 1','Operator Level 2','Operator Level 3','Senior Operator'], 6:['Selesai'], 7:['Selesai'],
+  15:['Selesai','Lanjut'], 16:['Selesai','Lanjut'], 17:['Kompeten','Belum kompeten'], 18:['Kompeten','Belum kompeten'],
+  19:['Direkomendasikan','Ditunda'], 20:['Ditempatkan'], 23:['Efisien','Perlu perbaikan'], 27:['Faktor kompetensi','Bukan faktor kompetensi'],
+  28:['Selesai','Lanjut'], 29:['Kompeten','Belum kompeten'], 32:['Kandidat Senior Operator','Kandidat Mentor','Kandidat Trainer']
+};
+const LEVELS = ['Kandidat','Trainee','Operator Level 1','Operator Level 2','Operator Level 3','Senior Operator','Mentor','Trainer'];
+const OP_STATUS = ['Kandidat','Training','Aktif','Remedial','Nonaktif'];
+const UNIT_TYPES = ['Excavator','Dump Truck','Dozer','Grader','ADT','Wheel Loader','Compactor','Water Truck','Fuel Truck','Light Vehicle'];
+// Register perencanaan & manajemen training (PlanOPD.jenis).
+const MGMT = [
+  ['Manpower Planning','Kebutuhan jumlah dan kompetensi operator per site.'],
+  ['TNA','Analisis kesenjangan kompetensi.'],
+  ['Training Design (ADDIE)','Analysis · Design · Development · Implementation · Evaluation.'],
+  ['Annual Training Master Plan','Rencana pelatihan tahunan.'],
+  ['Continuous Improvement','Pengembangan metode, materi dan program.'],
+  ['Trainer Management & Development','Pengembangan dan sertifikasi trainer.'],
+  ['Training Department Planning','Rencana kerja departemen training.'],
+  ['Training Budget Planning','Rencana dan realisasi anggaran training.'],
+  ['Training Facility Management','Ruang kelas, simulator, unit praktik, alat bantu.'],
+  ['SOP & Modul Pelatihan','Prosedur dan modul ajar operator.'],
+  ['IBPR, JSA & Risk Assessment','Identifikasi bahaya kegiatan training.'],
+  ['Audit & Inspeksi Training','Audit dan inspeksi kegiatan training.'],
+  ['Koordinasi Lintas Departemen','Operation, Plant, SHE, HR, Engineering.'],
+  ['Evaluasi Efektivitas Pelatihan','Reaksi, pembelajaran, perilaku, hasil.'],
+  ['Strategi Pengembangan SDM Operasional','Arah pengembangan operator jangka panjang.']
+];
+const PLAN_ST = ['Rencana','Berjalan','Selesai','Batal'];
+let OPS = null, LOGS = null;
+const loadOps = async force => { if (!OPS || force) OPS = await API.call('list', {sheet:'Operator'}); return OPS; };
+const loadLogs = async force => { if (!LOGS || force) LOGS = (await API.call('list', {sheet:'OperatorLog'})).map(r => ({...r, tanggal:String(r.tanggal).slice(0,10), tahap:+r.tahap})); return LOGS; };
+const phaseName = k => (PHASES.find(p => p[0] === k) || ['',''])[1];
+function dlgOpen(title, html){ $('#odlg-t').textContent = title; $('#odlg-b').innerHTML = html; $('#odlg').showModal(); }
+const dlgClose = () => $('#odlg').close();
+const csvDl = (name, rows) => {
+  if (!rows.length) { flash('Belum ada data untuk diunduh.', 1); return; }
+  const cols = Object.keys(rows[0]), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const blob = new Blob(['﻿' + [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ----- Alur 32 tahap ----- */
+async function alurView(){
+  const [ops, logs, plans] = await Promise.all([loadOps(true), loadLogs(true), API.call('list', {sheet:'PlanOPD'})]);
+  const cnt = s => s[4] === 'op' ? logs.filter(l => l.tahap === s[0]).length : s[4] === 'plan' ? plans.filter(p => p.jenis === planJenis(s[0])).length : '';
+  const where = {op:'Catat per operator', plan:'Register perencanaan', trn:'Training Record', obs:'Observasi Productivity', mx:'Skill Matrix', kpi:'Rekap & KPI'};
+  box().innerHTML = `<div class="kg-page-h"><h2>Alur Training Operator</h2></div>
+   <p class="note" style="margin-top:-8px">End-to-End Heavy Equipment Operator Training — mulai recruitment sampai evaluasi. Klik satu tahap untuk mencatat atau membuka modulnya.</p>
+   <div class="kpi">${OP_STATUS.map(s => `<div class="card"><b>${ops.filter(o => (o.status || 'Kandidat') === s).length}</b><span>Operator ${s.toLowerCase()}</span></div>`).join('')}</div>
+   ${PHASES.map(([k, n]) => `<div class="card"><h3><span class="pill close">${k}</span> ${esc(n)}</h3><div class="steps-g">
+     ${STEPS.filter(s => s[3] === k).map(s => `<button type="button" class="stp" data-st="${s[0]}"><b>${s[0]}</b><span><strong>${esc(s[1])}</strong><small>${esc(s[2])}</small><em>${where[s[4]]}${cnt(s) !== '' ? ' · ' + cnt(s) + ' catatan' : ''}</em></span></button>`).join('')}
+   </div></div>`).join('')}`;
+  box().querySelectorAll('.stp').forEach(b => b.onclick = () => goStep(+b.dataset.st));
+}
+const planJenis = n => ({1:'Manpower Planning', 8:'TNA', 9:'Training Design (ADDIE)', 10:'Annual Training Master Plan', 31:'Continuous Improvement'})[n];
+function goStep(n){
+  const s = stepOf(n);
+  if (s[4] === 'op') return logForm(n);
+  if (s[4] === 'plan') { mgmtFilter = planJenis(n); return show('manajemen'); }
+  if (s[4] === 'trn') { trnPreset = n; return show('training'); }
+  if (s[4] === 'obs') return show('riwayat');
+  if (s[4] === 'mx') return show('matrix');
+  return show('rekap');
+}
+
+/* ----- Catat satu tahap untuk operator ----- */
+function logForm(n, nrp){
+  const s = stepOf(n), ops = OPS || [];
+  const hs = HASIL[n] || ['Selesai'];
+  dlgOpen(`Tahap ${n} · ${s[1]}`, `<p class="note" style="margin-top:0">${esc(s[2])}</p><form id="lgf"><div class="fg">
+    ${fld('lg-op','Operator (NRP / nama)',`<input id="lg-op" list="lg-ol" required autocomplete="off" value="${esc(nrp ? (ops.find(o => o.nrp === nrp) || {}).nrp || '' : '')}"><datalist id="lg-ol">${ops.map(o => `<option value="${esc(o.nrp)}">${esc(o.namao)} · ${esc(o.site)}</option>`).join('')}</datalist>`,'w2')}
+    ${fld('lg-tg','Tanggal',`<input id="lg-tg" type="date" value="${today()}" required>`)}
+    ${fld('lg-un','Unit',`<input id="lg-un" list="lg-ul" placeholder="mis. Dump Truck HD785"><datalist id="lg-ul">${opts(UNIT_TYPES)}</datalist>`)}
+    ${fld('lg-nl','Nilai (0–100, bila ada)',`<input id="lg-nl" type="number" min="0" max="100">`)}
+    ${fld('lg-hs','Hasil',`<select id="lg-hs">${opts(hs)}</select>`)}
+    ${fld('lg-in','Instruktur / PIC',`<input id="lg-in" list="lg-il" value="${esc(API.user?.nama || '')}"><datalist id="lg-il">${opts(instrOpts())}</datalist>`,'w2')}
+    ${n === 19 ? fld('lg-sm','No. SIMPER/KIMPER',`<input id="lg-sm">`) + fld('lg-se','Berlaku sampai',`<input id="lg-se" type="date">`) : ''}
+    ${n === 20 ? fld('lg-ps','Site penempatan',`<select id="lg-ps">${opts(SITES)}</select>`) : ''}
+    ${fld('lg-kt','Catatan / temuan',`<textarea id="lg-kt"></textarea>`,'w4')}
+   </div>${!ops.length ? '<p class="err">Belum ada data operator. Tambahkan dulu di menu Data Operator.</p>' : ''}<p class="err" id="lg-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+  $('#lgf').onsubmit = async e => { e.preventDefault();
+    const o = ops.find(x => x.nrp === $('#lg-op').value.trim() || x.namao.toLowerCase() === $('#lg-op').value.trim().toLowerCase());
+    if (!o) { $('#lg-e').textContent = 'Operator tidak ditemukan. Pilih dari daftar atau tambahkan di Data Operator.'; return; }
+    const hasil = $('#lg-hs').value;
+    const row = {tanggal:$('#lg-tg').value, nrp:o.nrp, namao:o.namao, site:o.site, tahap:n, kegiatan:s[1], unit:$('#lg-un').value.trim(), nilai:$('#lg-nl').value, hasil, instruktur:$('#lg-in').value.trim(), catatan:$('#lg-kt').value.trim()};
+    try {
+      $('#lg-e').textContent = 'Menyimpan…';
+      await API.call('add', {sheet:'OperatorLog', row});
+      // Status operator ikut bergerak sesuai tahap.
+      const p = {tahap:Math.max(num(o.tahap), n)};
+      if (n === 5) p.level = hasil;
+      if (n === 6 || n === 12) p.status = 'Training';
+      if ((n === 17 || n === 18 || n === 29) && hasil === 'Belum kompeten') p.status = 'Remedial';
+      if ((n === 17 || n === 18 || n === 29) && hasil === 'Kompeten' && o.status === 'Remedial') p.status = 'Training';
+      if (n === 20) { p.status = 'Aktif'; if ($('#lg-ps')) p.site = $('#lg-ps').value; if (row.unit) p.unit = row.unit; }
+      if (n === 19 && $('#lg-sm').value) { p.simper = $('#lg-sm').value.trim(); p.simperexp = $('#lg-se').value; }
+      if (n === 2 && hasil === 'Tidak lolos') p.status = 'Nonaktif';
+      await API.call('update', {sheet:'Operator', id:o.id, patch:p});
+      dlgClose(); OPS = null; LOGS = null; await show(view); flash(`Tahap ${n} untuk ${o.namao} tersimpan ✓`);
+    } catch(err){ $('#lg-e').textContent = err.message; }
+  };
+}
+
+/* ----- Data operator ----- */
+async function opView(){
+  const [ops, logs] = await Promise.all([loadOps(true), loadLogs(true)]);
+  box().innerHTML = `<div class="kg-page-h"><h2>Data Operator</h2></div>
+   <p class="note" style="margin-top:-8px">Satu baris per operator atau calon operator. Tahap, level dan status bergerak otomatis saat tahap dicatat.</p>
+   ${canWrite() ? `<div class="card"><h3>Tambah operator / kandidat</h3><form id="opf"><div class="fg">
+     ${fld('op-n','NRP / no. KTP kandidat',`<input id="op-n" required>`)}${fld('op-m','Nama',`<input id="op-m" required>`)}
+     ${fld('op-s','Site', siteSel('op-s'))}${fld('op-u','Unit utama',`<input id="op-u" list="op-ul"><datalist id="op-ul">${opts(UNIT_TYPES)}</datalist>`)}
+     ${fld('op-l','Level',`<select id="op-l">${opts(LEVELS)}</select>`)}${fld('op-st','Status',`<select id="op-st">${opts(OP_STATUS)}</select>`)}
+     ${fld('op-t','Tanggal masuk',`<input id="op-t" type="date" value="${today()}">`)}${fld('op-c','Catatan',`<input id="op-c">`)}
+    </div><div class="bar"><button class="btn p" type="submit">Simpan operator</button><button class="btn s" type="button" id="op-pt">Tempel banyak dari Excel</button></div>
+    <div id="op-pb" hidden><label for="op-pa">Kolom: NRP · Nama · Site · Unit utama · Level · Status</label><textarea id="op-pa"></textarea><button class="btn t" type="button" id="op-go">Simpan semua</button></div>
+    <p class="err" id="op-e"></p></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="of-s"><option value="">Semua site</option>${opts(SITES)}</select><select id="of-st"><option value="">Semua status</option>${opts(OP_STATUS)}</select><select id="of-l"><option value="">Semua level</option>${opts(LEVELS)}</select><input id="of-q" placeholder="Cari NRP / nama"><button class="btn s" type="button" id="of-dl">Unduh CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Site</th><th>Unit</th><th>Level</th><th>Status</th><th>Tahap terakhir</th><th>SIMPER</th><th></th></tr></thead><tbody id="of-b"></tbody></table></div><p class="note" id="of-n"></p></div>`;
+  const draw = () => { const st = $('#of-s').value, ss = $('#of-st').value, lv = $('#of-l').value, q = $('#of-q').value.toLowerCase();
+    const a = ops.filter(o => (!st || o.site === st) && (!ss || (o.status || 'Kandidat') === ss) && (!lv || o.level === lv) && (!q || (o.nrp + ' ' + o.namao).toLowerCase().includes(q)));
+    const exp = d => { if (!d) return ''; const x = (new Date(String(d).slice(0,10)) - new Date()) / 864e5; return x < 0 ? ' <span class="pill open">habis</span>' : x < 30 ? ' <span class="pill open">&lt;30 hari</span>' : ''; };
+    $('#of-b').innerHTML = a.map(o => { const t = stepOf(o.tahap); return `<tr><td>${esc(o.nrp)}</td><td><b>${esc(o.namao)}</b></td><td>${esc(o.site)}</td><td>${esc(o.unit)}</td><td>${esc(o.level)}</td><td><span class="pill ${['Aktif','Training'].includes(o.status) ? 'close' : 'open'}">${esc(o.status || 'Kandidat')}</span></td><td>${t ? t[0] + '. ' + esc(t[1]) : '—'}</td><td>${esc(o.simper)}${o.simperexp ? '<br><span class="note">s.d. ' + fmtD(o.simperexp) + '</span>' : ''}${exp(o.simperexp)}</td>
+      <td><button class="btn t" style="min-height:36px" type="button" data-see="${esc(o.id)}">Riwayat</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="note">Belum ada operator.</td></tr>';
+    $('#of-n').textContent = a.length + ' operator';
+    $('#of-b').querySelectorAll('[data-see]').forEach(b => b.onclick = () => opHistory(ops.find(o => o.id === b.dataset.see), logs)); };
+  ['#of-s','#of-st','#of-l','#of-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  $('#of-dl').onclick = () => csvDl('data-operator', ops);
+  if ($('#opf')) {
+    const save = async list => { let n = 0; for (const r of list) { $('#op-e').textContent = `Menyimpan ${++n}/${list.length}…`; await API.call('add', {sheet:'Operator', row:{...r, tahap:0}}); } };
+    $('#opf').onsubmit = async e => { e.preventDefault();
+      if (ops.some(o => o.nrp === $('#op-n').value.trim())) { $('#op-e').textContent = 'NRP sudah terdaftar.'; return; }
+      try { await save([{nrp:$('#op-n').value.trim(), namao:$('#op-m').value.trim(), site:$('#op-s').value, unit:$('#op-u').value.trim(), level:$('#op-l').value, status:$('#op-st').value, masuk:$('#op-t').value, catatan:$('#op-c').value.trim()}]); flash('Operator tersimpan ✓'); opView(); } catch(err){ $('#op-e').textContent = err.message; } };
+    $('#op-pt').onclick = () => { $('#op-pb').hidden = !$('#op-pb').hidden; };
+    $('#op-go').onclick = async () => {
+      const list = $('#op-pa').value.split('\n').map(l => l.split('\t').map(x => x.trim())).filter(c => c[0] && c[1] && !ops.some(o => o.nrp === c[0]))
+        .map(c => ({nrp:c[0], namao:c[1], site:lockSite() ? defSite() : (SITES.includes((c[2] || '').toUpperCase()) ? c[2].toUpperCase() : defSite()), unit:c[3] || '', level:LEVELS.includes(c[4]) ? c[4] : 'Kandidat', status:OP_STATUS.includes(c[5]) ? c[5] : 'Kandidat', masuk:today()}));
+      if (!list.length) { $('#op-e').textContent = 'Tidak ada baris baru yang bisa disimpan.'; return; }
+      try { await save(list); flash(`${list.length} operator tersimpan ✓`); opView(); } catch(err){ $('#op-e').textContent = err.message; } };
+  }
+}
+function opHistory(o, logs){
+  const a = logs.filter(l => l.nrp === o.nrp).sort((x, y) => String(x.tanggal).localeCompare(y.tanggal) || x.tahap - y.tahap);
+  dlgOpen(`${o.namao} · ${o.nrp}`, `<p class="note" style="margin-top:0">${esc(o.site)} · ${esc(o.unit)} · ${esc(o.level)} · ${esc(o.status || 'Kandidat')}</p>
+   <div class="track">${STEPS.filter(s => s[4] === 'op').map(s => { const d = a.filter(l => l.tahap === s[0]); return `<span class="${d.length ? 'on' : ''}" title="${esc(s[1])}">${s[0]}</span>`; }).join('')}</div>
+   ${canWrite() ? `<div class="bar" style="margin:10px 0"><select id="oh-st" aria-label="Tahap">${STEPS.filter(s => s[4] === 'op').map(s => `<option value="${s[0]}">${s[0]}. ${esc(s[1])}</option>`).join('')}</select><button class="btn p" type="button" id="oh-go">Catat tahap</button></div>` : ''}
+   <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Tahap</th><th>Unit</th><th>Nilai</th><th>Hasil</th><th>Instruktur</th><th>Catatan</th></tr></thead><tbody>
+   ${a.map(l => `<tr><td>${fmtD(l.tanggal)}</td><td>${l.tahap}. ${esc(l.kegiatan)}</td><td>${esc(l.unit)}</td><td>${esc(l.nilai)}</td><td>${esc(l.hasil)}</td><td>${esc(l.instruktur)}</td><td class="note">${esc(l.catatan)}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Belum ada catatan tahap.</td></tr>'}</tbody></table></div>`);
+  if ($('#oh-go')) $('#oh-go').onclick = () => logForm(+$('#oh-st').value, o.nrp);
+}
+
+/* ----- Skill matrix ----- */
+async function matrixView(){
+  const [ops, logs, trn] = await Promise.all([loadOps(true), loadLogs(true), API.call('list', {sheet:'TrainingOPD'})]);
+  const unitKey = u => { const s = String(u || '').toLowerCase(); return UNIT_TYPES.find(t => s.includes(t.toLowerCase())) || (/\bex|pc\d|zx|sy\d/.test(s) ? 'Excavator' : /dt|hd\d|truck/.test(s) ? 'Dump Truck' : /dz|d\d{2}/.test(s) ? 'Dozer' : /gd|gr/.test(s) ? 'Grader' : ''); };
+  box().innerHTML = `<div class="kg-page-h"><h2>Training &amp; Skill Matrix</h2></div>
+   <p class="note" style="margin-top:-8px">Peta kompetensi per operator per jenis unit, dari hasil Competency Assessment, Reassessment dan Training Record. <b>K</b> = kompeten, <b>T</b> = sedang training, <b>R</b> = remedial.</p>
+   <div class="card"><div class="bar"><select id="mx-s"><option value="">Semua site</option>${opts(SITES)}</select><input id="mx-q" placeholder="Cari operator"></div><div class="scroll" id="mx-o"></div></div>`;
+  const draw = () => { const st = $('#mx-s').value, q = $('#mx-q').value.toLowerCase();
+    const a = ops.filter(o => (!st || o.site === st) && (!q || (o.nrp + ' ' + o.namao).toLowerCase().includes(q)));
+    const cell = (o, u) => {
+      const ev = [...logs.filter(l => l.nrp === o.nrp && unitKey(l.unit) === u && [17,18,29,15].includes(l.tahap)).map(l => ({d:l.tanggal, v:l.tahap === 15 ? 'T' : l.hasil === 'Kompeten' ? 'K' : 'R'})),
+        ...trn.filter(t => t.nrp === o.nrp && unitKey(t.unit || t.program) === u).map(t => ({d:String(t.mulai).slice(0,10), v:t.hasil === 'Lulus' ? 'T' : 'R'}))].sort((x, y) => x.d.localeCompare(y.d));
+      if (unitKey(o.unit) === u && !ev.length && o.status === 'Aktif') return 'K';
+      return ev.length ? ev.reduce((best, e) => best === 'K' ? 'K' : e.v, '') : '';
+    };
+    const used = UNIT_TYPES.filter(u => a.some(o => cell(o, u)));
+    const cols = used.length ? used : UNIT_TYPES.slice(0, 4);
+    $('#mx-o').innerHTML = `<table class="mx"><thead><tr><th>Operator</th><th>Level</th>${cols.map(u => `<th>${esc(u)}</th>`).join('')}<th>Jumlah unit kompeten</th></tr></thead><tbody>
+      ${a.map(o => { const c = cols.map(u => cell(o, u)); return `<tr><td><b>${esc(o.namao)}</b><br><span class="note">${esc(o.nrp)} · ${esc(o.site)}</span></td><td>${esc(o.level)}</td>${c.map(v => `<td class="mx-${v || 'x'}">${v}</td>`).join('')}<td style="text-align:center"><b>${c.filter(v => v === 'K').length}</b></td></tr>`; }).join('') || `<tr><td colspan="${cols.length + 3}" class="note">Belum ada operator.</td></tr>`}
+      </tbody></table>`; };
+  ['#mx-s','#mx-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+}
+
+/* ----- Perencanaan & manajemen training ----- */
+let mgmtFilter = '';
+async function mgmtView(){
+  const all = await API.call('list', {sheet:'PlanOPD'});
+  box().innerHTML = `<div class="kg-page-h"><h2>Perencanaan &amp; Manajemen Training</h2></div>
+   <p class="note" style="margin-top:-8px">Register untuk Manpower Planning, TNA, desain ADDIE, master plan tahunan, anggaran, fasilitas, SOP & modul, IBPR/JSA, audit, koordinasi, evaluasi efektivitas dan strategi SDM operasional.</p>
+   <div class="mg">${MGMT.map(([k, d]) => { const a = all.filter(r => r.jenis === k); return `<button type="button" class="mgc" data-k="${esc(k)}" aria-pressed="${k === mgmtFilter}"><strong>${esc(k)}</strong><small>${esc(d)}</small><em>${a.length} item · ${a.filter(r => r.status === 'Selesai').length} selesai</em></button>`; }).join('')}</div>
+   ${canWrite() ? `<div class="card"><h3>Tambah item</h3><form id="mgf"><div class="fg">
+     ${fld('mg-j','Jenis',`<select id="mg-j">${opts(MGMT.map(m => m[0]), mgmtFilter)}</select>`,'w2')}${fld('mg-t','Judul',`<input id="mg-t" required>`,'w2')}
+     ${fld('mg-s','Site', lockSite() ? siteSel('mg-s') : `<select id="mg-s">${opts(['HO', ...SITES], 'HO')}</select>`)}${fld('mg-p','Periode',`<input id="mg-p" placeholder="mis. 2027, Q1 2027, Jan 2027">`)}
+     ${fld('mg-pc','PIC',`<input id="mg-pc" value="${esc(API.user?.nama || '')}">`)}${fld('mg-tg','Target',`<input id="mg-tg" placeholder="mis. 40 operator, 95% lulus">`)}
+     ${fld('mg-n','Nilai / anggaran (Rp, bila ada)',`<input id="mg-n" type="number" min="0">`)}${fld('mg-st','Status',`<select id="mg-st">${opts(PLAN_ST)}</select>`)}
+     ${fld('mg-l','Link dokumen (https)',`<input id="mg-l" type="url" placeholder="https://drive.google.com/…">`,'w2')}${fld('mg-c','Catatan',`<textarea id="mg-c"></textarea>`,'w4')}
+    </div><p class="err" id="mg-e"></p><button class="btn p" type="submit">Simpan</button></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="mgf-j"><option value="">Semua jenis</option>${opts(MGMT.map(m => m[0]), mgmtFilter)}</select><select id="mgf-s"><option value="">Semua status</option>${opts(PLAN_ST)}</select><button class="btn s" type="button" id="mg-dl">Unduh CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>Jenis</th><th>Judul</th><th>Site</th><th>Periode</th><th>PIC</th><th>Target</th><th style="text-align:right">Nilai (Rp)</th><th>Status</th><th></th></tr></thead><tbody id="mg-b"></tbody></table></div><p class="note" id="mg-sum"></p></div>
+   <div class="card"><h3>Database training</h3><p class="note" style="margin-top:0">Unduh seluruh data OPD sebagai CSV untuk arsip atau olah lanjut di Excel.</p><div class="bar">${[['Operator','data-operator'],['OperatorLog','catatan-tahap'],['TrainingOPD','training-record'],['KegiatanOPD','kegiatan-instruktur'],['InstrukturOPD','instruktur'],['Observasi','observasi'],['PlanOPD','perencanaan']].map(([s, n]) => `<button class="btn s" type="button" data-dl="${s}" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  const draw = () => { mgmtFilter = $('#mgf-j').value; const st = $('#mgf-s').value;
+    box().querySelectorAll('.mgc').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === mgmtFilter));
+    const a = all.filter(r => (!mgmtFilter || r.jenis === mgmtFilter) && (!st || r.status === st));
+    $('#mg-b').innerHTML = a.map(r => `<tr><td><span class="pill close">${esc(r.jenis)}</span></td><td><b>${esc(r.judul)}</b>${r.catatan ? `<br><span class="note">${esc(r.catatan)}</span>` : ''}</td><td>${esc(r.site)}</td><td>${esc(r.periode)}</td><td>${esc(r.pic)}</td><td>${esc(r.target)}</td><td style="text-align:right">${r.nilai ? num(r.nilai).toLocaleString('id-ID') : ''}</td>
+      <td>${canWrite() ? `<select data-st="${esc(r.id)}" aria-label="Status">${opts(PLAN_ST, r.status)}</select>` : esc(r.status)}</td><td class="row-act">${/^https:\/\//.test(r.link) ? `<a class="btn t" style="min-height:36px" href="${esc(r.link)}" target="_blank" rel="noopener">Buka</a>` : ''}${canWrite() ? `<button class="btn s" style="min-height:36px" type="button" data-del="${esc(r.id)}">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada item.</td></tr>';
+    const bud = a.filter(r => r.jenis === 'Training Budget Planning').reduce((n, r) => n + num(r.nilai), 0);
+    $('#mg-sum').textContent = `${a.length} item · ${a.filter(r => r.status === 'Selesai').length} selesai${bud ? ' · total anggaran Rp ' + bud.toLocaleString('id-ID') : ''}`;
+    $('#mg-b').querySelectorAll('[data-st]').forEach(s => s.onchange = async () => { try { await API.call('update', {sheet:'PlanOPD', id:s.dataset.st, patch:{status:s.value}}); all.find(r => r.id === s.dataset.st).status = s.value; flash('Status diperbarui ✓'); } catch(e){ flash(e.message, 1); } });
+    $('#mg-b').querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow('PlanOPD', b.dataset.del, mgmtView)); };
+  box().querySelectorAll('.mgc').forEach(c => c.onclick = () => { $('#mgf-j').value = mgmtFilter === c.dataset.k ? '' : c.dataset.k; if ($('#mg-j') && $('#mgf-j').value) $('#mg-j').value = $('#mgf-j').value; draw(); });
+  ['#mgf-j','#mgf-s'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  $('#mg-dl').onclick = () => csvDl('perencanaan-training', all);
+  box().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { try { csvDl(b.dataset.n, await API.call('list', {sheet:b.dataset.dl})); } catch(e){ flash(e.message, 1); } });
+  if ($('#mgf')) $('#mgf').onsubmit = async e => { e.preventDefault();
+    const link = $('#mg-l').value.trim();
+    if (link && !/^https:\/\//.test(link)) { $('#mg-e').textContent = 'Link harus diawali https://'; return; }
+    const row = {jenis:$('#mg-j').value, judul:$('#mg-t').value.trim(), site:$('#mg-s').value, periode:$('#mg-p').value.trim(), pic:$('#mg-pc').value.trim(), target:$('#mg-tg').value.trim(), nilai:$('#mg-n').value, status:$('#mg-st').value, link, catatan:$('#mg-c').value.trim()};
+    try { await API.call('add', {sheet:'PlanOPD', row}); flash('Tersimpan ✓'); mgmtView(); } catch(err){ $('#mg-e').textContent = err.message; } };
+}
+
 const R = {
   home: homeView,
+  alur: alurView,
+  operator: opView,
+  matrix: matrixView,
+  manajemen: mgmtView,
   pop: popView,
   kegiatan: kegView,
   training: trnView,
@@ -938,6 +1225,7 @@ $('#lf').addEventListener('submit', async e => {
 if (API.token && API.user && !API.user.mustChange) enter(); else logout();
 }
 </script>
+<dialog id="odlg"><div class="h"><h2 id="odlg-t"></h2><button class="btn s" type="button" onclick="this.closest('dialog').close()">Tutup</button></div><div class="b" id="odlg-b"></div></dialog>
 <footer class="kg-foot">© Muhammad Khoirul Umam Attamimi · People Development Center PKA</footer>
 <!-- pdc-switch: pindah antar aplikasi PDC -->
 <style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
