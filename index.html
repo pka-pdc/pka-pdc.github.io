@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='13';
+window.APP_V='14';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -310,8 +310,9 @@ header{padding-top:env(safe-area-inset-top)}
   <p class="lead">Susunan PDC dari pimpinan sampai instruktur di tiap divisi.</p>
   <div class="so">
    <div class="box">PDC Head<small>People Development Center</small></div><div class="v"></div>
+   <div class="box">Superintendent People Development Center<small>M. Khoirul Umam Attamimi</small></div><div class="v"></div>
    <div class="row">
-    <div><div class="box">PPD<small>Plant People Development</small></div><div class="box">Superintendent Instruktur Plant</div><div class="box">Instruktur Plant</div></div>
+    <div><div class="box">PPD<small>Plant People Development</small></div><div class="box">Section Head PPD</div><div class="box">Instruktur Plant</div></div>
     <div><div class="box">OPD<small>Operation People Development</small></div><div class="box">Section Head OPD</div><div class="box">Instruktur Operator</div></div>
     <div><div class="box">LPD<small>Learning People Development</small></div><div class="box">Section Head LPD</div><div class="box">Instruktur Leadership</div></div>
    </div>
@@ -418,12 +419,12 @@ const gal=[['PPD','pka-2.jpg','center','#15689A','Briefing pagi mekanik di works
 document.getElementById('gal').innerHTML=gal.map(g=>`<a class="gal" href="#dokumentasi" style="background-image:url(${g[1]});background-position:${g[2]}"><b style="background:${g[3]};color:${g[0]==='PPD'?'#fff':'#14202c'}">${g[0]}</b><span>${esc(g[4])}</span></a>`).join('');
 const jd=[
  ['PDC Head','Menetapkan arah program pengembangan SDM, anggaran, dan KPI PDC.','Direktur'],
- ['Superintendent Instruktur Plant','Memimpin tim instruktur plant, menyusun kurikulum PMDP/BMC, mengawasi MeCA dan matriks kompetensi.','PDC Head / Manager Plant'],
- ['Section Head OPD / LPD','Merencanakan dan mengevaluasi training operator dan pengawas di setiap site.','PDC Head'],
+ ['Superintendent People Development Center','Memimpin dan mengoordinasikan divisi PPD, OPD, dan LPD di semua site: kurikulum PMDP/BMC, MeCA dan matriks kompetensi, observasi productivity, serta KPI instruktur.','PDC Head'],
+ ['Section Head PPD / OPD / LPD','Merencanakan dan mengevaluasi training mekanik, operator, dan pengawas di setiap site.','Superintendent People Development Center'],
  ['Instruktur','Menjalankan training kelas & OJT, mencatat aktivitas harian, dan menilai peserta.','Superintendent / Section Head']
 ];
 document.getElementById('jd').innerHTML=jd.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
-const ins={PPD:[{n:'M. Khoirul Umam Attamimi',j:'Superintendent Instruktur Plant',x:'D4 Teknik Mesin, S2 Teknik Ilmu Kelautan · 6 tahun mengajar di pertambangan'},{n:'Instruktur Plant',j:'Segera diisi',x:''}],OPD:[{n:'Instruktur Operator',j:'Segera diisi',x:''}],LPD:[{n:'Instruktur Leadership',j:'Segera diisi',x:''}]};
+const ins={PPD:[{n:'M. Khoirul Umam Attamimi',j:'Superintendent People Development Center',x:'D4 Teknik Mesin, S2 Teknik Ilmu Kelautan · 6 tahun mengajar di pertambangan'},{n:'Instruktur Plant',j:'Segera diisi',x:''}],OPD:[{n:'Instruktur Operator',j:'Segera diisi',x:''}],LPD:[{n:'Instruktur Leadership',j:'Segera diisi',x:''}]};
 const col={PPD:'#15689A',OPD:'#26C9B4',LPD:'#FF9144'};
 const tabs=document.getElementById('tabs');
 tabs.innerHTML=Object.keys(ins).map((k,i)=>`<button role="tab" id="t-${k}" aria-selected="${i===0}">${k}</button>`).join('');
