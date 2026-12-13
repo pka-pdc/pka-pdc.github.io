@@ -7,7 +7,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWV
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SITES = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA','HO'];
-const DIVS = ['PPD','OTD','LPD'];
+const DIVS = ['PPD','OPD','LPD'];
 const JENIS = ['Kelas','OJT','MeCA / Assessment','Safety Gate','Induksi','Lainnya'];
 const GRADES = ['G1','G2','G3','G4','G5','G6','G7'];
 const STATUS = {plan:'Rencana', run:'Berjalan', done:'Selesai'};
@@ -24,7 +24,7 @@ const Local = {
     ls.set('pdc-Aktivitas', [
       {id:'a1',tanggal:m+'-03',site:'TRA',divisi:'PPD',jenis:'Kelas',kegiatan:'Basic Engine – BMC-02',peserta:12,jam:4,catatan:'',nik:'demo',nama:'Instruktur Plant'},
       {id:'a2',tanggal:m+'-05',site:'BGG',divisi:'PPD',jenis:'OJT',kegiatan:'PM 250 jam HD785',peserta:6,jam:3,catatan:'',nik:'demo',nama:'Instruktur Plant'},
-      {id:'a3',tanggal:m+'-07',site:'MME',divisi:'OTD',jenis:'Safety Gate',kegiatan:'Safety gate operator baru',peserta:9,jam:2,catatan:'',nik:'demo',nama:'Instruktur Operator'},
+      {id:'a3',tanggal:m+'-07',site:'MME',divisi:'OPD',jenis:'Safety Gate',kegiatan:'Safety gate operator baru',peserta:9,jam:2,catatan:'',nik:'demo',nama:'Instruktur Operator'},
       {id:'a4',tanggal:m+'-10',site:'TRA',divisi:'PPD',jenis:'MeCA / Assessment',kegiatan:'MeCA G2 → G3',peserta:4,jam:5,catatan:'',nik:'demo',nama:'Instruktur Plant'},
       {id:'a5',tanggal:m+'-12',site:'HO',divisi:'LPD',jenis:'Kelas',kegiatan:'Leadership dasar foreman',peserta:10,jam:6,catatan:'',nik:'demo',nama:'Instruktur Leadership'}
     ]);
@@ -49,7 +49,7 @@ const Local = {
     if (ls.get('pdc-seeded-rnc')) return;
     const t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - (t.getDay()+6)%7);
     const f = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const K = [['PPD','Kelas','BMC-02 Basic Engine'],['PPD','OJT','OJT PM 250 jam HD785'],['PPD','MeCA / Assessment','MeCA G2 → G3'],['OTD','Safety Gate','Safety gate operator baru'],['LPD','Kelas','Leadership dasar foreman'],['PPD','Induksi','Induksi mekanik baru']];
+    const K = [['PPD','Kelas','BMC-02 Basic Engine'],['PPD','OJT','OJT PM 250 jam HD785'],['PPD','MeCA / Assessment','MeCA G2 → G3'],['OPD','Safety Gate','Safety gate operator baru'],['LPD','Kelas','Leadership dasar foreman'],['PPD','Induksi','Induksi mekanik baru']];
     const P = ['Peserta tidak hadir','Unit / alat tidak tersedia','Kebutuhan produksi'];
     const rows = []; let n = 0;
     ['TRA','BGG','BMP','MME'].forEach((s, si) => { for (let i = 0; i < 6; i++) { const d = new Date(mon); d.setDate(mon.getDate()+i); const ds = f(d), past = ds < f(t);
@@ -146,7 +146,7 @@ const R = {
     ], true)}</div>
     <h3 style="margin:26px 0 12px">Menu lainnya</h3>${iconGrid([
       {ic:'mechdev', label:'Aplikasi PPD Kontrindo', link:{url:'https://ppd-kontrindo-group.web.app/'}},
-      {ic:'gauge', label:'Observasi Productivity (OTD)', link:{url:'opd/'}},
+      {ic:'gauge', label:'Observasi Productivity (OPD)', link:{url:'opd/'}},
       {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
       {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
     ])}`;
