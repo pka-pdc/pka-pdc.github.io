@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B3F60">
-<title>Observasi Productivity · PDC PKA</title>
+<meta name="theme-color" content="#023e70">
+<title>OPD Kontrindo Group · Observasi Productivity</title>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../core/kg.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -31,7 +33,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="kg">
 <style>
 .top{background:var(--navy);color:#fff}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
@@ -45,21 +47,17 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .steps span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
 .steps span b{color:var(--teal)}
+body.is-home #main{max-width:none;padding:0}body.is-home #msg{display:none}.kg-foot{margin-top:0}
 body.in .hero{padding:16px 0 58px}body.in .hero p,body.in .steps{display:none}body.in .hero h1{font-size:clamp(20px,3vw,26px)}
 </style>
-<header class="top"><div class="wrap">
- <svg width="42" height="32" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>
- <div><b>Observasi Productivity</b><small>Operational Support · People Development Center PKA</small></div>
- <div class="who" id="who"><a href="../" class="note" style="color:#bcd3e6">← Portal PDC</a></div>
+<header class="kg-top"><div class="kg-in">
+ <a class="kg-brand" href="./" aria-label="OPD Kontrindo Group, beranda"><svg width="34" height="26" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg><b>OPD</b><span>KONTRINDO GROUP</span></a>
+ <nav class="kg-nav" role="tablist" id="tabs" aria-label="Menu OPD"></nav>
+ <div class="kg-who" id="who"></div>
 </div></header>
-<section class="hero"><div class="wrap">
- <h1>Observasi objektif, faktual, sistematik</h1>
- <p>Rekam cycle time loader dan kecepatan hauler di lapangan, temukan deviasi 4M1E, lalu catat rekomendasi, treatment on field, dan follow-up perbaikan sampai close.</p>
- <div class="steps"><span><b>1</b> Gambarkan objek</span><span><b>2</b> Peroleh data</span><span><b>3</b> Analisa 4M1E</span><span><b>4</b> Rekomendasi</span><span><b>5</b> Kesimpulan &amp; follow-up</span></div>
-</div></section>
 
 <style>
-main{margin-top:-46px;padding-bottom:60px}
+main{padding:20px 16px 70px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .card h2{font-size:20px;margin-bottom:4px}
 .card h3{font-size:16px;margin:4px 0 10px}
@@ -86,7 +84,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .open{background:#ffe8d6;color:#9a4a10}.close{background:#d4f4ef;color:#0b6e62}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
 </style>
-<main class="wrap">
+<main class="wrap" id="main">
  <div class="card" id="login" hidden>
   <h2>Masuk</h2>
   <p class="note" style="margin-top:0">Gunakan NIK dan password yang sama dengan portal PDC (PPD Sites).</p>
@@ -98,7 +96,6 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
   </form>
  </div>
  <div id="app" hidden>
-  <div class="tabs" role="tablist" id="tabs"></div>
   <p class="note" id="msg" role="status" style="margin:0 0 12px"></p>
   <div id="view"></div>
  </div>
@@ -169,13 +166,19 @@ const Local = {
   async call(a, d){
     const k = 'opd-demo-' + d.sheet;
     if (a === 'login') return {token:'demo', nik:d.nik, nama:'Observer Demo', role:'admin', site:'HO'};
-    if (a === 'list') return ls.get(k, seed());
+    if (a === 'list') return ls.get(k, d.sheet === 'Populasi' ? seedPop() : seed());
+    if (a === 'replace') { ls.set(k, d.rows); return d.rows.length; }
     if (a === 'add') { const r = {...d.row, id: Date.now().toString(36), nik:'demo', nama:'Observer Demo', dibuat:new Date().toISOString()}; ls.set(k, [...ls.get(k, seed()), r]); return r; }
     if (a === 'update') { ls.set(k, ls.get(k, seed()).map(r => r.id === d.id ? {...r, ...d.patch} : r)); return true; }
     if (a === 'remove') { ls.set(k, ls.get(k, seed()).filter(r => r.id !== d.id)); return true; }
     return true;
   }
 };
+function seedPop(){
+  // Contoh saja (mode demo). Data asli diambil dari backend setelah login.
+  const x = (site, aplikasi, type, e, y) => ({site, aplikasi, type, existing:e, y2027:y, outsite:0, variance:y-e, lambung:'', highlight:''});
+  return [x('TRA','Excavator','Contoh EX 50T',6,8), x('TRA','Dump Truck','Contoh DT 40T',20,24), x('BGG','Excavator','Contoh EX 30T',4,4), x('BGG','Support','Contoh Dozer',3,2), x('BMP','Dump Truck','Contoh ADT',8,10)];
+}
 function seed(){
   const t = today();
   return [
@@ -202,15 +205,15 @@ const defSite = () => { const s = String(API.user?.site || '').toUpperCase(); re
 const lockSite = () => role() === 'instruktur' && SITES.includes(String(API.user?.site || '').toUpperCase());
 
 /* ================= Kerangka ================= */
-const VIEWS = [['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['dash','Dashboard']];
-let view = 'loader';
+const VIEWS = [['home','Home'],['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['dash','Dashboard'],['pop','Populasi Unit']];
+let view = 'home';
 const box = () => $('#view');
 function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 async function show(v){
   if (view === 'loader' && v !== 'loader' && timer('loader').running() && !confirmLeave()) return;
   if (view === 'hauler' && v !== 'hauler' && (G.watch !== null || timer('hauler').running())) { flash('Timer/GPS masih merekam. Tekan Stop dulu sebelum pindah menu.', 1); return; }
-  view = v; tabs(); flash('');
+  view = v; tabs(); flash(''); document.body.classList.toggle('is-home', v === 'home'); scrollTo(0, 0);
   box().innerHTML = '<p class="note">Memuat…</p>';
   try { await R[v](); } catch(e){ box().innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
@@ -369,7 +372,87 @@ function prod(){
 }
 
 /* ================= Tampilan ================= */
+const ICO = {"loader": "<path d=\"M6 34h22l6-10h8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/><path d=\"M34 24l8-12 6 4-4 10z\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"30\" width=\"24\" height=\"8\" rx=\"2\" fill=\"#025597\"/><circle cx=\"12\" cy=\"40\" r=\"3\" fill=\"#023e70\"/><circle cx=\"24\" cy=\"40\" r=\"3\" fill=\"#023e70\"/>", "hauler": "<path d=\"M4 18h24l6 8h10v10H4z\" fill=\"#025597\"/><path d=\"M6 10h20l2 8H4z\" fill=\"#fe6b03\"/><circle cx=\"12\" cy=\"38\" r=\"4\" fill=\"#023e70\"/><circle cx=\"36\" cy=\"38\" r=\"4\" fill=\"#023e70\"/>", "riwayat": "<rect x=\"9\" y=\"6\" width=\"30\" height=\"36\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 16h18M15 24h18M15 32h11\" stroke=\"#fe6b03\" stroke-width=\"3\"/>", "dash": "<rect x=\"7\" y=\"26\" width=\"7\" height=\"14\" fill=\"#025597\"/><rect x=\"20\" y=\"16\" width=\"7\" height=\"24\" fill=\"#fe6b03\"/><rect x=\"33\" y=\"8\" width=\"7\" height=\"32\" fill=\"#26C9B4\"/>", "pop": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "portal": "<path d=\"M8 22L24 9l16 13v18H8z\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><rect x=\"20\" y=\"28\" width=\"8\" height=\"12\" fill=\"#fe6b03\"/>", "ppd": "<circle cx=\"24\" cy=\"16\" r=\"7\" fill=\"#025597\"/><path d=\"M10 40c2-9 8-13 14-13s12 4 14 13z\" fill=\"#fe6b03\"/>", "lpd": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>"};
+const svg = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[k]}</svg>`;
+const round = (k, label, href) => href ? `<a class="kg-round" href="${href}"><span class="circ">${svg(k)}</span><b>${label}</b></a>` : `<button class="kg-round" type="button" data-go="${k}"><span class="circ">${svg(k)}</span><b>${label}</b></button>`;
+function homeView(){
+  box().innerHTML = `<section class="kg-hero">
+    <div class="kg-logos"><svg width="64" height="48" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg></div>
+    <h1 class="kg-title">OPD KONTRINDO GROUP</h1><div class="kg-line"><i></i><i></i><i></i></div>
+    <p class="kg-sub">Operation People Development · Observasi Productivity</p></section>
+   <section class="kg-band"><h3>AKTIVITAS HARIAN</h3><div class="kg-rounds">
+    ${round('loader','Observasi Loader')}${round('hauler','Observasi Hauler')}${round('riwayat','Riwayat & Follow-up')}${round('dash','Dashboard')}${round('pop','Populasi Unit')}
+   </div></section>
+   <section class="kg-band light"><h3>APLIKASI PDC</h3><div class="kg-rounds">
+    ${round('portal','Portal PDC','../')}${round('ppd','PPD Kontrindo','https://ppd-kontrindo-group.web.app/')}${round('lpd','LPD Kontrindo','../lpd/')}
+   </div></section>`;
+  box().querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+}
+
+/* ================= Populasi unit ================= */
+let pop = null;
+const loadPop = async force => { if (!pop || force) pop = (await API.call('list', {sheet:'Populasi'})).map(r => ({...r, existing:num(r.existing), y2027:num(r.y2027), outsite:num(r.outsite), variance:num(r.variance)})); return pop; };
+async function popView(){
+  const all = await loadPop(true), isAdm = DEMO || role() === 'admin';
+  const sites = [...new Set(all.map(r => r.site))];
+  const tot = (a, k) => a.reduce((n, r) => n + num(r[k]), 0);
+  const upd = all.find(r => r.update)?.update || '';
+  box().innerHTML = `<div class="kg-page-h"><h2>Populasi Unit</h2></div>
+   <p class="note" style="margin-top:-8px">Sumber: Summary All Unit (Plant)${upd ? ' · ' + esc(upd) : ''}. Existing = unit yang beroperasi sekarang, Y2027 = rencana populasi 2027.</p>
+   <div class="kpi">
+    <div class="card"><b>${tot(all,'existing')}</b><span>Unit existing semua site</span></div>
+    <div class="card"><b>${tot(all,'y2027')}</b><span>Rencana unit 2027</span></div>
+    <div class="card"><b>${tot(all,'y2027') - tot(all,'existing') >= 0 ? '+' : ''}${tot(all,'y2027') - tot(all,'existing')}</b><span>Selisih 2027 vs existing</span></div>
+    <div class="card"><b>${sites.length}</b><span>Site</span></div>
+   </div>
+   <div class="card"><h3>Per site</h3><div class="scroll"><table><thead><tr><th>Site</th><th style="text-align:right">Existing</th><th style="text-align:right">Y2027</th><th style="text-align:right">Selisih</th></tr></thead><tbody>
+    ${sites.map(st => { const a = all.filter(r => r.site === st), e = tot(a,'existing'), y = tot(a,'y2027'); return `<tr><td><b>${esc(st)}</b></td><td style="text-align:right">${e}</td><td style="text-align:right">${y}</td><td style="text-align:right">${y-e>=0?'+':''}${y-e}</td></tr>`; }).join('')}
+   </tbody></table></div></div>
+   <div class="card"><div class="bar"><select id="pf-site"><option value="">Semua site</option>${opts(sites)}</select><select id="pf-app"><option value="">Semua aplikasi</option>${opts([...new Set(all.map(r => r.aplikasi))].filter(Boolean))}</select><input id="pf-q" placeholder="Cari type / lambung"></div>
+    <div class="scroll"><table><thead><tr><th>Site</th><th>Aplikasi</th><th>Type</th><th style="text-align:right">Existing</th><th style="text-align:right">Y2027</th><th style="text-align:right">Out site</th><th style="text-align:right">Variance</th><th>No. lambung</th><th>Catatan</th></tr></thead><tbody id="pf-body"></tbody></table></div></div>
+   ${isAdm ? `<div class="card"><h3>Perbarui dari Excel</h3><p class="note" style="margin-top:0">Pilih file Summary All Unit (.xlsx). Sheet per site (TRA, BMP, MME, BGG, BEI, …) dibaca otomatis, lalu seluruh data populasi diganti.</p><input type="file" id="pf-file" accept=".xlsx,.xls"><p class="note" id="pf-msg"></p></div>` : ''}`;
+  const draw = () => {
+    const st = $('#pf-site').value, ap = $('#pf-app').value, q = $('#pf-q').value.toLowerCase();
+    const a = all.filter(r => (!st || r.site === st) && (!ap || r.aplikasi === ap) && (!q || (r.type + ' ' + r.lambung).toLowerCase().includes(q)));
+    $('#pf-body').innerHTML = a.map(r => `<tr><td>${esc(r.site)}</td><td>${esc(r.aplikasi)}</td><td>${esc(r.type)}</td><td style="text-align:right">${r.existing}</td><td style="text-align:right">${r.y2027}</td><td style="text-align:right">${r.outsite||''}</td><td style="text-align:right">${r.variance||''}</td><td>${esc(r.lambung)}</td><td>${esc(r.highlight)}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada data.</td></tr>';
+  };
+  ['#pf-site','#pf-app','#pf-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#pf-file')) $('#pf-file').onchange = async e => {
+    const f = e.target.files[0], m = $('#pf-msg'); if (!f) return;
+    try {
+      if (!window.XLSX) throw new Error('Pembaca Excel belum termuat. Coba lagi sebentar.');
+      const rowsX = parseFleet(XLSX.read(await f.arrayBuffer()));
+      if (!rowsX.length) throw new Error('Tabel populasi tidak ditemukan di file ini.');
+      m.textContent = 'Menyimpan ' + rowsX.length + ' baris…';
+      await API.call('replace', {sheet:'Populasi', rows:rowsX}); m.textContent = 'Tersimpan ✓'; popView();
+    } catch(err){ m.textContent = err.message; m.style.color = 'var(--red)'; }
+  };
+}
+// Baca sheet per site: baris judul punya kolom "Deskripsi"; berhenti di baris TOTAL.
+function parseFleet(wb){
+  const out = [], up = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  wb.SheetNames.forEach(name => {
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:''});
+    const hi = a.findIndex(r => r.some(c => String(c).trim().toLowerCase() === 'deskripsi'));
+    if (hi < 0) return;
+    const h = a[hi].map(c => String(c).trim().toLowerCase());
+    const col = (...k) => h.findIndex(x => k.some(t => x.includes(t)));
+    const cS = col('site','fleet'), cD = h.indexOf('deskripsi'), cT = col('type','model'), cE = col('existing','exist'), cY = col('2027'), cO = col('out'), cV = col('variance','varian'), cL = col('lambung','no unit','code'), cH = col('highlight','keterangan','remark');
+    let cur = '';
+    for (const r of a.slice(hi + 1)) {
+      if (r.some(c => /^total/i.test(String(c).trim()))) break;
+      if (String(r[cD]).trim()) cur = String(r[cD]).trim();
+      const type = cT >= 0 ? String(r[cT]).trim() : '';
+      if (!type && !num(r[cE]) && !num(r[cY])) continue;
+      out.push({site: String(name).trim().toUpperCase(), fleet: cS >= 0 ? String(r[cS]).trim() : '', aplikasi:cur, type, existing:num(r[cE]), y2027:cY>=0?num(r[cY]):0, outsite:cO>=0?num(r[cO]):0, variance:cV>=0?num(r[cV]):'', lambung:cL>=0?String(r[cL]):'', highlight:cH>=0?String(r[cH]):'', update:up});
+    }
+  });
+  return out;
+}
+
 const R = {
+  home: homeView,
+  pop: popView,
   async loader(){
     box().innerHTML = `
     <div class="card"><h2>Observasi Loader (excavator)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Loader')}</div>
@@ -671,11 +754,11 @@ function bindFollow(r, redraw){
 /* ================= Masuk / keluar ================= */
 function enter(){
   $('#login').hidden = true; $('#app').hidden = false; document.body.classList.add('in');
-  $('#who').innerHTML = `<a href="../" style="color:#bcd3e6">← Portal PDC</a><a href="https://ppd-kontrindo-group.web.app/" style="color:#bcd3e6">Aplikasi PPD</a><span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
+  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
   $('#out').onclick = logout;
   tabs(); show(view);
 }
-function logout(){ document.body.classList.remove('in'); API.token = ''; API.user = null; API.save(); $('#app').hidden = true; $('#login').hidden = false; $('#who').innerHTML = '<a href="../" class="note" style="color:#bcd3e6">← Portal PDC</a>'; }
+function logout(){ document.body.classList.remove('in'); API.token = ''; API.user = null; API.save(); $('#app').hidden = true; $('#login').hidden = false; $('#who').innerHTML = '<a href="../">← Portal PDC</a>'; $('#tabs').innerHTML = ''; }
 $('#lf').addEventListener('submit', async e => {
   e.preventDefault();
   const nik = $('#nik').value.trim(), pw = $('#pw').value, le = $('#le');
@@ -689,9 +772,10 @@ $('#lf').addEventListener('submit', async e => {
 if (API.token && API.user && !API.user.mustChange) enter(); else logout();
 }
 </script>
+<footer class="kg-foot">© Muhammad Khoirul Umam Attamimi · People Development Center PKA</footer>
 <!-- pdc-switch: pindah antar aplikasi PDC -->
 <style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
-<div id="pdc-switch" data-here="opd"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">Portal PDC<small>Beranda People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://pka-pdc.github.io/opd/">OPD<small>Observasi Productivity</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
+<div id="pdc-switch" data-here="opd"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">Portal PDC<small>Beranda People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://pka-pdc.github.io/opd/">OPD<small>Observasi Productivity</small></a><a data-k="lpd" href="https://pka-pdc.github.io/lpd/">LPD<small>Learning People Development</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
 <script>(function(){var w=document.getElementById('pdc-switch');if(!w)return;var b=w.querySelector('button'),k=w.getAttribute('data-here');w.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-k')===k)a.setAttribute('aria-current','page')});b.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});document.addEventListener('click',function(){w.classList.remove('open');b.setAttribute('aria-expanded','false')})})();</script>
 </body>
 </html>
