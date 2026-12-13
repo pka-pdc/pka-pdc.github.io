@@ -99,16 +99,19 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
 </style>
 <main class="wrap" id="main">
- <div class="card" id="login" hidden>
-  <h2>Masuk</h2>
-  <p class="note" style="margin-top:0">Gunakan NIK dan password yang sama dengan portal PDC (PPD Sites).</p>
-  <form id="lf" style="max-width:420px">
+ <div class="gate" id="login" hidden><div class="g">
+  <svg width="54" height="40" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg>
+  <h1>OPD KONTRINDO GROUP</h1><p class="sub">Operation People Development</p>
+  <ol><li>Gunakan <b>NIK</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NIK</b>, lalu wajib diganti di portal PDC Kontrindo Group.</li><li>Satu akun untuk PDC, PPD, OPD dan LPD.</li></ol>
+  <form id="lf">
    <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
    <p class="err" id="le" role="alert"></p>
-   <button class="btn p" type="submit">Masuk</button>
+   <button class="btn p" type="submit">Masuk ke Aplikasi →</button>
   </form>
- </div>
+  <div class="lk"><a href="https://pka-pdc.github.io/">PDC Kontrindo Group</a><a href="https://ppd-kontrindo-group.web.app/">PPD</a><a href="https://lpd-kontrindo-group.web.app/">LPD</a></div>
+  <p class="tg">PRODUKTIF · KONSISTEN · AMAN</p>
+ </div></div>
  <div id="app" hidden>
   <p class="note" id="msg" role="status" style="margin:0 0 12px"></p>
   <div id="view"></div>
@@ -152,7 +155,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 <script>
 {
 /* ================= Konfigurasi ================= */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWVSYTTgiV6NaD-kezYQTdzgQzVIspfk1vznREOU49cOsE/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwbpb0RyIgyprh1Kz5JRfTghybDW2tOTHwlk0OoKujVjdnmnmvj2amgEwRBwu6f6w/exec';
 const DEMO = /[?&]demo\b/.test(location.search);
 const SITES = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA'];
 const PRIMER = [['dig','Dig to load'],['swl','Swing load'],['dump','Dump'],['swe','Swing empty']];

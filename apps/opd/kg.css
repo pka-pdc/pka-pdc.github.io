@@ -37,3 +37,15 @@ body.kg{font-family:Barlow,Manrope,system-ui,sans-serif}
 .kg-page-h h2{font:700 28px 'Barlow Semi Condensed',Barlow,sans-serif;margin:0;color:#10161c}
 @media (max-width:760px){.kg-nav{order:3;flex-basis:100%}.kg-who{margin-left:auto}.kg-brand{font-size:19px}.kg-round .circ{width:70px;height:70px}.kg-round svg{width:40px;height:40px}}
 @media print{.kg-top,.kg-foot,#pdc-switch,.noprint{display:none!important}.kg-main{padding:0}}
+
+/* Halaman masuk (sama untuk PDC, PPD, OPD, LPD) */
+.gate{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 25% 15%,#0a6ab3,#025597 45%,#023e70);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.gate[hidden]{display:none}
+.gate .g{background:#fff;color:#10161c;border-radius:18px;max-width:440px;width:100%;padding:28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gate h1{font:700 30px/1.05 'Barlow Semi Condensed',Barlow,sans-serif;margin:12px 0 2px;letter-spacing:.02em}
+.gate .sub{margin:0 0 12px;color:#4a5560}
+.gate ol{margin:0 0 4px;padding-left:20px;color:#4a5560;font-size:14px}
+.gate label{color:#10161c}.gate input{background:#fff;color:#10161c}
+.gate .btn.p{width:100%;margin-top:6px}
+.gate .lk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13px}.gate .lk a{color:#025597;font-weight:700}
+.gate .tg{text-align:center;letter-spacing:.24em;font-weight:800;font-size:12px;color:#0f9d8a;margin:18px 0 0}
