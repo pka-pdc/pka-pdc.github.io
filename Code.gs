@@ -28,11 +28,25 @@ const SCHEMA = {
   Rencana: ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'instruktur', 'rencana', 'jam', 'status', 'hadir', 'lulus', 'pica', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
   // Observasi productivity (aplikasi OPD/OTD): satu baris per observasi loader atau hauler.
   Observasi: ['id', 'tanggal', 'jam', 'shift', 'site', 'lokasi', 'jenis', 'unit', 'model', 'operator', 'observer', 'ctplan', 'ctactual', 'primer', 'passing', 'jmlhauler', 'produktivitas', 'kecmaxisi', 'kecavgisi', 'kecmaxkosong', 'kecavgkosong', 'jarak', 'waktutravel', 'deviasi', 'rekomendasi', 'treatment', 'followup', 'status', 'detail', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
+  // Populasi unit per site (sumber: Summary All Unit, Plant). Hanya admin yang mengisi.
+  Populasi: ['id', 'site', 'aplikasi', 'type', 'existing', 'y2027', 'outsite', 'variance', 'lambung', 'highlight', 'update', 'dibuat'],
+  // LPD: register dokumen (SOP, IK, form, template, panduan, materi).
+  Dokumen: ['id', 'kategori', 'nomor', 'judul', 'divisi', 'departemen', 'revisi', 'tanggal', 'link', 'status', 'pemilik', 'nik', 'nama', 'dibuat'],
+  // LPD: job description format standar (bagian berisi daftar disimpan sebagai JSON).
+  JobDesc: ['id', 'nomor', 'tanggal', 'revisi', 'jabatan', 'seksi', 'departemen', 'divisi', 'lokasi', 'atasan', 'bawahan', 'tujuan', 'tugas', 'hubungan', 'kondisi', 'perlengkapan', 'kualifikasi', 'soft', 'technical', 'training', 'pengesahan', 'status', 'nik', 'nama', 'dibuat'],
+  // LPD: Human Asset Value mapping per periode.
+  HAV: ['id', 'periode', 'nikk', 'namak', 'jabatan', 'site', 'perf', 'pot', 'kategori', 'catatan', 'nik', 'nama', 'dibuat'],
+  // LPD: Individual Development Plan.
+  IDP: ['id', 'nikk', 'namak', 'jabatan', 'site', 'hav', 'aktivitas', 'tipe', 'target', 'status', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
+  // LPD: peserta program pengembangan (PSDP, FGDP, Calon FM/SPV/SH, MDP, Spotlight, PKDO/PKDS).
+  ProgramLPD: ['id', 'program', 'batch', 'nikk', 'namak', 'posisi', 'site', 'mulai', 'selesai', 'status', 'nilai', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
   // Riwayat setiap perubahan status/realisasi.
   Log: ['waktu', 'nik', 'nama', 'sheet', 'id', 'perubahan']
 };
-const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana', 'Observasi'];
-const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'], Observasi: ['followup', 'status'] };
+const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana', 'Observasi', 'Populasi', 'Dokumen', 'JobDesc', 'HAV', 'IDP', 'ProgramLPD'];
+const ADMIN_WRITE = ['Populasi', 'Dokumen', 'JobDesc'];
+const SITE_READ = ['HAV', 'IDP'];
+const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'], Observasi: ['followup', 'status'], IDP: ['status', 'catatan'], ProgramLPD: ['status', 'nilai', 'catatan', 'selesai'], Dokumen: ['status', 'revisi', 'link'] };
 const SESSION_SECONDS = 6 * 60 * 60;
 
 function setup() {
@@ -71,13 +85,14 @@ function doPost(e) {
     if (d.action === 'login') return out({ ok: true, data: login(String(d.nik || '').trim(), String(d.password || '')) });
     const user = session(d.token);
     if (!user) return out({ ok: false, error: 'SESSION' });
-    if (['add', 'update', 'remove'].indexOf(d.action) >= 0 && user.role === 'manajemen') return out({ ok: false, error: 'Akun manajemen hanya bisa melihat data.' });
+    if (['add', 'update', 'remove', 'replace'].indexOf(d.action) >= 0 && user.role === 'manajemen') return out({ ok: false, error: 'Akun manajemen hanya bisa melihat data.' });
     switch (d.action) {
       case 'changePassword': return out({ ok: true, data: changePassword(user, String(d.password || '')) });
       case 'list':   return out({ ok: true, data: list(user, d.sheet) });
       case 'add':    return out({ ok: true, data: add(user, d.sheet, d.row || {}) });
       case 'remove': return out({ ok: true, data: remove(user, d.sheet, String(d.id || '')) });
       case 'update': return out({ ok: true, data: update(user, d.sheet, String(d.id || ''), d.patch || {}) });
+      case 'replace': return out({ ok: true, data: replaceAll(user, d.sheet, d.rows || []) });
     }
     return out({ ok: false, error: 'Aksi tidak dikenal' });
   } catch (err) { return out({ ok: false, error: String(err.message || err) }); }
@@ -133,7 +148,10 @@ function hash(nik, pw) {
 /* ---------- Data ---------- */
 function list(user, name) {
   if (DATA_SHEETS.indexOf(name) < 0) throw new Error('Sheet tidak dikenal');
-  return rows(name);
+  const all = rows(name);
+  // Data talent (HAV, IDP) bersifat rahasia: instruktur hanya melihat site-nya sendiri.
+  if (SITE_READ.indexOf(name) >= 0 && user.role !== 'admin' && user.role !== 'manajemen') return all.filter(r => canSite(user, r.site));
+  return all;
 }
 
 function add(user, name, row) {
@@ -147,6 +165,11 @@ function add(user, name, row) {
     rec.dibuat = new Date();
     if (name === 'Aktivitas') { rec.nik = user.nik; rec.nama = user.nama; }
     if (name === 'TrainingRecord') rec.nik = user.nik;
+    if (ADMIN_WRITE.indexOf(name) >= 0 && user.role !== 'admin') throw new Error('Hanya admin yang bisa menambah data ini.');
+    if (['HAV', 'IDP', 'ProgramLPD'].indexOf(name) >= 0) {
+      if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi data untuk site ' + user.site + '.');
+      rec.nik = user.nik; rec.nama = user.nama;
+    }
     if (name === 'Observasi') {
       if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi observasi untuk site ' + user.site + '.');
       rec.nik = user.nik; rec.nama = user.nama;
@@ -174,7 +197,7 @@ function remove(user, name, id) {
     const iId = head.indexOf('id'), iNik = head.indexOf('nik');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][iId]) === id) {
-        const own = ['Aktivitas', 'TrainingRecord', 'Rencana', 'Observasi'].indexOf(name) >= 0;
+        const own = ['Aktivitas', 'TrainingRecord', 'Rencana', 'Observasi', 'HAV', 'IDP', 'ProgramLPD'].indexOf(name) >= 0;
         if (user.role !== 'admin' && own && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
         if (user.role !== 'admin' && !own) throw new Error('Hanya admin yang bisa menghapus.');
         sh.deleteRow(i + 1);
@@ -189,8 +212,9 @@ function remove(user, name, id) {
 function update(user, name, id, patch) {
   const allowed = EDITABLE[name];
   if (!allowed) throw new Error('Sheet ini tidak bisa diubah per kolom.');
-  const okStatus = name === 'Observasi' ? ['Open', 'Close'] : ['PLAN', 'DONE', 'BATAL'];
-  if (patch.status !== undefined && okStatus.indexOf(patch.status) < 0) throw new Error('Status tidak dikenal.');
+  const okStatus = {Observasi:['Open', 'Close'], Rencana:['PLAN', 'DONE', 'BATAL'], IDP:['Rencana', 'Berjalan', 'Selesai', 'Batal'], ProgramLPD:['Berjalan', 'Lulus', 'Tidak lulus', 'Mundur'], Dokumen:['Aktif', 'Draft', 'Obsolete']}[name];
+  if (patch.status !== undefined && okStatus && okStatus.indexOf(patch.status) < 0) throw new Error('Status tidak dikenal.');
+  if (ADMIN_WRITE.indexOf(name) >= 0 && user.role !== 'admin') throw new Error('Hanya admin yang bisa mengubah data ini.');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -216,6 +240,25 @@ function update(user, name, id, patch) {
       return true;
     }
     throw new Error('Data tidak ditemukan (mungkin sudah dihapus).');
+  } finally { lock.releaseLock(); }
+}
+
+// Ganti seluruh isi sheet (dipakai untuk impor populasi unit dari Excel). Hanya admin.
+function replaceAll(user, name, list) {
+  if (user.role !== 'admin') throw new Error('Hanya admin yang bisa mengganti data ini.');
+  if (['Populasi'].indexOf(name) < 0) throw new Error('Sheet ini tidak bisa diganti sekaligus.');
+  return replaceRows_(name, list, user.nama);
+}
+function replaceRows_(name, list, by) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet(name), cols = SCHEMA[name], now = new Date();
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+    const data = list.map(r => cols.map(k => k === 'id' ? Utilities.getUuid().slice(0, 8) : k === 'dibuat' ? now : clean(r[k] === undefined ? '' : r[k])));
+    if (data.length) sh.getRange(2, 1, data.length, cols.length).setValues(data);
+    sheet('Log').appendRow([now, '', by || 'sistem', name, '*', 'ganti ' + data.length + ' baris']);
+    return data.length;
   } finally { lock.releaseLock(); }
 }
 
