@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='18';
+window.APP_V='19';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -233,12 +233,19 @@ header{padding-top:env(safe-area-inset-top)}
 .best{border-radius:16px;padding:22px;background:linear-gradient(160deg,#0B3F60,#15689A);color:#fff;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
 .best .tr{font-size:34px}.best b{font-size:19px}.best span{color:#cfe2f3;font-size:14px}.best.soon{background:linear-gradient(160deg,#FF9144,#e0661b)}
 .tagline{letter-spacing:.24em;font-weight:800;text-align:center;color:#26C9B4;margin:18px 0 0}
+.lsep{display:inline-block;width:1px;height:28px;background:var(--line);margin:0 2px}
+.brand .wka{flex:none}
+.sp-logos{display:flex;align-items:center;gap:18px}
+.hero h1 .h1b{color:#FF9144}
+.hlogos{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hlogos span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px}
+.lb .wka{margin-left:8px}
+@media(max-width:480px){.brand{gap:7px;font-size:15px}.brand small{display:none}.brand .wka{width:44px;height:22px}.brand>svg:first-child{width:36px;height:28px}}
 .steps{margin:0 0 6px;padding-left:20px;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-in">
- <svg width="86" height="64" viewBox="0 0 165 120"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>
+ <div class="sp-logos"><svg width="86" height="64" viewBox="0 0 165 120"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><svg class="wka" width="120" height="56" viewBox="105 25 770 360" aria-label="WKA"><defs><clipPath id="wt3"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="wo3"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#wt3)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#wo3)"/></svg></div>
  <b>PDC KONTRINDO GROUP</b><span>People Development Center</span>
  <i class="sp-bar"><i></i></i>
  <small>Memuat portal People Development Center…</small>
@@ -248,7 +255,7 @@ header{padding-top:env(safe-area-inset-top)}
 <header>
  <nav class="nav" aria-label="Utama">
   <a class="brand" href="#utama">
-   <svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>
+   <svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><i class="lsep" aria-hidden="true"></i><svg class="wka" width="58" height="28" viewBox="105 25 770 360" aria-label="WKA"><defs><clipPath id="wt1"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="wo1"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#wt1)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#wo1)"/></svg>
    <span>PDC Kontrindo Group<small>People Development Center</small></span>
   </a>
   <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">☰</button>
@@ -265,8 +272,9 @@ header{padding-top:env(safe-area-inset-top)}
  <div class="wrap">
   <div>
    <span class="tag">Produktif · Konsisten · Aman</span>
-   <h1>Mengembangkan Orang. Membangun Kompetensi.</h1>
-   <p>Pusat pengembangan mekanik, operator, dan pengawas Kontrindo Group (PT Putera Kontrindo Abadi, PT Wilson Kontrindo Abadi, BRIA), di semua site: TRA, BEI, MME, BGG, BMP, dan Pool Soetta.</p>
+   <h1>Developing People.<br><span class="h1b">Building Competence.</span></h1>
+   <p>Membangun sumber daya manusia Kontrindo Group yang kompeten dan profesional melalui pengembangan kapabilitas teknis, peningkatan keterampilan, serta evaluasi kompetensi secara berkelanjutan.</p>
+   <div class="hlogos" aria-label="PT Putera Kontrindo Abadi dan PT Wilson Kontrindo Abadi"><span><svg width="34" height="26" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>PKA</span><span><svg class="wka" width="52" height="25" viewBox="105 25 770 360" aria-label="WKA"><defs><clipPath id="wt4"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="wo4"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#wt4)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#wo4)"/></svg>WKA</span><span>BRIA</span></div>
    <div class="cta"><a class="btn p" href="#agenda">Lihat agenda training</a><a class="btn s" href="#aplikasi">Buka aplikasi PDC</a></div>
    <div class="stats"><div><b>3</b><span>Divisi pengembangan</span></div><div><b>6</b><span>Site &amp; workshop</span></div><div><b>G1–G7</b><span>Jalur karier mekanik</span></div></div>
   </div>
@@ -398,7 +406,7 @@ header{padding-top:env(safe-area-inset-top)}
 
 <footer class="band">
  <div class="wrap">
-  <div><div class="lb"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><b>PDC Kontrindo Group</b></div>People Development Center · Produktif · Konsisten · Aman</div>
+  <div><div class="lb"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><svg class="wka" width="58" height="28" viewBox="105 25 770 360" aria-label="WKA"><defs><clipPath id="wt2"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="wo2"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#wt2)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#wo2)"/></svg><b>PDC Kontrindo Group</b></div>People Development Center · Produktif · Konsisten · Aman</div>
   <div><b>Kantor pusat</b><br>Jl. Kolonel H. Burlian Km 8 No. 1608, Sukaramai<br>Palembang, Sumatera Selatan 30152</div>
   <div><b>Kontak</b><br>0813-9719-185 · Senin–Jumat 08.00–17.00 WIB<br><a href="https://pka-group.co.id">pka-group.co.id</a> · <a href="https://www.linkedin.com/company/pka-group">LinkedIn</a><br><button class="btn p js-install" type="button" style="margin-top:12px">Pasang aplikasi</button></div>
  </div>
