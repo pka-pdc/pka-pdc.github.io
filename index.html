@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='11';
+window.APP_V='12';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -404,10 +404,10 @@ header{padding-top:env(safe-area-inset-top)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const divs=[
  {k:'PPD',n:'Plant People Development',c:'#15689A',app:'https://ppd-kontrindo-group.web.app/',t:'Mekanik plant dan workshop',p:['Program PMDP & BMC untuk mekanik baru','Matriks kompetensi G1–G7 dan MeCA','Product knowledge sesuai populasi unit']},
- {k:'OTD',n:'Operation Training Development',c:'#26C9B4',soon:1,t:'Operator alat berat',p:['Training dan sertifikasi operator unit','Evaluasi produktivitas & safe operation','Pembinaan operator baru di site']},
+ {k:'OTD',n:'Operation Training Development',c:'#26C9B4',app:'opd/',appName:'Observasi Productivity',t:'Operator alat berat',p:['Training dan sertifikasi operator unit','Evaluasi produktivitas & safe operation','Pembinaan operator baru di site']},
  {k:'LPD',n:'Learning People Development',c:'#FF9144',t:'Foreman dan supervisor',p:['Leadership & supervisory training','Pengembangan calon pengawas','Pengelolaan materi & evaluasi training']}
 ];
-document.getElementById('divs').innerHTML=divs.map(d=>`<article class="card div"><div class="ic" style="background:${d.c}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M4 27c1-7 5-10 11-10s10 3 11 10z" fill="#fff" opacity=".85"/></svg></div><h3>${esc(d.k)} · ${esc(d.n)}</h3><p style="margin:0;color:var(--mut)">${esc(d.t)}</p><ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.app?`<a class="btn p" style="margin:0 0 12px;color:#1b1206" href="${esc(d.app)}" target="_blank" rel="noopener">Buka aplikasi ${esc(d.k)} ↗</a><br>`:d.soon?`<p class="note" style="margin:0 0 12px">Aplikasi ${esc(d.k)} segera hadir.</p>`:''}<a href="#jobdesc">Lihat jobdesc →</a></article>`).join('');
+document.getElementById('divs').innerHTML=divs.map(d=>`<article class="card div"><div class="ic" style="background:${d.c}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M4 27c1-7 5-10 11-10s10 3 11 10z" fill="#fff" opacity=".85"/></svg></div><h3>${esc(d.k)} · ${esc(d.n)}</h3><p style="margin:0;color:var(--mut)">${esc(d.t)}</p><ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.app?`<a class="btn p" style="margin:0 0 12px;color:#1b1206" href="${esc(d.app)}" target="_blank" rel="noopener">Buka ${esc(d.appName||'aplikasi '+d.k)} ↗</a><br>`:d.soon?`<p class="note" style="margin:0 0 12px">Aplikasi ${esc(d.k)} segera hadir.</p>`:''}<a href="#jobdesc">Lihat jobdesc →</a></article>`).join('');
 const ag=[
  {d:'11 Jan 2027',n:'PMDP 2027 · Phase I Introduction',l:'Asrama Haji Palembang · PPD',s:'plan',st:'Rencana'},
  {d:'Des 2026',n:'Rekrutmen PMDP dari SMK mitra',l:'Palembang & Semarang · PPD',s:'run',st:'Berjalan'},

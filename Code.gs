@@ -26,11 +26,13 @@ const SCHEMA = {
   TrainingRecord: ['id', 'batch', 'mulai', 'selesai', 'program', 'instruktur', 'site', 'nrp', 'nama', 'grade', 'pre', 'post', 'hasil', 'nik', 'dibuat'],
   // Rencana vs realisasi kegiatan: satu baris per kegiatan, status PLAN / DONE / BATAL.
   Rencana: ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'instruktur', 'rencana', 'jam', 'status', 'hadir', 'lulus', 'pica', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
+  // Observasi productivity (aplikasi OPD/OTD): satu baris per observasi loader atau hauler.
+  Observasi: ['id', 'tanggal', 'jam', 'shift', 'site', 'lokasi', 'jenis', 'unit', 'model', 'operator', 'observer', 'ctplan', 'ctactual', 'primer', 'passing', 'jmlhauler', 'produktivitas', 'kecmaxisi', 'kecavgisi', 'kecmaxkosong', 'kecavgkosong', 'jarak', 'waktutravel', 'deviasi', 'rekomendasi', 'treatment', 'followup', 'status', 'detail', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
   // Riwayat setiap perubahan status/realisasi.
   Log: ['waktu', 'nik', 'nama', 'sheet', 'id', 'perubahan']
 };
-const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana'];
-const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'] };
+const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana', 'Observasi'];
+const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'], Observasi: ['followup', 'status'] };
 const SESSION_SECONDS = 6 * 60 * 60;
 
 function setup() {
@@ -145,6 +147,11 @@ function add(user, name, row) {
     rec.dibuat = new Date();
     if (name === 'Aktivitas') { rec.nik = user.nik; rec.nama = user.nama; }
     if (name === 'TrainingRecord') rec.nik = user.nik;
+    if (name === 'Observasi') {
+      if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi observasi untuk site ' + user.site + '.');
+      rec.nik = user.nik; rec.nama = user.nama;
+      if (['Open', 'Close'].indexOf(rec.status) < 0) rec.status = 'Open';
+    }
     if (name === 'Rencana') {
       if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi kegiatan untuk site ' + user.site + '.');
       rec.nik = user.nik; rec.nama = user.nama;
@@ -167,7 +174,7 @@ function remove(user, name, id) {
     const iId = head.indexOf('id'), iNik = head.indexOf('nik');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][iId]) === id) {
-        const own = ['Aktivitas', 'TrainingRecord', 'Rencana'].indexOf(name) >= 0;
+        const own = ['Aktivitas', 'TrainingRecord', 'Rencana', 'Observasi'].indexOf(name) >= 0;
         if (user.role !== 'admin' && own && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
         if (user.role !== 'admin' && !own) throw new Error('Hanya admin yang bisa menghapus.');
         sh.deleteRow(i + 1);
@@ -182,7 +189,8 @@ function remove(user, name, id) {
 function update(user, name, id, patch) {
   const allowed = EDITABLE[name];
   if (!allowed) throw new Error('Sheet ini tidak bisa diubah per kolom.');
-  if (patch.status !== undefined && ['PLAN', 'DONE', 'BATAL'].indexOf(patch.status) < 0) throw new Error('Status tidak dikenal.');
+  const okStatus = name === 'Observasi' ? ['Open', 'Close'] : ['PLAN', 'DONE', 'BATAL'];
+  if (patch.status !== undefined && okStatus.indexOf(patch.status) < 0) throw new Error('Status tidak dikenal.');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
