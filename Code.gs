@@ -33,7 +33,7 @@ const SCHEMA = {
   // LPD: register dokumen (SOP, IK, form, template, panduan, materi).
   Dokumen: ['id', 'kategori', 'nomor', 'judul', 'divisi', 'departemen', 'revisi', 'tanggal', 'link', 'status', 'pemilik', 'nik', 'nama', 'dibuat'],
   // LPD: job description format standar (bagian berisi daftar disimpan sebagai JSON).
-  JobDesc: ['id', 'nomor', 'tanggal', 'revisi', 'jabatan', 'seksi', 'departemen', 'divisi', 'lokasi', 'atasan', 'bawahan', 'tujuan', 'tugas', 'hubungan', 'kondisi', 'perlengkapan', 'kualifikasi', 'soft', 'technical', 'training', 'pengesahan', 'status', 'nik', 'nama', 'dibuat'],
+  JobDesc: ['id', 'nomor', 'tanggal', 'revisi', 'jabatan', 'seksi', 'departemen', 'divisi', 'lokasi', 'atasan', 'bawahan', 'tujuan', 'tugas', 'hubungan', 'kondisi', 'perlengkapan', 'kualifikasi', 'soft', 'technical', 'training', 'pengesahan', 'status', 'kode', 'area', 'sumber', 'nik', 'nama', 'dibuat'],
   // LPD: Human Asset Value mapping per periode.
   HAV: ['id', 'periode', 'nikk', 'namak', 'jabatan', 'site', 'perf', 'pot', 'kategori', 'catatan', 'nik', 'nama', 'dibuat'],
   // LPD: Individual Development Plan.
