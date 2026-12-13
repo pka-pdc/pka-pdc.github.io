@@ -11,7 +11,8 @@
  * 5. Masukkan URL itu ke aplikasi (menu Pengaturan) atau tanam di app.js (API_URL).
  *
  * Pengguna:
- * - Tambahkan baris di sheet Users: NIK, Nama, Role (admin / instruktur), Site. Kolom Hash biarkan kosong.
+ * - Tambahkan baris di sheet Users: NIK, Nama, Role (admin / instruktur / manajemen), Site. Kolom Hash biarkan kosong.
+ *   admin = HO (semua site), instruktur = site-nya sendiri (site HO = semua site), manajemen = hanya melihat.
  * - Password awal = NIK. Saat pertama masuk, pengguna wajib membuat password baru.
  * - Untuk reset password seseorang, kosongkan kolom Hash-nya.
  * - setup() membuat satu akun awal: NIK "admin", password awal "admin".
@@ -22,9 +23,14 @@ const SCHEMA = {
   Aktivitas:  ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'peserta', 'jam', 'catatan', 'nik', 'nama', 'dibuat'],
   Agenda:     ['id', 'tanggal', 'judul', 'lokasi', 'divisi', 'status', 'dibuat'],
   Kompetensi: ['id', 'nik', 'nama', 'site', 'jabatan', 'grade', 'meca', 'safety', 'dibuat'],
-  TrainingRecord: ['id', 'batch', 'mulai', 'selesai', 'program', 'instruktur', 'site', 'nrp', 'nama', 'grade', 'pre', 'post', 'hasil', 'nik', 'dibuat']
+  TrainingRecord: ['id', 'batch', 'mulai', 'selesai', 'program', 'instruktur', 'site', 'nrp', 'nama', 'grade', 'pre', 'post', 'hasil', 'nik', 'dibuat'],
+  // Rencana vs realisasi kegiatan: satu baris per kegiatan, status PLAN / DONE / BATAL.
+  Rencana: ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'instruktur', 'rencana', 'jam', 'status', 'hadir', 'lulus', 'pica', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
+  // Riwayat setiap perubahan status/realisasi.
+  Log: ['waktu', 'nik', 'nama', 'sheet', 'id', 'perubahan']
 };
-const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord'];
+const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana'];
+const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'] };
 const SESSION_SECONDS = 6 * 60 * 60;
 
 function setup() {
@@ -63,11 +69,13 @@ function doPost(e) {
     if (d.action === 'login') return out({ ok: true, data: login(String(d.nik || '').trim(), String(d.password || '')) });
     const user = session(d.token);
     if (!user) return out({ ok: false, error: 'SESSION' });
+    if (['add', 'update', 'remove'].indexOf(d.action) >= 0 && user.role === 'manajemen') return out({ ok: false, error: 'Akun manajemen hanya bisa melihat data.' });
     switch (d.action) {
       case 'changePassword': return out({ ok: true, data: changePassword(user, String(d.password || '')) });
       case 'list':   return out({ ok: true, data: list(user, d.sheet) });
       case 'add':    return out({ ok: true, data: add(user, d.sheet, d.row || {}) });
       case 'remove': return out({ ok: true, data: remove(user, d.sheet, String(d.id || '')) });
+      case 'update': return out({ ok: true, data: update(user, d.sheet, String(d.id || ''), d.patch || {}) });
     }
     return out({ ok: false, error: 'Aksi tidak dikenal' });
   } catch (err) { return out({ ok: false, error: String(err.message || err) }); }
@@ -137,6 +145,11 @@ function add(user, name, row) {
     rec.dibuat = new Date();
     if (name === 'Aktivitas') { rec.nik = user.nik; rec.nama = user.nama; }
     if (name === 'TrainingRecord') rec.nik = user.nik;
+    if (name === 'Rencana') {
+      if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi kegiatan untuk site ' + user.site + '.');
+      rec.nik = user.nik; rec.nama = user.nama;
+      if (['PLAN', 'DONE', 'BATAL'].indexOf(rec.status) < 0) rec.status = 'PLAN';
+    }
     const sh = sheet(name);
     sh.appendRow(SCHEMA[name].map(k => clean(rec[k])));
     return rec;
@@ -154,14 +167,55 @@ function remove(user, name, id) {
     const iId = head.indexOf('id'), iNik = head.indexOf('nik');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][iId]) === id) {
-        if (user.role !== 'admin' && (name === 'Aktivitas' || name === 'TrainingRecord') && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
-        if (user.role !== 'admin' && name !== 'Aktivitas' && name !== 'TrainingRecord') throw new Error('Hanya admin yang bisa menghapus.');
+        const own = ['Aktivitas', 'TrainingRecord', 'Rencana'].indexOf(name) >= 0;
+        if (user.role !== 'admin' && own && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
+        if (user.role !== 'admin' && !own) throw new Error('Hanya admin yang bisa menghapus.');
         sh.deleteRow(i + 1);
         return true;
       }
     }
     return false;
   } finally { lock.releaseLock(); }
+}
+
+// Ubah sebagian kolom satu baris (dipakai Realisasi Harian). Hanya kolom di EDITABLE yang boleh diubah.
+function update(user, name, id, patch) {
+  const allowed = EDITABLE[name];
+  if (!allowed) throw new Error('Sheet ini tidak bisa diubah per kolom.');
+  if (patch.status !== undefined && ['PLAN', 'DONE', 'BATAL'].indexOf(patch.status) < 0) throw new Error('Status tidak dikenal.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = sheet(name);
+    const vals = sh.getDataRange().getValues();
+    const head = vals[0].map(h => String(h).trim().toLowerCase());
+    const iId = head.indexOf('id'), iSite = head.indexOf('site');
+    for (let i = 1; i < vals.length; i++) {
+      if (String(vals[i][iId]) !== id) continue;
+      if (!canSite(user, vals[i][iSite])) throw new Error('Anda hanya boleh mengubah kegiatan site ' + user.site + '.');
+      const changes = [];
+      allowed.forEach(k => {
+        if (patch[k] === undefined) return;
+        const c = head.indexOf(k);
+        if (c < 0) return;
+        sh.getRange(i + 1, c + 1).setValue(clean(patch[k]));
+        changes.push(k + '=' + patch[k]);
+      });
+      const iU = head.indexOf('diubah'), iO = head.indexOf('diubaholeh');
+      if (iU >= 0) sh.getRange(i + 1, iU + 1).setValue(new Date());
+      if (iO >= 0) sh.getRange(i + 1, iO + 1).setValue(user.nama);
+      sheet('Log').appendRow([new Date(), user.nik, user.nama, name, id, clean(changes.join('; '))]);
+      return true;
+    }
+    throw new Error('Data tidak ditemukan (mungkin sudah dihapus).');
+  } finally { lock.releaseLock(); }
+}
+
+function canSite(user, site) {
+  if (user.role === 'admin') return true;
+  if (user.role !== 'instruktur') return false;
+  const us = String(user.site || '').trim().toUpperCase();
+  return us === 'HO' || us === String(site || '').trim().toUpperCase();
 }
 
 /* ---------- Bantuan ---------- */

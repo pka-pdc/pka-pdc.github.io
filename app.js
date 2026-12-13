@@ -45,14 +45,27 @@ const Local = {
     ]);
     ls.set('pdc-seeded', 1);
   },
+  seedRencana(){
+    if (ls.get('pdc-seeded-rnc')) return;
+    const t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - (t.getDay()+6)%7);
+    const f = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const K = [['PPD','Kelas','BMC-02 Basic Engine'],['PPD','OJT','OJT PM 250 jam HD785'],['PPD','MeCA / Assessment','MeCA G2 → G3'],['OTD','Safety Gate','Safety gate operator baru'],['LPD','Kelas','Leadership dasar foreman'],['PPD','Induksi','Induksi mekanik baru']];
+    const P = ['Peserta tidak hadir','Unit / alat tidak tersedia','Kebutuhan produksi'];
+    const rows = []; let n = 0;
+    ['TRA','BGG','BMP','MME'].forEach((s, si) => { for (let i = 0; i < 6; i++) { const d = new Date(mon); d.setDate(mon.getDate()+i); const ds = f(d), past = ds < f(t);
+      for (let k = 0; k < 2; k++) { const [dv, jn, kg] = K[(i+k+si) % K.length], q = (i*3+k+si) % 10, st = past ? (q < 7 ? 'DONE' : q < 9 ? 'BATAL' : 'PLAN') : 'PLAN', rc = 6 + (i+k) % 6;
+        rows.push({id:'r'+(n++), tanggal:ds, site:s, divisi:dv, jenis:jn, kegiatan:kg, instruktur:'Instruktur ' + s, rencana:rc, jam:2+k*2, status:st, hadir: st === 'DONE' ? rc - q % 3 : 0, lulus: st === 'DONE' && /MeCA|Safety/.test(jn) ? rc - 2 : 0, pica: st === 'BATAL' ? P[(i+si) % 3] : '', catatan:'', nik:'demo', nama:'Instruktur ' + s}); } } });
+    ls.set('pdc-Rencana', rows); ls.set('pdc-seeded-rnc', 1);
+  },
   async call(action, d){
-    this.seed();
+    this.seed(); this.seedRencana();
     const k = 'pdc-' + d.sheet;
     if (action === 'login') return {nik:d.nik, nama:'NIK '+d.nik, role:'admin', site:'HO', token:'local'};
     if (action === 'publicAgenda') return ls.get('pdc-Agenda', []);
     if (action === 'list') return ls.get(k, []);
     if (action === 'add') { const r = {...d.row, id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)}; ls.set(k, [...ls.get(k,[]), r]); return r; }
     if (action === 'remove') { ls.set(k, ls.get(k,[]).filter(r => r.id !== d.id)); return true; }
+    if (action === 'update') { ls.set(k, ls.get(k,[]).map(r => r.id === d.id ? {...r, ...d.patch} : r)); return true; }
     if (action === 'changePassword') return true;
     throw new Error('Aksi tidak dikenal');
   }
@@ -76,7 +89,7 @@ const cache = {};
 const load = async s => (cache[s] = await API.call('list', {sheet:s}));
 
 /* ---------- Kerangka area internal ---------- */
-const VIEWS = [['home','Home'],['akt','Input Kegiatan'],['trn','Training Record'],['apr','Training Appraisal'],['lap','Laporan Site'],['mon','Monitoring'],['mat','Training Material'],['dash','Dashboard'],['rec','Recruitment'],['mp','Manpower'],['so','SO'],['agd','Agenda'],['kom','Kompetensi'],['set','Pengaturan']];
+const VIEWS = [['home','Home'],['rnc','Rencana Mingguan'],['real','Realisasi Harian'],['avp','Actual vs Plan'],['akt','Input Kegiatan'],['trn','Training Record'],['apr','Training Appraisal'],['lap','Laporan Site'],['mon','Monitoring'],['mat','Training Material'],['dash','Dashboard'],['rec','Recruitment'],['mp','Manpower'],['so','SO'],['agd','Agenda'],['kom','Kompetensi'],['set','Pengaturan']];
 let view = 'home';
 const FORM_KEGIATAN = 'https://docs.google.com/forms/d/e/1FAIpQLSeD-Hz2JPadIBc809nhLS70I6KnK4ve4A2z8bWeJ0Fkz0hJ8w/viewform';
 const FORM_APPRAISAL = 'https://forms.gle/QDmy1JYDeQtKKr8MA';
@@ -121,7 +134,10 @@ const R = {
     let d = null; try { d = await ppd(); } catch(e){}
     const L = k => d && d.link[k];
     box.innerHTML = `<div class="hero2"><h3>AKTIVITAS HARIAN</h3>${iconGrid([
-      {ic:'kegiatan', label:'Input Kegiatan Harian', go:'akt'},
+      {ic:'agenda', label:'Rencana Mingguan', go:'rnc'},
+      {ic:'kegiatan', label:'Realisasi Harian', go:'real'},
+      {ic:'avp', label:'Actual vs Plan', go:'avp'},
+      {ic:'input', label:'Input Kegiatan (form)', go:'akt'},
       {ic:'laporan', label:'Laporan Site', go:'lap'},
       {ic:'training', label:'Training Record', go:'trn'},
       {ic:'appraisal', label:'Training Appraisal', go:'apr'},
@@ -136,7 +152,7 @@ const R = {
   async mon(){
     const d = await ppd(), L = k => d.link[k];
     box.innerHTML = `<div class="card frm"><h3>Monitoring</h3><p class="note" style="margin-top:0">Pantau aktivitas, rencana vs realisasi, LKI, appraisal, dan modul.</p>${iconGrid([
-      {ic:'daily', label:'Daily Activity', link:L('mon_daily'), go:'akt'}, {ic:'avp', label:'Actual vs Plan', link:L('mon_avp'), go:'dash'},
+      {ic:'daily', label:'Daily Activity', link:L('mon_daily'), go:'akt'}, {ic:'avp', label:'Actual vs Plan', go:'avp'},
       {ic:'lki', label:'Pengisian LKI', link:L('mon_lki')}, {ic:'gauge', label:'Monitoring Training Appraisal', link:L('mon_tapp'), go:'apr'},
       {ic:'modul', label:'Modul Monitoring', link:L('mon_modul') || L('modul')}, {ic:'dashpdc', label:'Dashboard PDC', link:L('mon_dash'), go:'dash'}
     ])}</div>`;
@@ -410,6 +426,168 @@ const R = {
     $('#s-rs').onclick = () => { ls.set('pdc-api',''); flash('Kembali ke mode contoh.'); show('set'); };
   }
 };
+
+/* ---------- Rencana vs Realisasi (alur rencana → realisasi → achievement) ----------
+   Data: sheet "Rencana" (satu baris per kegiatan, status PLAN / DONE / BATAL).
+   Instruktur mengisi site-nya sendiri, admin (HO) semua site, manajemen hanya melihat. */
+const PICA = ['Peserta tidak hadir','Unit / alat tidak tersedia','Instruktur berhalangan','Ruang / fasilitas','Cuaca','Kebutuhan produksi','Dijadwal ulang','Lainnya'];
+const WD = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD = (s, n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return ymd(d); };
+const monOf = s => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate() - (d.getDay()+6)%7); return ymd(d); };
+const longD = s => new Date(s+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const isLulusJenis = j => /MeCA|Safety/i.test(j);
+let rDate = today(), rSite = '', rMode = 'weekly', rDiv = '', rFs = '', rShare = '';
+const role = () => String(API.user?.role || '').toLowerCase();
+const ownSite = () => role() === 'instruktur' && API.user.site && String(API.user.site).toUpperCase() !== 'HO' ? API.user.site : '';
+const mySite = () => ownSite() || rSite || SITES_LAP[0];
+const canEdit = s => !apiUrl() || role() === 'admin' || (role() === 'instruktur' && (!ownSite() || ownSite() === s));
+const rLoad = async () => (await load('Rencana')).map(r => ({...r, tanggal: String(r.tanggal).slice(0,10), status: r.status || 'PLAN'}));
+const stTag = s => s === 'DONE' ? '<span class="pill run">Terlaksana</span>' : s === 'BATAL' ? '<span class="pill plan">Batal</span>' : '<span class="pill done">Rencana</span>';
+const jam = () => new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+async function rUpd(id, patch){
+  await API.call('update', {sheet:'Rencana', id, patch});
+  const r = (cache.Rencana || []).find(x => x.id === id); if (r) Object.assign(r, patch);
+}
+function rHead(ic, t, s){ return `<div class="card frm" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${IC(ic)}<div style="flex:1;min-width:200px"><h3 style="margin:0">${t}</h3><span class="note">${s}</span></div></div>`; }
+function rBar(withSite = true){
+  const m = monOf(rDate);
+  const site = ownSite() ? `<span class="pill run" style="align-self:center">Site ${esc(ownSite())}</span>` : `<select id="r-site" aria-label="Site">${opts(SITES_LAP, mySite())}</select>`;
+  return `<div class="bar2">${withSite ? site : ''}<button class="btn s" type="button" data-wk="-7">‹ Minggu lalu</button><button class="btn s" type="button" data-wk="0">Minggu ini</button><button class="btn s" type="button" data-wk="7">Minggu depan ›</button><span class="note" style="margin:0;align-self:center">${esc(fmtD(m))} – ${esc(fmtD(addD(m,6)))}</span></div>`;
+}
+function rBind(v){
+  box.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { const n = +b.dataset.wk; rDate = n ? addD(rDate, n) : today(); show(v); });
+  const s = $('#r-site'); if (s) s.onchange = e => { rSite = e.target.value; show(v); };
+}
+function rAgg(L){
+  const t = today(), a = {plan:L.length, done:0, batal:0, late:0, hadir:0, jam:0, mi:0, ml:0, jn:{}, pica:{}};
+  JENIS.forEach(j => a.jn[j] = {p:0, d:0});
+  L.forEach(r => {
+    const j = a.jn[r.jenis] = a.jn[r.jenis] || {p:0, d:0}; j.p++;
+    if (r.status === 'DONE') { a.done++; j.d++; a.hadir += +r.hadir || 0; a.jam += +r.jam || 0; if (isLulusJenis(r.jenis)) { a.mi += +r.hadir || 0; a.ml += +r.lulus || 0; } }
+    else if (r.status === 'BATAL') { const k = r.pica || 'Tanpa PICA'; a.batal++; a.pica[k] = (a.pica[k] || 0) + 1; }
+    else if (r.tanggal < t) a.late++;
+  });
+  a.pct = a.plan ? Math.round(a.done / a.plan * 1000) / 10 : 0;
+  return a;
+}
+const pctC = (p, n) => !n ? 'var(--mut)' : p >= 90 ? '#0b8a6e' : p >= 75 ? 'var(--orgd)' : '#c0392b';
+
+Object.assign(R, {
+  async rnc(){
+    const all = await rLoad(), site = mySite(), m = monOf(rDate), u = API.user || {}, ed = canEdit(site);
+    const dDef = rDate < m || rDate > addD(m,6) ? m : rDate;
+    box.innerHTML = `${rHead('agenda','Rencana Mingguan','Jadwalkan kegiatan training per hari. Realisasinya diisi di menu Realisasi Harian.')}
+     ${rBar()}
+     ${ed ? `<form class="card frm" id="r-f"><h3>Tambah rencana kegiatan</h3><div class="fg">
+      ${field('r-tg','Tanggal',`<input id="r-tg" type="date" value="${dDef}" required>`)}
+      ${field('r-dv','Divisi',`<select id="r-dv">${opts(DIVS)}</select>`)}
+      ${field('r-jn','Jenis',`<select id="r-jn">${opts(JENIS)}</select>`)}
+      ${field('r-ps','Rencana peserta',`<input id="r-ps" type="number" min="0" value="10">`)}
+      <div class="w2">${field('r-kg','Kegiatan / materi',`<input id="r-kg" required placeholder="mis. BMC-02 Basic Engine">`)}</div>
+      ${field('r-in','Instruktur',`<input id="r-in" value="${esc(u.nama || '')}">`)}
+      ${field('r-jm','Durasi (jam)',`<input id="r-jm" type="number" min="0" step="0.5" value="2">`)}
+     </div><button class="btn p" type="submit">Tambah rencana</button></form>` : ''}
+     <div class="wk">${WD.map((w, i) => { const d = addD(m, i), l = all.filter(r => r.site === site && r.tanggal === d);
+       return `<div class="card wkd${d === today() ? ' tdy' : ''}"><b>${w}</b><span class="note" style="margin:0;display:block">${esc(fmtD(d))}</span>${l.map(r => `<div class="wki${r.status === 'DONE' ? ' ok' : r.status === 'BATAL' ? ' no' : ''}"><strong>${esc(r.kegiatan)}</strong><span class="note" style="margin:2px 0 6px;display:block">${esc(r.divisi)} · ${esc(r.jenis)} · ${esc(r.rencana)} peserta</span>${r.status === 'PLAN' && ed ? `<button class="del" data-id="${esc(r.id)}" data-s="Rencana">Hapus</button>` : stTag(r.status)}</div>`).join('') || '<p class="note">—</p>'}</div>`; }).join('')}</div>`;
+    rBind('rnc');
+    if (ed) $('#r-f').onsubmit = async e => {
+      e.preventDefault();
+      const kg = $('#r-kg').value.trim(); if (!kg) return flash('Isi nama kegiatan.', 1);
+      rDate = $('#r-tg').value || rDate;
+      await save('Rencana', {tanggal:rDate, site, divisi:$('#r-dv').value, jenis:$('#r-jn').value, kegiatan:kg, instruktur:$('#r-in').value.trim(), rencana:+$('#r-ps').value || 0, jam:+$('#r-jm').value || 0, status:'PLAN', hadir:0, lulus:0, pica:'', catatan:''});
+    };
+  },
+
+  async real(){
+    const all = await rLoad(), site = mySite(), m = monOf(rDate), ed = canEdit(site), dis = ed ? '' : ' disabled';
+    const l = all.filter(r => r.site === site && r.tanggal === rDate);
+    const row = r => { const id = esc(r.id), done = r.status === 'DONE';
+      return `<tr><td><b>${esc(r.kegiatan)}</b><br><span class="note" style="margin:0">${esc(r.divisi)} · ${esc(r.jenis)} · ${esc(r.instruktur)}</span></td>
+       <td><div class="seg">${[['DONE','Terlaksana'],['BATAL','Batal'],['PLAN','Rencana']].map(([k,t]) => `<button type="button" data-st="${k}" data-id="${id}" aria-pressed="${r.status === k}"${dis}>${t}</button>`).join('')}</div></td>
+       <td>${done ? `<input class="sm" type="number" min="0" data-f="hadir" data-id="${id}" value="${esc(r.hadir)}" aria-label="Peserta hadir"${dis}> <span class="note">/ ${esc(r.rencana)}</span>` : `<span class="note">${esc(r.rencana)} rencana</span>`}</td>
+       <td>${done ? `<input class="sm" type="number" min="0" step="0.5" data-f="jam" data-id="${id}" value="${esc(r.jam)}" aria-label="Jam"${dis}>` : esc(r.jam)}</td>
+       <td>${done && isLulusJenis(r.jenis) ? `<input class="sm" type="number" min="0" data-f="lulus" data-id="${id}" value="${esc(r.lulus)}" aria-label="Lulus"${dis}>` : '–'}</td>
+       <td>${r.status === 'BATAL' ? `<select data-f="pica" data-id="${id}" aria-label="PICA"${dis}><option value="">— pilih PICA —</option>${PICA.map(p => `<option${p === r.pica ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>` : '–'}</td>
+       <td><input data-f="catatan" data-id="${id}" value="${esc(r.catatan)}" placeholder="Catatan" aria-label="Catatan"${dis}></td></tr>`; };
+    box.innerHTML = `${rHead('kegiatan','Realisasi Harian','Tandai tiap kegiatan Terlaksana atau Batal. Setiap perubahan langsung tersimpan per kegiatan.')}
+     ${rBar()}
+     <div class="tabs" role="tablist">${WD.map((w, i) => { const d = addD(m, i); return `<button role="tab" data-day="${d}" aria-selected="${d === rDate}">${w.slice(0,3)} ${new Date(d+'T00:00:00').getDate()}</button>`; }).join('')}</div>
+     <div class="card"><h3>${esc(longD(rDate))} · ${esc(site)}</h3>
+      ${l.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Kegiatan</th><th>Status</th><th>Peserta hadir</th><th>Jam</th><th>Lulus</th><th>PICA</th><th>Catatan</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>` : '<p class="note">Belum ada rencana untuk hari ini. Tambahkan di Rencana Mingguan, atau catat kegiatan tambahan di bawah.</p>'}
+     </div>
+     ${ed ? `<form class="card frm" id="x-f" style="margin-top:16px"><h3>Kegiatan tambahan (tidak terencana)</h3><div class="fg">
+      ${field('x-dv','Divisi',`<select id="x-dv">${opts(DIVS)}</select>`)}
+      ${field('x-jn','Jenis',`<select id="x-jn">${opts(JENIS)}</select>`)}
+      ${field('x-ps','Peserta hadir',`<input id="x-ps" type="number" min="0" value="0">`)}
+      ${field('x-jm','Durasi (jam)',`<input id="x-jm" type="number" min="0" step="0.5" value="1">`)}
+      <div class="w2">${field('x-kg','Kegiatan / materi',`<input id="x-kg" required>`)}</div>
+     </div><button class="btn p" type="submit">Catat kegiatan</button></form>` : ''}`;
+    rBind('real');
+    box.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { rDate = b.dataset.day; show('real'); });
+    box.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+      const r = l.find(x => x.id === b.dataset.id), v = b.dataset.st;
+      if (!r || r.status === v) return;
+      const p = {status: v};
+      if (v === 'DONE') p.hadir = +r.hadir || +r.rencana || 0; else { p.hadir = 0; p.lulus = 0; }
+      if (v !== 'BATAL') p.pica = '';
+      flash('Menyimpan…');
+      try { await rUpd(r.id, p); await show('real'); flash('Tersimpan ✓ ' + jam()); } catch(e){ flash('Gagal menyimpan: ' + e.message, 1); }
+    });
+    box.querySelectorAll('[data-f]').forEach(el => el.onchange = async () => {
+      const v = el.type === 'number' ? (+el.value || 0) : el.value;
+      flash('Menyimpan…');
+      try { await rUpd(el.dataset.id, {[el.dataset.f]: v}); flash('Tersimpan ✓ ' + jam()); } catch(e){ flash('Gagal menyimpan: ' + e.message, 1); }
+    });
+    const xf = $('#x-f'); if (xf) xf.onsubmit = async e => {
+      e.preventDefault();
+      const kg = $('#x-kg').value.trim(); if (!kg) return flash('Isi nama kegiatan.', 1);
+      const n = +$('#x-ps').value || 0;
+      await save('Rencana', {tanggal:rDate, site, divisi:$('#x-dv').value, jenis:$('#x-jn').value, kegiatan:kg + ' (tambahan)', instruktur:API.user?.nama || '', rencana:n, jam:+$('#x-jm').value || 0, status:'DONE', hadir:n, lulus:0, pica:'', catatan:''});
+    };
+  },
+
+  async avp(){
+    const all = await rLoad();
+    const rg = rMode === 'daily' ? [rDate, rDate] : rMode === 'monthly' ? [rDate.slice(0,7) + '-01', rDate.slice(0,7) + '-31'] : [monOf(rDate), addD(monOf(rDate), 6)];
+    const sites = ownSite() ? [ownSite()] : rFs ? [rFs] : SITES_LAP;
+    const L = all.filter(r => r.tanggal >= rg[0] && r.tanggal <= rg[1] && sites.includes(r.site) && (!rDiv || r.divisi === rDiv));
+    const a = rAgg(L);
+    const per = rMode === 'daily' ? longD(rDate) : rMode === 'monthly' ? new Date(rDate + 'T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'}) : `${fmtD(rg[0])} – ${fmtD(rg[1])}`;
+    const scope = (ownSite() ? 'Site ' + ownSite() : rFs ? 'Site ' + rFs : 'Semua site') + (rDiv ? ' · ' + rDiv : '');
+    const jn = Object.entries(a.jn).filter(([,v]) => v.p);
+    const pc = Object.entries(a.pica).sort((x, y) => y[1] - x[1]), pmax = Math.max(1, ...pc.map(x => x[1]));
+    box.innerHTML = `${rHead('avp','Actual vs Plan','Achievement = kegiatan terlaksana dibanding rencana. Kegiatan batal wajib diberi PICA.')}
+     <div class="tabs" role="tablist">${[['daily','Harian'],['weekly','Mingguan'],['monthly','Bulanan']].map(([k,t]) => `<button role="tab" data-md="${k}" aria-selected="${rMode === k}">${t}</button>`).join('')}</div>
+     <div class="bar2"><input id="v-dt" type="date" value="${rDate}" aria-label="Tanggal">${ownSite() ? '' : `<select id="v-fs" aria-label="Site"><option value="">Semua site</option>${opts(SITES_LAP, rFs)}</select>`}<select id="v-dv" aria-label="Divisi"><option value="">Semua divisi</option>${opts(DIVS, rDiv)}</select><button class="btn s" type="button" id="v-sh">Ringkasan WhatsApp</button></div>
+     <h3 style="margin:10px 0 12px">${esc(scope)} · ${esc(per)}</h3>
+     <div class="kpi">
+      <div class="card"><b style="color:${pctC(a.pct, a.plan)}">${a.pct}%</b><span>Achievement · ${a.done} dari ${a.plan} kegiatan</span></div>
+      <div class="card"><b style="color:#c0392b">${a.batal}</b><span>Batal</span></div>
+      <div class="card"><b style="color:var(--orgd)">${a.late}</b><span>Belum diisi (tanggal lewat)</span></div>
+      <div class="card"><b>${a.hadir}</b><span>Peserta hadir · ${a.jam} jam</span></div>
+      <div class="card"><b>${a.ml}/${a.mi}</b><span>Lulus MeCA / safety gate</span></div>
+     </div>
+     <div class="grid2">
+      <div class="card"><h3>Realisasi per jenis kegiatan</h3>${jn.length ? jn.map(([k,v]) => `<div class="br br3"><span>${esc(k)}</span><i><b style="width:${v.d / v.p * 100}%;background:var(--blue)"></b></i><em>${v.d}/${v.p}</em></div>`).join('') : '<p class="note">Belum ada rencana pada periode ini.</p>'}</div>
+      <div class="card"><h3>PICA (penyebab batal)</h3>${pc.length ? pc.map(([k,v]) => `<div class="br br3"><span>${esc(k)}</span><i><b style="width:${v / pmax * 100}%;background:var(--org)"></b></i><em>${v}</em></div>`).join('') : '<p class="note">Tidak ada kegiatan batal.</p>'}</div>
+     </div>
+     ${sites.length > 1 ? `<div class="card" style="margin-top:16px"><h3>Per site</h3><table class="stack"><thead><tr><th>Site</th><th>Rencana</th><th>Terlaksana</th><th>Batal</th><th>Belum diisi</th><th>Peserta</th><th>Achievement</th></tr></thead><tbody>${sites.map(s => { const b = rAgg(L.filter(r => r.site === s)); return `<tr><td><b>${esc(s)}</b></td><td class="n">${b.plan}</td><td class="n">${b.done}</td><td class="n">${b.batal}</td><td class="n">${b.late}</td><td class="n">${b.hadir}</td><td class="n"><b style="color:${pctC(b.pct, b.plan)}">${b.plan ? b.pct + '%' : '–'}</b></td></tr>`; }).join('')}</tbody></table></div>` : ''}
+     <div id="v-out"></div>`;
+    box.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { rMode = b.dataset.md; show('avp'); });
+    $('#v-dt').onchange = e => { if (e.target.value) { rDate = e.target.value; show('avp'); } };
+    const fs = $('#v-fs'); if (fs) fs.onchange = e => { rFs = e.target.value; show('avp'); };
+    $('#v-dv').onchange = e => { rDiv = e.target.value; show('avp'); };
+    $('#v-sh').onclick = async () => {
+      let t = `*ACTUAL VS PLAN PDC*\n${per}\n${scope}\n\nAchievement: *${a.pct}%* (${a.done}/${a.plan})\nBatal: ${a.batal} | Belum diisi: ${a.late}\nPeserta hadir: ${a.hadir} | Jam: ${a.jam}\nLulus MeCA/SG: ${a.ml}/${a.mi}\n`;
+      if (jn.length) t += `\n*Per jenis*\n` + jn.map(([k,v]) => `• ${k}: ${v.d}/${v.p}`).join('\n') + '\n';
+      if (sites.length > 1) t += `\n*Per site*\n` + sites.map(s => { const b = rAgg(L.filter(r => r.site === s)); return b.plan ? `• ${s}: ${b.pct}% (${b.done}/${b.plan})` : ''; }).filter(Boolean).join('\n') + '\n';
+      if (pc.length) t += `\n*PICA batal*\n` + pc.map(([k,v]) => `• ${k}: ${v}`).join('\n');
+      $('#v-out').innerHTML = `<div class="card" style="margin-top:16px"><h3>Ringkasan untuk dibagikan</h3><textarea id="v-ta" readonly rows="12" style="width:100%;font:14px/1.5 monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit">${esc(t)}</textarea><div style="margin-top:10px"><button class="btn p" type="button" id="v-cp">Salin teks</button></div></div>`;
+      $('#v-cp').onclick = async () => { try { await navigator.clipboard.writeText(t); flash('Ringkasan disalin. Tempel di WhatsApp.'); } catch(e){ $('#v-ta').select(); flash('Tekan Ctrl+C / Salin untuk menyalin.', 1); } };
+    };
+  }
+});
 
 let mpSite = '', soSite = '', mpCache = null;
 async function ppdCall(fn, args){
