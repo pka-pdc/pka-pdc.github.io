@@ -145,6 +145,7 @@ const R = {
       {ic:'modul', label:'Modul Monitoring', link:L('modul')}
     ], true)}</div>
     <h3 style="margin:26px 0 12px">Menu lainnya</h3>${iconGrid([
+      {ic:'mechdev', label:'Aplikasi PPD Kontrindo', link:{url:'https://ppd-kontrindo-group.web.app/'}},
       {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
       {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
     ])}`;
