@@ -95,6 +95,7 @@ function doPost(e) {
     if (!user) return out({ ok: false, error: 'SESSION' });
     if (['add', 'update', 'remove', 'replace'].indexOf(d.action) >= 0 && user.role === 'manajemen') return out({ ok: false, error: 'Akun manajemen hanya bisa melihat data.' });
     switch (d.action) {
+      case 'me': return out({ ok: true, data: user });
       case 'changePassword': return out({ ok: true, data: changePassword(user, String(d.password || '')) });
       case 'list':   return out({ ok: true, data: list(user, d.sheet) });
       case 'add':    return out({ ok: true, data: add(user, d.sheet, d.row || {}) });
