@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='20';
+window.APP_V='21';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -74,7 +74,7 @@ header{position:sticky;top:0;z-index:20;background:light-dark(rgba(255,255,255,.
 @media(max-width:820px){.grid3{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.appc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}.appc b{font-size:20px}.appc span{color:var(--mut)}.appc em{font-style:normal;font-weight:800;color:var(--ink)}.appc:hover{border-color:#FF9144}
+.appc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}.appc b{font-size:20px}.appc span{color:var(--mut)}.appc em{font-style:normal;font-weight:800;color:var(--ink)}.appc em a{color:inherit}.appc:hover{border-color:#FF9144}
 .soft{background:var(--soft)}
 .vm{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
 @media(max-width:820px){.vm{grid-template-columns:minmax(0,1fr)}}
@@ -302,12 +302,11 @@ header{padding-top:env(safe-area-inset-top)}
 <section class="band" id="aplikasi">
  <div class="wrap">
   <h2>Aplikasi PDC Kontrindo Group</h2>
-  <p class="lead">Portal ini menjadi acuan dan pintu masuk ke aplikasi PPD, OPD, LPD dan TMS. PPD, OPD dan LPD memakai satu akun yang sama; TMS terbuka untuk tim tyre lewat link.</p>
-  <div class="grid4">
-   <a class="card appc" href="https://ppd-kontrindo-group.web.app/"><b style="color:#15689A">PPD Kontrindo Group</b><span>Plant People Development · mekanik, BMC, PMDP, training record, manpower.</span><em>Buka aplikasi →</em></a>
+  <p class="lead">Portal ini menjadi acuan dan pintu masuk ke tiga aplikasi divisi: PPD (termasuk TMS), OPD dan LPD. Akun dan password sama untuk PPD, OPD dan LPD; TMS terbuka untuk tim tyre lewat link.</p>
+  <div class="grid3">
+   <div class="card appc"><b style="color:#15689A">PPD Kontrindo Group</b><span>Plant People Development · mekanik, BMC, PMDP, training record, manpower. Termasuk <b style="font-size:inherit;color:inherit">TMS</b> (Tyre Management System) untuk tim tyre.</span><em><a href="https://ppd-kontrindo-group.web.app/">Buka PPD →</a> &nbsp; <a href="https://tinyurl.com/TMS-Kontrindo-Web-App">Buka TMS →</a></em></div>
    <a class="card appc" href="https://opd-kontrindo-group.web.app/"><b style="color:#0f9d8a">OPD Kontrindo Group</b><span>Operation People Development · alur 32 tahap training operator, TKGO, Skill Up, observasi productivity.</span><em>Buka aplikasi →</em></a>
    <a class="card appc" href="https://lpd-kontrindo-group.web.app/"><b style="color:#d9661f">LPD Kontrindo Group</b><span>Learning People Development · job description, SOP &amp; IK, materi, HAV mapping, IDP, program.</span><em>Buka aplikasi →</em></a>
-   <a class="card appc" href="https://tinyurl.com/TMS-Kontrindo-Web-App"><b style="color:#5b6b7a">TMS Kontrindo Group</b><span>Tyre Management System · monitoring pressure &amp; RTD, daily tyre change, dashboard tyreman.</span><em>Buka aplikasi →</em></a>
   </div>
  </div>
 </section>
@@ -530,7 +529,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){let rl=false;navig
 <script src="app.js?v=9"></script>
 <!-- pdc-switch: pindah antar aplikasi PDC -->
 <style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
-<div id="pdc-switch" data-here="portal"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">PDC Kontrindo Group<small>Portal pusat People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://opd-kontrindo-group.web.app/">OPD<small>Operation People Development</small></a><a data-k="lpd" href="https://lpd-kontrindo-group.web.app/">LPD<small>Learning People Development</small></a><a data-k="tms" href="https://tinyurl.com/TMS-Kontrindo-Web-App">TMS<small>Tyre Management System</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
+<div id="pdc-switch" data-here="portal"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">PDC Kontrindo Group<small>Portal pusat People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="tms" href="https://tinyurl.com/TMS-Kontrindo-Web-App" style="padding-left:26px">↳ TMS<small>Tyre Management System · bagian PPD</small></a><a data-k="opd" href="https://opd-kontrindo-group.web.app/">OPD<small>Operation People Development</small></a><a data-k="lpd" href="https://lpd-kontrindo-group.web.app/">LPD<small>Learning People Development</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
 <script>(function(){var w=document.getElementById('pdc-switch');if(!w)return;var b=w.querySelector('button'),k=w.getAttribute('data-here');w.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-k')===k)a.setAttribute('aria-current','page')});b.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});document.addEventListener('click',function(){w.classList.remove('open');b.setAttribute('aria-expanded','false')})})();</script>
 </body>
 </html>

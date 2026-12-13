@@ -146,9 +146,9 @@ const R = {
     ], true)}</div>
     <h3 style="margin:26px 0 12px">Menu lainnya</h3>${iconGrid([
       {ic:'mechdev', label:'Aplikasi PPD Kontrindo', link:{url:'https://ppd-kontrindo-group.web.app/'}},
+      {ic:'gauge', label:'TMS (bagian PPD)', link:{url:'https://tinyurl.com/TMS-Kontrindo-Web-App'}},
       {ic:'gauge', label:'OPD Kontrindo Group', link:{url:'https://opd-kontrindo-group.web.app/'}},
       {ic:'instr', label:'LPD Kontrindo Group', link:{url:'https://lpd-kontrindo-group.web.app/'}},
-      {ic:'gauge', label:'TMS Kontrindo Group', link:{url:'https://tinyurl.com/TMS-Kontrindo-Web-App'}},
       {ic:'daily', label:'Monitoring', go:'mon'}, {ic:'induksi', label:'Training Material', go:'mat'}, {ic:'dashpdc', label:'Dashboard', go:'dash'},
       {ic:'online', label:'Recruitment', go:'rec'}, {ic:'manpower', label:'Manpower Plant', go:'mp'}, {ic:'so', label:'Struktur Organisasi', go:'so'}
     ])}`;
