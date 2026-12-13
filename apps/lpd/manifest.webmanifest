@@ -1,0 +1,17 @@
+{
+  "name": "LPD Kontrindo Group",
+  "short_name": "LPD Kontrindo",
+  "description": "Learning People Development PDC Kontrindo Group: job description, SOP & IK, HAV, IDP, program",
+  "lang": "id",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#023e70",
+  "theme_color": "#023e70",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
