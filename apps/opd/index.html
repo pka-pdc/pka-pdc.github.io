@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#023e70">
+<title>OPD Kontrindo Group · Observasi Productivity</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kg.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OPD Kontrindo">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1622);--card:light-dark(#fff,#10202f);--soft:light-dark(#eef4fa,#122235);--ink:light-dark(#0f1b2a,#e8f0f8);--mut:light-dark(#4a5a6d,#9fb2c6);--line:light-dark(#d5e0eb,#21364d);--blue:#15689A;--navy:#0B3F60;--teal:#26C9B4;--tealD:#0b8a7a;--org:#FF9144;--orgd:#E8701F;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer;text-decoration:none}
+.p{background:var(--org);color:#1b1206}.p:hover{background:var(--orgd);color:#fff}
+.s{background:transparent;border:2px solid currentColor}
+.t{background:var(--teal);color:#062b26}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--red);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="kg">
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.top b{font-size:17px;display:block}.top small{color:#bcd3e6;font-size:13px}
+.top a{color:#fff}
+.who{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.who .btn{min-height:38px;padding:0 14px;color:#fff;border-color:#fff}
+.hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:26px 0 70px}
+.hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.01em}
+.hero p{color:#d5e6f3;max-width:62ch;margin:8px 0 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.steps span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.steps span b{color:var(--teal)}
+body.is-home #main{max-width:none;padding:0}
+.steps-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stp{display:flex;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.stp:hover{border-color:#fe6b03}.stp>b{flex:none;width:34px;height:34px;border-radius:50%;background:#025597;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.stp strong{display:block;font-size:15px}.stp small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.stp em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#fe6b03;margin-top:4px}
+.track{display:flex;flex-wrap:wrap;gap:4px}.track span{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mut)}.track span.on{background:#26C9B4;color:#062b26}
+table.mx td{text-align:center}table.mx td:first-child{text-align:left}.mx-K{background:#d4f4ef;font-weight:800;color:#0b6e62}.mx-T{background:#e3eefb;font-weight:800;color:#025597}.mx-R{background:#ffe8d6;font-weight:800;color:#9a4a10}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.mgc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.mgc strong{display:block}.mgc small{display:block;color:var(--mut);font-size:12px}.mgc em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#025597;margin-top:4px}.mgc[aria-pressed=true]{border-color:#fe6b03;box-shadow:inset 0 0 0 2px #fe6b03}
+.row-act{display:flex;gap:6px}
+#odlg{border:0;border-radius:16px;padding:0;width:min(900px,96vw);background:var(--card);color:var(--ink)}#odlg::backdrop{background:rgba(5,20,35,.55)}
+#odlg .h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}#odlg .h h2{flex:1;font-size:19px}#odlg .b{padding:6px 18px 18px;max-height:78vh;overflow:auto}body.is-home #msg{display:none}.kg-foot{margin-top:0}
+body.in .hero{padding:16px 0 58px}body.in .hero p,body.in .steps{display:none}body.in .hero h1{font-size:clamp(20px,3vw,26px)}
+</style>
+<header class="kg-top"><div class="kg-in">
+ <a class="kg-brand" href="./" aria-label="OPD Kontrindo Group, beranda"><svg width="34" height="26" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg><b>OPD</b><span>KONTRINDO GROUP</span></a>
+ <nav class="kg-nav" role="tablist" id="tabs" aria-label="Menu OPD"></nav>
+ <div class="kg-who" id="who"></div>
+</div></header>
+
+<style>
+main{padding:20px 16px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card h3{font-size:16px;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#062b26}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
+.fg .w2{grid-column:span 2}.fg .w4{grid-column:1/-1}
+@media(max-width:820px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi .card{margin:0;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--blue);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.br i{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:block}.br i b{display:block;height:100%;border-radius:6px}
+.br em{font-style:normal;font-weight:800;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:13px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.open{background:#ffe8d6;color:#9a4a10}.close{background:#d4f4ef;color:#0b6e62}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
+</style>
+<main class="wrap" id="main">
+ <div class="card" id="login" hidden>
+  <h2>Masuk</h2>
+  <p class="note" style="margin-top:0">Gunakan NIK dan password yang sama dengan portal PDC (PPD Sites).</p>
+  <form id="lf" style="max-width:420px">
+   <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
+   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+   <p class="err" id="le" role="alert"></p>
+   <button class="btn p" type="submit">Masuk</button>
+  </form>
+ </div>
+ <div id="app" hidden>
+  <p class="note" id="msg" role="status" style="margin:0 0 12px"></p>
+  <div id="view"></div>
+ </div>
+</main>
+
+<style>
+.timer{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px}
+@media(max-width:860px){.timer{grid-template-columns:minmax(0,1fr)}}
+.clock{font:800 clamp(40px,7vw,64px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--navy)}
+:root[data-theme=dark] .clock{color:#7fd3f5}
+@media (prefers-color-scheme:dark){.clock{color:#7fd3f5}}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;cursor:pointer;text-align:left;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+.act small{font-weight:600;color:var(--mut);font-size:12px}
+.act.pr{border-color:var(--teal)}.act.sc{border-color:var(--org)}
+.act.on.pr{background:var(--teal);color:#062b26}.act.on.sc{background:var(--org);color:#1b1206}
+.act.on small{color:inherit}
+.grp{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}
+.split{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--soft)}
+.split b{display:block;height:100%}
+.devrow{display:grid;grid-template-columns:160px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.devrow{grid-template-columns:minmax(0,1fr) 44px}.devrow select{grid-column:1/-1}}
+.x{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font-weight:800;cursor:pointer}
+.resume{width:100%;min-height:320px;font:13px/1.55 ui-monospace,Consolas,monospace;background:var(--soft)}
+.gps{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px}@media(max-width:860px){.gps{grid-template-columns:minmax(0,1fr)}}
+.gmap{height:340px;border-radius:14px;border:1px solid var(--line);background:var(--soft);z-index:0}
+.speed{font:800 clamp(52px,9vw,80px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--navy)}.speed small{font-size:18px;font-weight:700;color:var(--mut)}
+.speed.over{color:var(--red)}
+.gst{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--soft)}.gst.isi{background:#ffe8d6;color:#9a4a10}.gst.kosong{background:#d4f4ef;color:#0b6e62}.gst.over{background:#fde2df;color:var(--red)}
+.gtab td,.gtab th{padding:7px 8px}.gtab td{font-variant-numeric:tabular-nums}
+.gbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.gbtn .btn{padding:0 8px}
+.btn:disabled{opacity:.45;cursor:default}
+.bignext{width:100%;min-height:120px;border:0;border-radius:18px;background:var(--navy);color:#fff;font:800 clamp(20px,3.4vw,28px)/1.2 Manrope,sans-serif;cursor:pointer;padding:12px;box-shadow:0 8px 20px rgba(11,63,96,.25)}
+.bignext.on{background:var(--tealD)}.bignext.dl{background:var(--orgd)}.bignext:active{transform:scale(.99)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.chip.pr{border-color:var(--teal)}.chip.sc{border-color:var(--org)}.chip.pr.on{background:var(--teal);color:#062b26}.chip.sc.on{background:var(--org);color:#1b1206}.chip:disabled{opacity:.45;cursor:default}
+.splits{margin-top:14px}.splits summary{cursor:pointer;font-weight:800;padding:6px 0}
+</style>
+
+<script>
+{
+/* ================= Konfigurasi ================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWVSYTTgiV6NaD-kezYQTdzgQzVIspfk1vznREOU49cOsE/exec';
+const DEMO = /[?&]demo\b/.test(location.search);
+const SITES = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA'];
+const PRIMER = [['dig','Dig to load'],['swl','Swing load'],['dump','Dump'],['swe','Swing empty']];
+const SEKUNDER = [['prep','Dig to prepare'],['pos','Positioning'],['clr','Clearing'],['wait','Wait to dump'],['idle','Idle']];
+const ALL = [...PRIMER, ...SEKUNDER], PK = PRIMER.map(a => a[0]);
+const M4E = ['Man','Machine','Method','Material','Environment'];
+const TARGET_PRIMER = 80;
+
+/* ================= Utilitas ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => ymd(new Date());
+const hm = () => new Date().toTimeString().slice(0,5);
+const fmtD = s => { const d = new Date(String(s).slice(0,10)+'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
+const sec = ms => (ms/1000).toFixed(1);
+const clk = ms => { const t = Math.floor(ms/100)/10, m = Math.floor(t/60); return `${String(m).padStart(2,'0')}:${(t%60).toFixed(1).padStart(4,'0')}`; };
+const num = v => +String(v ?? '').replace(',', '.') || 0;
+const ss = { get(k){ try{ return JSON.parse(sessionStorage.getItem(k)||'null') }catch(e){ return null } }, set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const ls = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const flash = (t, bad) => { const m = $('#msg'); m.textContent = t; m.style.color = bad ? 'var(--red)' : ''; };
+
+/* ================= Data: Apps Script (atau mode contoh dengan ?demo) ================= */
+const Local = {
+  async call(a, d){
+    const k = 'opd-demo-' + d.sheet;
+    if (a === 'login') return {token:'demo', nik:d.nik, nama:'Observer Demo', role:'admin', site:'HO'};
+    const def = () => d.sheet === 'Populasi' ? seedPop() : d.sheet === 'Observasi' ? seed() : [];
+    if (a === 'list') return ls.get(k, def());
+    if (a === 'replace') { ls.set(k, d.rows); return d.rows.length; }
+    if (a === 'add') { const r = {...d.row, id: Date.now().toString(36), nik:'demo', nama:'Observer Demo', dibuat:new Date().toISOString()}; ls.set(k, [...ls.get(k, def()), r]); return r; }
+    if (a === 'update') { ls.set(k, ls.get(k, def()).map(r => r.id === d.id ? {...r, ...d.patch} : r)); return true; }
+    if (a === 'remove') { ls.set(k, ls.get(k, def()).filter(r => r.id !== d.id)); return true; }
+    return true;
+  }
+};
+function seedPop(){
+  // Contoh saja (mode demo). Data asli diambil dari backend setelah login.
+  const x = (site, aplikasi, type, e, y) => ({site, aplikasi, type, existing:e, y2027:y, outsite:0, variance:y-e, lambung:'', highlight:''});
+  return [x('TRA','Excavator','Contoh EX 50T',6,8), x('TRA','Dump Truck','Contoh DT 40T',20,24), x('BGG','Excavator','Contoh EX 30T',4,4), x('BGG','Support','Contoh Dozer',3,2), x('BMP','Dump Truck','Contoh ADT',8,10)];
+}
+function seed(){
+  const t = today();
+  return [
+    {id:'s1',tanggal:t,jam:'09:00',shift:'1',site:'TRA',lokasi:'Front 16',jenis:'Loader',unit:'EX 020',model:'Sany SY500',operator:'Fanly K',observer:'Rahmad Setia Adi',ctplan:20,ctactual:25.9,primer:78,passing:4,jmlhauler:10,produktivitas:271,deviasi:'Method: Metode top loading\nMaterial: Front licin banyak spoil\nMan: Operator tidak mengenakan rompi',rekomendasi:'Alokasikan DZ atau GD untuk scrap front\nArahkan exca memberi tanggul saat loading',treatment:'Sosialisasi pentingnya mengenakan rompi\nSosialisasi digging sequence dari sudut terjauh ke terdekat',followup:'',status:'Open',detail:'{}'},
+    {id:'s2',tanggal:t,jam:'10:30',shift:'1',site:'BGG',lokasi:'Pit 2',jenis:'Hauler',unit:'DT 204',model:'HD465',operator:'Thio Dian P',observer:'Jimi',kecmaxisi:30,kecavgisi:10.6,kecmaxkosong:31.7,kecavgkosong:9.5,jarak:4400,waktutravel:27,deviasi:'Man: Tidak jaga jarak aman antri loading\nMethod: Perpindahan transmisi tidak sesuai',rekomendasi:'Refresh jarak aman antri dumping\nRefresh penggunaan transmisi',treatment:'Sharing P2H\nSharing jarak aman antrian',followup:'Refresh dilakukan saat P5M shift 1',status:'Close',detail:'{}'}
+  ];
+}
+const API = {
+  token: ss.get('pdc-token') || '', user: ss.get('pdc-user'),
+  save(){ ss.set('pdc-token', this.token); ss.set('pdc-user', this.user); },
+  async call(action, d = {}){
+    if (DEMO) return Local.call(action, d);
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({action, token:this.token, ...d})});
+    const j = await r.json();
+    if (!j.ok) { if (j.error === 'SESSION') { logout(); throw new Error('Sesi habis, silakan masuk lagi.'); } throw new Error(j.error || 'Gagal'); }
+    return j.data;
+  }
+};
+let rows = null;
+const loadObs = async (force) => { if (!rows || force) rows = (await API.call('list', {sheet:'Observasi'})).map(r => ({...r, tanggal:String(r.tanggal).slice(0,10)})); return rows; };
+const role = () => String(API.user?.role || '').toLowerCase();
+const canWrite = () => DEMO || role() !== 'manajemen';
+const defSite = () => { const s = String(API.user?.site || '').toUpperCase(); return SITES.includes(s) ? s : SITES[0]; };
+const lockSite = () => role() === 'instruktur' && SITES.includes(String(API.user?.site || '').toUpperCase());
+
+/* ================= Kerangka ================= */
+const VIEWS = [['home','Home'],['alur','Alur Training'],['operator','Data Operator'],['training','Training Record'],['kegiatan','Input Kegiatan'],['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['matrix','Skill Matrix'],['manajemen','Perencanaan & Manajemen'],['rekap','Rekap & KPI'],['dash','Dashboard Observasi'],['instruktur','Instruktur'],['pop','Populasi Unit']];
+let view = 'home';
+const box = () => $('#view');
+function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+async function show(v){
+  if (view === 'loader' && v !== 'loader' && timer('loader').running() && !confirmLeave()) return;
+  if (view === 'hauler' && v !== 'hauler' && (G.watch !== null || timer('hauler').running())) { flash('Timer/GPS masih merekam. Tekan Stop dulu sebelum pindah menu.', 1); return; }
+  view = v; tabs(); flash(''); document.body.classList.toggle('is-home', v === 'home'); scrollTo(0, 0);
+  box().innerHTML = '<p class="note">Memuat…</p>';
+  try { await R[v](); } catch(e){ box().innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function confirmLeave(){ flash('Timer masih berjalan. Tekan Stop dulu sebelum pindah menu.', 1); return false; }
+const opts = (a, sel) => a.map(x => `<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const fld = (id, lbl, inp, cls) => `<div${cls ? ` class="${cls}"` : ''}><label for="${id}">${lbl}</label>${inp}</div>`;
+
+/* Bagian bersama: identitas observasi */
+function identitas(jenis){
+  const u = API.user || {}, site = defSite();
+  return `<div class="fg">
+   ${fld('o-tg','Tanggal',`<input id="o-tg" type="date" value="${today()}">`)}
+   ${fld('o-jm','Jam',`<input id="o-jm" type="time" value="${hm()}">`)}
+   ${fld('o-sh','Shift',`<select id="o-sh">${opts(['1','2'])}</select>`)}
+   ${fld('o-st','Site', lockSite() ? `<input id="o-st" value="${esc(site)}" readonly>` : `<select id="o-st">${opts(SITES, site)}</select>`)}
+   ${fld('o-lk','Lokasi / front',`<input id="o-lk" placeholder="mis. Front 16, TOS 13">`)}
+   ${fld('o-un','No. unit',`<input id="o-un" required placeholder="${jenis==='Loader'?'mis. EX 020':'mis. DT 204'}">`)}
+   ${fld('o-md','Model unit',`<input id="o-md" placeholder="${jenis==='Loader'?'mis. Sany SY500':'mis. HD465'}">`)}
+   ${fld('o-op','Operator',`<input id="o-op" required>`)}
+   ${fld('o-ob','Observer / PIC',`<input id="o-ob" value="${esc(u.nama || '')}">`, 'w2')}
+  </div>`;
+}
+function analisa(){
+  return `<div class="card"><h2>Analisa &amp; tindak lanjut</h2><p class="note" style="margin-top:0">Kelompokkan deviasi ke 4M1E: Man, Machine, Method, Material, Environment.</p>
+   <h3>Deviasi</h3><div id="devs"></div><button class="btn s" type="button" id="dev-add">+ Tambah deviasi</button>
+   <div class="grid2" style="margin-top:6px">
+    ${fld('o-rk','Rekomendasi (satu per baris)',`<textarea id="o-rk" placeholder="mis. Alokasikan DZ untuk scrap front"></textarea>`)}
+    ${fld('o-tr','Treatment on field (satu per baris)',`<textarea id="o-tr" placeholder="mis. Sosialisasi digging sequence"></textarea>`)}
+   </div>
+   ${fld('o-fu','Rencana follow-up perbaikan (opsional)',`<input id="o-fu" placeholder="mis. Scrap front oleh DZ shift 2">`)}
+  </div>`;
+}
+function devRow(cat = 'Man', txt = ''){ return `<div class="devrow"><select aria-label="Kategori 4M1E">${opts(M4E, cat)}</select><input aria-label="Deviasi" value="${esc(txt)}" placeholder="Deviasi yang ditemukan"><button type="button" class="x" aria-label="Hapus">×</button></div>`; }
+function bindAnalisa(){
+  const d = $('#devs'); d.innerHTML = devRow();
+  $('#dev-add').onclick = () => d.insertAdjacentHTML('beforeend', devRow());
+  d.addEventListener('click', e => { if (e.target.closest('.x')) e.target.closest('.devrow').remove(); });
+}
+function readBase(jenis){
+  const devs = [...document.querySelectorAll('#devs .devrow')].map(r => [r.querySelector('select').value, r.querySelector('input').value.trim()]).filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n');
+  return {tanggal:$('#o-tg').value, jam:$('#o-jm').value, shift:$('#o-sh').value, site:$('#o-st').value, lokasi:$('#o-lk').value.trim(), jenis, unit:$('#o-un').value.trim(), model:$('#o-md').value.trim(), operator:$('#o-op').value.trim(), observer:$('#o-ob').value.trim(),
+    deviasi:devs, rekomendasi:$('#o-rk').value.trim(), treatment:$('#o-tr').value.trim(), followup:$('#o-fu').value.trim(), status:'Open'};
+}
+async function saveObs(row){
+  if (!row.unit || !row.operator) { flash('Isi no. unit dan nama operator.', 1); return false; }
+  flash('Menyimpan…');
+  try { await API.call('add', {sheet:'Observasi', row}); rows = null; flash('Observasi tersimpan ✓'); return true; }
+  catch(e){ flash('Gagal menyimpan: ' + e.message, 1); return false; }
+}
+
+/* ================= Cycle timer (alur seperti CAT Cycle Timer) =================
+   Satu tombol besar memindahkan timer ke segmen berikutnya secara berurutan.
+   Delay (aktivitas sekunder) dicatat dengan alasan, lalu Lanjut kembali ke segmen yang terpotong.
+   Undo membatalkan perpindahan terakhir. Cycle selesai setiap segmen terakhir urutan selesai. */
+const TPL = {
+  loader: {nama:'Loading unit', seg:[['dig','Dig to load'],['swl','Swing load'],['dump','Dump'],['swe','Swing empty']],
+           delay:[['prep','Dig to prepare'],['pos','Positioning'],['clr','Clearing'],['wait','Wait to dump'],['idle','Idle']]},
+  hauler: {nama:'Hauling unit full cycle', seg:[['qload','Antri loading'],['load','Loading'],['tisi','Travel muatan'],['qdump','Antri dumping'],['dump','Dumping'],['tkos','Travel kosongan']],
+           delay:[['p2h','P2H / istirahat'],['bd','Breakdown'],['road','Jalan rusak / hujan'],['fuel','Refuel'],['idle','Idle']]}
+};
+const TIMERS = {};
+function timer(key){
+  if (TIMERS[key]) return TIMERS[key];
+  const t = {key, tpl:TPL[key], ev:[], cur:null, idx:-1, cyc:0, resume:0, trucks:0, onSeg:null, raf:0};
+  const now = () => Date.now();
+  t.running = () => !!t.cur;
+  t.label = k => [...t.tpl.seg, ...t.tpl.delay].find(a => a[0] === k)?.[1] || k;
+  t.close = () => { if (!t.cur) return; t.ev.push({...t.cur, t1:now()}); t.cur = null; };
+  t.begin = (kind, k, i) => { t.cur = {kind, key:k, cyc:t.cyc, t0:now()}; if (kind === 'p') t.idx = i; t.onSeg && t.onSeg(kind === 'p' ? k : null); };
+  t.next = () => {
+    if (t.cur && t.cur.kind === 'd') { t.close(); return t.begin('p', t.tpl.seg[t.resume][0], t.resume); }
+    const n = t.tpl.seg.length, i = t.idx < 0 ? 0 : (t.idx + 1) % n;
+    if (t.cur) t.close();
+    if (t.idx >= 0 && i === 0) t.cyc++;
+    t.begin('p', t.tpl.seg[i][0], i);
+  };
+  t.jump = k => { const i = t.tpl.seg.findIndex(a => a[0] === k); if (i < 0) return; if (t.cur) t.close(); if (t.idx >= 0 && i <= t.idx && !(t.cur && t.cur.kind === 'd')) t.cyc++; t.begin('p', k, i); };
+  t.delay = k => { if (!t.cur) return; t.resume = t.cur.kind === 'p' ? t.idx : t.resume; t.close(); t.begin('d', k); };
+  t.undo = () => { const last = t.ev.pop(); if (!last) return false; t.cur = {kind:last.kind, key:last.key, cyc:last.cyc, t0:last.t0}; t.cyc = last.cyc; if (last.kind === 'p') t.idx = t.tpl.seg.findIndex(a => a[0] === last.key); t.onSeg && t.onSeg(last.kind === 'p' ? last.key : null); return true; };
+  t.stop = () => { t.close(); t.onSeg && t.onSeg(null); };
+  t.reset = () => { Object.assign(t, {ev:[], cur:null, idx:-1, cyc:0, resume:0, trucks:0}); };
+  t.stats = () => {
+    const ev = t.cur ? [...t.ev, {...t.cur, t1:now()}] : t.ev, last = t.tpl.seg[t.tpl.seg.length - 1][0];
+    const dur = e => e.t1 - e.t0;
+    const P = ev.filter(e => e.kind === 'p'), D = ev.filter(e => e.kind === 'd');
+    const pt = P.reduce((a, e) => a + dur(e), 0), dt = D.reduce((a, e) => a + dur(e), 0);
+    const cyc = {}; P.forEach(e => { (cyc[e.cyc] = cyc[e.cyc] || {seg:{}, tot:0, done:false}); cyc[e.cyc].seg[e.key] = (cyc[e.cyc].seg[e.key] || 0) + dur(e); cyc[e.cyc].tot += dur(e); if (e.key === last && e.t1 && (!t.cur || e !== ev[ev.length - 1])) cyc[e.cyc].done = true; });
+    const done = Object.entries(cyc).filter(([, c]) => c.done);
+    const seg = Object.fromEntries(t.tpl.seg.map(([k]) => { const a = done.map(([, c]) => c.seg[k] || 0); return [k, a.length ? a.reduce((x, y) => x + y, 0) / a.length / 1000 : 0]; }));
+    const del = Object.fromEntries(t.tpl.delay.map(([k]) => { const a = D.filter(e => e.key === k); return [k, {n:a.length, s:a.reduce((x, e) => x + dur(e), 0) / 1000}]; }));
+    const ct = done.length ? done.reduce((a, [, c]) => a + c.tot, 0) / done.length / 1000 : 0;
+    return {cycles:done.length, ct:Math.round(ct * 10) / 10, primer: pt + dt ? Math.round(pt / (pt + dt) * 100) : 0, total:(pt + dt) / 1000, seg, del,
+      rows: Object.entries(cyc).map(([n, c]) => ({n:+n + 1, done:c.done, seg:c.seg, tot:c.tot / 1000})), passing: t.trucks ? Math.round(done.length / t.trucks * 10) / 10 : 0};
+  };
+  return TIMERS[key] = t;
+}
+const f1 = s => (Math.round(s * 10) / 10).toFixed(1);
+function timerUI(key, extra = ''){
+  const t = timer(key);
+  return `<div class="timer">
+    <div>
+     <button type="button" class="bignext" id="tm-next">Mulai</button>
+     <div class="grp">LOMPAT KE SEGMEN</div>
+     <div class="chips">${t.tpl.seg.map(([k, l]) => `<button type="button" class="chip pr" data-jump="${k}">${l}</button>`).join('')}</div>
+     <div class="grp">DELAY / AKTIVITAS SEKUNDER</div>
+     <div class="chips">${t.tpl.delay.map(([k, l]) => `<button type="button" class="chip sc" data-delay="${k}">${l}</button>`).join('')}</div>
+     ${extra}
+    </div>
+    <div class="card" style="margin:0;background:var(--soft)">
+     <div class="note" id="tm-act">Tekan Mulai saat unit memulai ${esc(t.tpl.seg[0][1].toLowerCase())}</div>
+     <div class="clock" id="tm-clk">00:00.0</div>
+     <div class="note">Cycle ke-<b id="tm-no">1</b> · total <b id="tm-all">00:00.0</b></div>
+     <div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 10px">
+      <div class="card"><b id="tm-cyc">0</b><span>Cycle selesai</span></div><div class="card"><b id="tm-ct">–</b><span>Avg cycle time</span></div>
+     </div>
+     <div class="note" style="display:flex;justify-content:space-between"><span>Primer <b id="tm-pr">0%</b></span><span>${key === 'loader' ? 'target ≥ ' + TARGET_PRIMER + '%' : 'delay di luar cycle'}</span></div>
+     <div class="split" id="tm-split"></div>
+     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" type="button" id="tm-undo">Undo</button><button class="btn p" type="button" id="tm-stop">Stop</button><button class="btn s" type="button" id="tm-rst">Reset</button></div>
+    </div>
+   </div>
+   <details class="splits"><summary>Rincian waktu per cycle</summary><div class="scroll" id="tm-rows"></div></details>`;
+}
+function timerBind(key, onDone){
+  const t = timer(key);
+  const draw = () => {
+    const S = t.stats(), set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    const nx = $('#tm-next'); if (!nx) return;
+    const nextLbl = t.cur && t.cur.kind === 'd' ? 'Lanjut: ' + t.label(t.tpl.seg[t.resume][0]) : t.idx < 0 ? 'Mulai: ' + t.tpl.seg[0][1] : 'Berikutnya: ' + t.tpl.seg[(t.idx + 1) % t.tpl.seg.length][1];
+    nx.textContent = nextLbl;
+    nx.className = 'bignext' + (t.cur ? (t.cur.kind === 'd' ? ' dl' : ' on') : '');
+    set('#tm-act', t.cur ? (t.cur.kind === 'd' ? 'Delay: ' : 'Sedang: ') + t.label(t.cur.key) : (t.ev.length ? 'Timer berhenti' : `Tekan Mulai saat unit memulai ${t.tpl.seg[0][1].toLowerCase()}`));
+    set('#tm-no', t.cyc + 1); set('#tm-cyc', S.cycles); set('#tm-ct', S.ct ? S.ct + ' dtk' : '–'); set('#tm-pr', S.primer + '%');
+    const sp = $('#tm-split'); if (sp) sp.innerHTML = `<b style="width:${S.primer}%;background:var(--teal)"></b><b style="width:${100 - S.primer}%;background:var(--org)"></b>`;
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.toggle('on', !!t.cur && t.cur.kind === 'p' && t.cur.key === b.dataset.jump));
+    document.querySelectorAll('[data-delay]').forEach(b => { b.classList.toggle('on', !!t.cur && t.cur.kind === 'd' && t.cur.key === b.dataset.delay); b.disabled = !t.cur; });
+    $('#tm-stop').disabled = !t.cur; $('#tm-undo').disabled = !t.ev.length;
+    const rows = $('#tm-rows'); if (rows) rows.innerHTML = S.rows.length ? `<table><thead><tr><th>Cycle</th>${t.tpl.seg.map(([, l]) => `<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${S.rows.map(r => `<tr${r.done ? '' : ' style="opacity:.55"'}><td>${r.n}${r.done ? '' : ' (berjalan)'}</td>${t.tpl.seg.map(([k]) => `<td>${r.seg[k] ? f1(r.seg[k] / 1000) : '–'}</td>`).join('')}<td><b>${f1(r.tot)}</b></td></tr>`).join('')}<tr><td><b>Rata-rata</b></td>${t.tpl.seg.map(([k]) => `<td><b>${S.seg[k] ? f1(S.seg[k]) : '–'}</b></td>`).join('')}<td><b>${S.ct || '–'}</b></td></tr></tbody></table><p class="note">Satuan detik. Delay: ${t.tpl.delay.map(([k, l]) => S.del[k].n ? `${l} ${S.del[k].n}× (${f1(S.del[k].s)} dtk)` : '').filter(Boolean).join(' · ') || 'tidak ada'}</p>` : '<p class="note">Belum ada data.</p>';
+    if (!t.cur && t.ev.length && onDone) onDone(S);
+  };
+  const tick = () => { cancelAnimationFrame(t.raf); const f = () => { const c = $('#tm-clk'); if (!c) return; c.textContent = t.cur ? clk(Date.now() - t.cur.t0) : clk(0); const a = $('#tm-all'); if (a) a.textContent = clk(t.stats().total * 1000); if (t.cur) t.raf = requestAnimationFrame(f); }; t.raf = requestAnimationFrame(f); };
+  const act = fn => () => { fn(); try { navigator.vibrate && navigator.vibrate(30); } catch(e){} draw(); tick(); };
+  $('#tm-next').onclick = act(t.next);
+  document.querySelectorAll('[data-jump]').forEach(b => b.onclick = act(() => t.jump(b.dataset.jump)));
+  document.querySelectorAll('[data-delay]').forEach(b => b.onclick = act(() => t.delay(b.dataset.delay)));
+  $('#tm-undo').onclick = act(() => { if (!t.undo()) flash('Tidak ada yang bisa di-undo.', 1); });
+  $('#tm-stop').onclick = act(t.stop);
+  $('#tm-rst').onclick = () => { if (t.cur) return flash('Tekan Stop dulu sebelum reset.', 1); t.reset(); draw(); tick(); flash('Timer dikosongkan.'); };
+  draw(); tick();
+  return draw;
+}
+function prod(){
+  const kb = num($('#o-kb')?.value), bf = num($('#o-bf')?.value), fk = num($('#o-fk')?.value), ct = num($('#o-ct')?.value);
+  const q = ct ? Math.round(kb * bf * 3600 * fk / ct) : 0;
+  const el = $('#o-q'); if (el) el.textContent = q ? q + ' m³/jam' : '–';
+  return q;
+}
+
+/* ================= Tampilan ================= */
+const ICO = {"loader": "<path d=\"M6 34h22l6-10h8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/><path d=\"M34 24l8-12 6 4-4 10z\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"30\" width=\"24\" height=\"8\" rx=\"2\" fill=\"#025597\"/><circle cx=\"12\" cy=\"40\" r=\"3\" fill=\"#023e70\"/><circle cx=\"24\" cy=\"40\" r=\"3\" fill=\"#023e70\"/>", "hauler": "<path d=\"M4 18h24l6 8h10v10H4z\" fill=\"#025597\"/><path d=\"M6 10h20l2 8H4z\" fill=\"#fe6b03\"/><circle cx=\"12\" cy=\"38\" r=\"4\" fill=\"#023e70\"/><circle cx=\"36\" cy=\"38\" r=\"4\" fill=\"#023e70\"/>", "riwayat": "<rect x=\"9\" y=\"6\" width=\"30\" height=\"36\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 16h18M15 24h18M15 32h11\" stroke=\"#fe6b03\" stroke-width=\"3\"/>", "dash": "<rect x=\"7\" y=\"26\" width=\"7\" height=\"14\" fill=\"#025597\"/><rect x=\"20\" y=\"16\" width=\"7\" height=\"24\" fill=\"#fe6b03\"/><rect x=\"33\" y=\"8\" width=\"7\" height=\"32\" fill=\"#26C9B4\"/>", "pop": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "portal": "<path d=\"M8 22L24 9l16 13v18H8z\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><rect x=\"20\" y=\"28\" width=\"8\" height=\"12\" fill=\"#fe6b03\"/>", "ppd": "<circle cx=\"24\" cy=\"16\" r=\"7\" fill=\"#025597\"/><path d=\"M10 40c2-9 8-13 14-13s12 4 14 13z\" fill=\"#fe6b03\"/>", "lpd": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "kegiatan": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"34\" rx=\"3\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 6v6M33 6v6M8 18h32\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M16 28l5 5 10-10\" stroke=\"#fe6b03\" stroke-width=\"3\" fill=\"none\"/>", "training": "<path d=\"M6 14l18-8 18 8-18 8z\" fill=\"#025597\"/><path d=\"M13 19v10c0 4 22 4 22 0V19l-11 5z\" fill=\"#fe6b03\"/>", "instruktur": "<circle cx=\"18\" cy=\"15\" r=\"6\" fill=\"#025597\"/><path d=\"M6 40c1-9 6-13 12-13s11 4 12 13z\" fill=\"#025597\"/><rect x=\"28\" y=\"10\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#fe6b03\"/>", "rekap": "<circle cx=\"24\" cy=\"24\" r=\"16\" fill=\"none\" stroke=\"#025597\" stroke-width=\"6\"/><path d=\"M24 8a16 16 0 0 1 16 16H24z\" fill=\"#fe6b03\"/>", "alur": "<circle cx=\"10\" cy=\"12\" r=\"5\" fill=\"#025597\"/><circle cx=\"38\" cy=\"24\" r=\"5\" fill=\"#fe6b03\"/><circle cx=\"10\" cy=\"36\" r=\"5\" fill=\"#26C9B4\"/><path d=\"M15 12h12a11 11 0 0 1 0 0M14 14l20 8M14 34l20-8\" stroke=\"#025597\" stroke-width=\"3\" fill=\"none\"/>", "operator": "<circle cx=\"24\" cy=\"14\" r=\"7\" fill=\"#025597\"/><path d=\"M8 42c2-10 8-15 16-15s14 5 16 15z\" fill=\"#025597\"/><rect x=\"14\" y=\"6\" width=\"20\" height=\"6\" rx=\"3\" fill=\"#fe6b03\"/>", "matrix": "<rect x=\"6\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/><rect x=\"26\" y=\"8\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#fe6b03\"/><rect x=\"6\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#26C9B4\"/><rect x=\"26\" y=\"26\" width=\"16\" height=\"14\" rx=\"2\" fill=\"#025597\"/>", "manajemen": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"32\" rx=\"4\" fill=\"none\" stroke=\"#025597\" stroke-width=\"3\"/><path d=\"M15 18h18M15 25h18M15 32h10\" stroke=\"#fe6b03\" stroke-width=\"3\"/>"};
+const svg = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[k]}</svg>`;
+const round = (k, label, href) => href ? `<a class="kg-round" href="${href}"><span class="circ">${svg(k)}</span><b>${label}</b></a>` : `<button class="kg-round" type="button" data-go="${k}"><span class="circ">${svg(k)}</span><b>${label}</b></button>`;
+function homeView(){
+  box().innerHTML = `<section class="kg-hero">
+    <div class="kg-logos"><svg width="64" height="48" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg></div>
+    <h1 class="kg-title">OPD KONTRINDO GROUP</h1><div class="kg-line"><i></i><i></i><i></i></div>
+    <p class="kg-sub">End-to-End Heavy Equipment Operator Training · mulai recruitment sampai evaluasi</p></section>
+   <section class="kg-band"><h3>END-TO-END OPERATOR TRAINING</h3><div class="kg-rounds">
+    ${round('alur','Alur 32 Tahap')}${round('operator','Data Operator')}${round('training','Training Record')}${round('matrix','Skill Matrix')}${round('manajemen','Perencanaan & Manajemen')}
+   </div></section>
+   <section class="kg-band" style="background:linear-gradient(180deg,#023e70,#012a4c)"><h3>AKTIVITAS HARIAN &amp; MONITORING</h3><div class="kg-rounds">
+    ${round('kegiatan','Input Kegiatan')}${round('loader','Observasi Loader')}${round('hauler','Observasi Hauler')}${round('riwayat','Riwayat & Follow-up')}${round('rekap','Rekap & KPI')}${round('instruktur','Instruktur')}${round('pop','Populasi Unit')}
+   </div></section>
+   <section class="kg-band light"><h3>APLIKASI PDC</h3><div class="kg-rounds">
+    ${round('portal','PDC Kontrindo Group','https://pka-pdc.github.io/')}${round('ppd','PPD Kontrindo','https://ppd-kontrindo-group.web.app/')}${round('lpd','LPD Kontrindo','https://lpd-kontrindo-group.web.app/')}
+   </div></section>`;
+  box().querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+}
+
+/* ================= Populasi unit ================= */
+let pop = null;
+const loadPop = async force => { if (!pop || force) pop = (await API.call('list', {sheet:'Populasi'})).map(r => ({...r, existing:num(r.existing), y2027:num(r.y2027), outsite:num(r.outsite), variance:num(r.variance)})); return pop; };
+async function popView(){
+  const all = await loadPop(true), isAdm = DEMO || role() === 'admin';
+  const sites = [...new Set(all.map(r => r.site))];
+  const tot = (a, k) => a.reduce((n, r) => n + num(r[k]), 0);
+  const upd = all.find(r => r.update)?.update || '';
+  box().innerHTML = `<div class="kg-page-h"><h2>Populasi Unit</h2></div>
+   <p class="note" style="margin-top:-8px">Sumber: Summary All Unit (Plant)${upd ? ' · ' + esc(upd) : ''}. Existing = unit yang beroperasi sekarang, Y2027 = rencana populasi 2027.</p>
+   <div class="kpi">
+    <div class="card"><b>${tot(all,'existing')}</b><span>Unit existing semua site</span></div>
+    <div class="card"><b>${tot(all,'y2027')}</b><span>Rencana unit 2027</span></div>
+    <div class="card"><b>${tot(all,'y2027') - tot(all,'existing') >= 0 ? '+' : ''}${tot(all,'y2027') - tot(all,'existing')}</b><span>Selisih 2027 vs existing</span></div>
+    <div class="card"><b>${sites.length}</b><span>Site</span></div>
+   </div>
+   <div class="card"><h3>Per site</h3><div class="scroll"><table><thead><tr><th>Site</th><th style="text-align:right">Existing</th><th style="text-align:right">Y2027</th><th style="text-align:right">Selisih</th></tr></thead><tbody>
+    ${sites.map(st => { const a = all.filter(r => r.site === st), e = tot(a,'existing'), y = tot(a,'y2027'); return `<tr><td><b>${esc(st)}</b></td><td style="text-align:right">${e}</td><td style="text-align:right">${y}</td><td style="text-align:right">${y-e>=0?'+':''}${y-e}</td></tr>`; }).join('')}
+   </tbody></table></div></div>
+   <div class="card"><div class="bar"><select id="pf-site"><option value="">Semua site</option>${opts(sites)}</select><select id="pf-app"><option value="">Semua aplikasi</option>${opts([...new Set(all.map(r => r.aplikasi))].filter(Boolean))}</select><input id="pf-q" placeholder="Cari type / lambung"></div>
+    <div class="scroll"><table><thead><tr><th>Site</th><th>Aplikasi</th><th>Type</th><th style="text-align:right">Existing</th><th style="text-align:right">Y2027</th><th style="text-align:right">Out site</th><th style="text-align:right">Variance</th><th>No. lambung</th><th>Catatan</th></tr></thead><tbody id="pf-body"></tbody></table></div></div>
+   ${isAdm ? `<div class="card"><h3>Perbarui dari Excel</h3><p class="note" style="margin-top:0">Pilih file Summary All Unit (.xlsx). Sheet per site (TRA, BMP, MME, BGG, BEI, …) dibaca otomatis, lalu seluruh data populasi diganti.</p><input type="file" id="pf-file" accept=".xlsx,.xls"><p class="note" id="pf-msg"></p></div>` : ''}`;
+  const draw = () => {
+    const st = $('#pf-site').value, ap = $('#pf-app').value, q = $('#pf-q').value.toLowerCase();
+    const a = all.filter(r => (!st || r.site === st) && (!ap || r.aplikasi === ap) && (!q || (r.type + ' ' + r.lambung).toLowerCase().includes(q)));
+    $('#pf-body').innerHTML = a.map(r => `<tr><td>${esc(r.site)}</td><td>${esc(r.aplikasi)}</td><td>${esc(r.type)}</td><td style="text-align:right">${r.existing}</td><td style="text-align:right">${r.y2027}</td><td style="text-align:right">${r.outsite||''}</td><td style="text-align:right">${r.variance||''}</td><td>${esc(r.lambung)}</td><td>${esc(r.highlight)}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada data.</td></tr>';
+  };
+  ['#pf-site','#pf-app','#pf-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#pf-file')) $('#pf-file').onchange = async e => {
+    const f = e.target.files[0], m = $('#pf-msg'); if (!f) return;
+    try {
+      if (!window.XLSX) throw new Error('Pembaca Excel belum termuat. Coba lagi sebentar.');
+      const rowsX = parseFleet(XLSX.read(await f.arrayBuffer()));
+      if (!rowsX.length) throw new Error('Tabel populasi tidak ditemukan di file ini.');
+      m.textContent = 'Menyimpan ' + rowsX.length + ' baris…';
+      await API.call('replace', {sheet:'Populasi', rows:rowsX}); m.textContent = 'Tersimpan ✓'; popView();
+    } catch(err){ m.textContent = err.message; m.style.color = 'var(--red)'; }
+  };
+}
+// Baca sheet per site: baris judul punya kolom "Deskripsi"; berhenti di baris TOTAL.
+function parseFleet(wb){
+  const out = [], up = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  wb.SheetNames.forEach(name => {
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:''});
+    const hi = a.findIndex(r => r.some(c => String(c).trim().toLowerCase() === 'deskripsi'));
+    if (hi < 0) return;
+    const h = a[hi].map(c => String(c).trim().toLowerCase());
+    const col = (...k) => h.findIndex(x => k.some(t => x.includes(t)));
+    const cS = col('site','fleet'), cD = h.indexOf('deskripsi'), cT = col('type','model'), cE = col('existing','exist'), cY = col('2027'), cO = col('out'), cV = col('variance','varian'), cL = col('lambung','no unit','code'), cH = col('highlight','keterangan','remark');
+    let cur = '';
+    for (const r of a.slice(hi + 1)) {
+      if (r.some(c => /^total/i.test(String(c).trim()))) break;
+      if (String(r[cD]).trim()) cur = String(r[cD]).trim();
+      const type = cT >= 0 ? String(r[cT]).trim() : '';
+      if (!type && !num(r[cE]) && !num(r[cY])) continue;
+      out.push({site: String(name).trim().toUpperCase(), fleet: cS >= 0 ? String(r[cS]).trim() : '', aplikasi:cur, type, existing:num(r[cE]), y2027:cY>=0?num(r[cY]):0, outsite:cO>=0?num(r[cO]):0, variance:cV>=0?num(r[cV]):'', lambung:cL>=0?String(r[cL]):'', highlight:cH>=0?String(r[cH]):'', update:up});
+    }
+  });
+  return out;
+}
+
+/* ================= Master program OPD ================= */
+// [nama, kategori, alokasi]. Alokasi: Teaching / OJI / Others / Attendance (pola jam efektif PPD).
+const PROG = [
+  ['TKGO','TKGO','Teaching'],
+  ['Basic Training Operator','Basic Training','Teaching'],['Theory Training','Theory Training','Teaching'],['Practical Training','Practical Training','Teaching'],
+  ['On-the-Job Training (OJT)','OJT','OJI'],['Remedial Training','Remedial','Teaching'],['Multiskill Training','Multiskill','Teaching'],['Corrective Training','Corrective','Teaching'],
+  ['Safety Induction','Induksi','Teaching'],['Site Orientation','Induksi','OJI'],['Technical Interview','Recruitment','Teaching'],['Entry Assessment','Recruitment','Teaching'],['Competency Assessment','Assessment','Teaching'],['Reassessment','Assessment','Teaching'],
+  ['Fuel Efficiency Evaluation','Fuel Efficiency','OJI'],['Incident Investigation Support','Investigasi','Others'],['TNA & Desain Program','Planning','Others'],
+  ['Skill Up Operator Excavator','Skill Up','Teaching'],['Skill Up Operator Dump Truck','Skill Up','Teaching'],['Skill Up Operator Dozer','Skill Up','Teaching'],['Skill Up Operator Grader','Skill Up','Teaching'],['Skill Up Operator ADT / Hauling','Skill Up','Teaching'],
+  ['Familiarisasi Unit Baru','Skill Up','Teaching'],['Refreshment Operator','Refreshment','Teaching'],
+  ['Defensive Driving','Mandatory','Teaching'],['Fatigue Management','Mandatory','Teaching'],['P2H / Pre-Use Inspection','Mandatory','Teaching'],['Safety Operasi Alat Berat','Mandatory','Teaching'],['Road Management & Traffic','Mandatory','Teaching'],['Eco Driving / Fuel Awareness','Mandatory','Teaching'],
+  ['Assessment Operator','Assessment','Teaching'],['Uji SIMPER / Sertifikasi Operator','Assessment','Teaching'],['Test Rekrutmen Operator','Assessment','Teaching'],
+  ['Observasi Productivity Loader','Observasi','OJI'],['Observasi Productivity Hauler','Observasi','OJI'],['Coaching Operator di Front','Coaching','OJI'],['Treatment Miss Operation','Coaching','OJI'],['Follow-up Deviasi 4M1E','Coaching','OJI'],['Mentoring Operator Baru','Coaching','OJI'],
+  ['Meeting Harian','Coordination','Others'],['Meeting Mingguan','Coordination','Others'],['Meeting Bulanan','Coordination','Others'],['Support Job Pengawas','Support Job','Others'],['Pembuatan Materi','Reporting','Others'],['Laporan Pelatihan','Reporting','Others'],['Self Development','Self Development','Others'],
+  ['Off / Roster','Off','Attendance'],['Cuti','Cuti','Attendance'],['Sakit / Izin','Izin','Attendance'],['Perjalanan Dinas','Perjalanan Dinas','Attendance']
+];
+const progOf = n => PROG.find(p => p[0].toLowerCase() === String(n || '').trim().toLowerCase());
+const TRAIN_PROG = PROG.filter(p => p[2] === 'Teaching').map(p => p[0]);
+const PASS = 75;
+const ALOK_C = {Teaching:'#025597', OJI:'#26C9B4', Others:'#fe6b03', Attendance:'#9aa5b1'};
+let instr = null;
+const loadInstr = async force => { if (!instr || force) instr = await API.call('list', {sheet:'InstrukturOPD'}); return instr; };
+const instrOpts = (site, sel) => { const a = (instr || []).filter(r => r.status !== 'Nonaktif' && (!site || r.site === site || r.site === 'HO')).map(r => r.namai); if (sel && !a.includes(sel)) a.unshift(sel); return a; };
+const siteSel = (id, val) => lockSite() ? `<input id="${id}" value="${esc(defSite())}" readonly>` : `<select id="${id}">${opts(SITES, val || defSite())}</select>`;
+async function delRow(sheet, id, again){
+  if (!confirmDel()) return;
+  try { await API.call('remove', {sheet, id}); flash('Dihapus.'); again(); } catch(e){ flash(e.message, 1); }
+}
+let delArm = 0; function confirmDel(){ const n = Date.now(); if (n - delArm < 4000) { delArm = 0; return true; } delArm = n; flash('Tekan hapus sekali lagi untuk konfirmasi.', 1); return false; }
+
+/* ================= Instruktur ================= */
+async function instrView(){
+  const all = await loadInstr(true);
+  box().innerHTML = `<div class="kg-page-h"><h2>Instruktur OPD</h2></div>
+   <p class="note" style="margin-top:-8px">Daftar instruktur operator per site. Nama di sini muncul di Input Kegiatan dan Training Record.</p>
+   ${canWrite() ? `<div class="card"><h3>Tambah instruktur</h3><form id="if"><div class="fg">
+     ${fld('i-nk','NIK',`<input id="i-nk" required>`)}${fld('i-nm','Nama instruktur',`<input id="i-nm" required>`)}
+     ${fld('i-st','Site', siteSel('i-st'))}${fld('i-jb','Jabatan',`<select id="i-jb">${opts(['Instruktur Operator','Senior Instruktur Operator','Section Head OPD','Admin OPD'])}</select>`)}
+     ${fld('i-un','Spesialisasi unit',`<input id="i-un" placeholder="mis. EX, DT, Dozer, Grader">`,'w2')}${fld('i-hp','No. HP',`<input id="i-hp" inputmode="tel">`)}
+     ${fld('i-ss','Status',`<select id="i-ss">${opts(['Aktif','Nonaktif'])}</select>`)}</div>
+     <p class="err" id="i-e"></p><button class="btn p" type="submit">Simpan instruktur</button></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="i-fs"><option value="">Semua site</option>${opts(SITES)}</select><input id="i-q" placeholder="Cari nama / NIK"></div>
+    <div class="scroll"><table><thead><tr><th>NIK</th><th>Nama</th><th>Site</th><th>Jabatan</th><th>Spesialisasi unit</th><th>No. HP</th><th>Status</th><th></th></tr></thead><tbody id="i-body"></tbody></table></div></div>`;
+  const draw = () => { const st = $('#i-fs').value, q = $('#i-q').value.toLowerCase();
+    const a = all.filter(r => (!st || r.site === st) && (!q || (r.namai + ' ' + r.nikk).toLowerCase().includes(q)));
+    $('#i-body').innerHTML = a.map(r => `<tr><td>${esc(r.nikk)}</td><td><b>${esc(r.namai)}</b></td><td>${esc(r.site)}</td><td>${esc(r.jabatan)}</td><td>${esc(r.unit)}</td><td>${esc(r.hp)}</td><td><span class="pill ${r.status === 'Nonaktif' ? 'open' : 'close'}">${esc(r.status || 'Aktif')}</span></td><td>${canWrite() ? `<button class="btn s" style="min-height:36px" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada instruktur. Tambahkan lewat form di atas.</td></tr>';
+    $('#i-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow('InstrukturOPD', b.dataset.del, instrView)); };
+  ['#i-fs','#i-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#if')) $('#if').onsubmit = async e => { e.preventDefault();
+    const row = {nikk:$('#i-nk').value.trim(), namai:$('#i-nm').value.trim(), site:$('#i-st').value, jabatan:$('#i-jb').value, unit:$('#i-un').value.trim(), hp:$('#i-hp').value.trim(), status:$('#i-ss').value};
+    try { await API.call('add', {sheet:'InstrukturOPD', row}); flash('Instruktur tersimpan ✓'); instrView(); } catch(err){ $('#i-e').textContent = err.message; } };
+}
+
+/* ================= Input kegiatan harian ================= */
+async function kegView(){
+  await loadInstr();
+  const all = await API.call('list', {sheet:'KegiatanOPD'});
+  const me = String(API.user?.nama || '');
+  box().innerHTML = `<div class="kg-page-h"><h2>Input Kegiatan Harian</h2></div>
+   <p class="note" style="margin-top:-8px">Satu baris per aktivitas. Kategori dan alokasi jam (Teaching / OJI / Others / Attendance) terisi otomatis dari master program OPD.</p>
+   ${canWrite() ? `<div class="card"><form id="kf"><div class="fg">
+     ${fld('k-tg','Tanggal',`<input id="k-tg" type="date" value="${today()}" required>`)}
+     ${fld('k-st','Site', siteSel('k-st'))}
+     ${fld('k-in','Instruktur',`<input id="k-in" list="k-il" required value="${esc(instrOpts().includes(me) ? me : '')}" autocomplete="off"><datalist id="k-il">${opts(instrOpts())}</datalist>`,'w2')}
+     ${fld('k-pr','Program / kegiatan',`<input id="k-pr" list="k-pl" required autocomplete="off" placeholder="Ketik, mis. TKGO, Skill Up Operator Dump Truck"><datalist id="k-pl">${opts(PROG.map(p => p[0]))}</datalist>`,'w2')}
+     ${fld('k-jm','Durasi (jam)',`<input id="k-jm" type="number" min="0.5" max="24" step="0.5" required>`)}
+     ${fld('k-ps','Jumlah peserta',`<input id="k-ps" type="number" min="0" step="1">`)}
+     ${fld('k-un','Unit / lokasi',`<input id="k-un" placeholder="mis. DT HD465, Front 16">`,'w2')}
+     ${fld('k-kt','Keterangan',`<input id="k-kt" placeholder="mis. Batch 2, operator baru">`,'w2')}
+    </div><p class="note" id="k-hint"></p><p class="err" id="k-e"></p><button class="btn p" type="submit">Simpan kegiatan</button></form></div>` : ''}
+   <div class="card"><div class="bar"><input id="k-f1" type="month" value="${today().slice(0,7)}" aria-label="Bulan"><select id="k-f2"><option value="">Semua site</option>${opts(SITES)}</select><select id="k-f3"><option value="">Semua alokasi</option>${opts(['Teaching','OJI','Others','Attendance'])}</select><input id="k-f4" placeholder="Cari instruktur / program"></div>
+    <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Instruktur</th><th>Site</th><th>Program</th><th>Kategori</th><th style="text-align:right">Jam</th><th style="text-align:right">Peserta</th><th>Keterangan</th><th></th></tr></thead><tbody id="k-body"></tbody></table></div><p class="note" id="k-sum"></p></div>`;
+  if ($('#k-pr')) { const hint = () => { const p = progOf($('#k-pr').value); $('#k-hint').textContent = p ? `Kategori: ${p[1]} · Alokasi: ${p[2]}` : ($('#k-pr').value ? 'Program di luar master: dicatat sebagai Others.' : ''); }; $('#k-pr').addEventListener('input', hint); }
+  const draw = () => { const mo = $('#k-f1').value, st = $('#k-f2').value, al = $('#k-f3').value, q = $('#k-f4').value.toLowerCase();
+    const a = all.filter(r => (!mo || String(r.tanggal).slice(0,7) === mo) && (!st || r.site === st) && (!al || r.alokasi === al) && (!q || (r.instruktur + ' ' + r.program).toLowerCase().includes(q))).sort((x, y) => String(y.tanggal).localeCompare(x.tanggal));
+    $('#k-body').innerHTML = a.map(r => `<tr><td>${fmtD(r.tanggal)}</td><td>${esc(r.instruktur)}</td><td>${esc(r.site)}</td><td><b>${esc(r.program)}</b></td><td><span class="pill" style="background:${ALOK_C[r.alokasi] || '#ccc'}22;color:${ALOK_C[r.alokasi] || '#333'}">${esc(r.kategori)}</span></td><td style="text-align:right">${num(r.jam)}</td><td style="text-align:right">${esc(r.peserta)}</td><td class="note">${esc([r.unit, r.catatan].filter(Boolean).join(' · '))}</td><td>${canWrite() ? `<button class="btn s" style="min-height:36px" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada kegiatan di filter ini.</td></tr>';
+    $('#k-sum').textContent = `${a.length} kegiatan · ${a.reduce((n, r) => n + num(r.jam), 0)} jam`;
+    $('#k-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow('KegiatanOPD', b.dataset.del, kegView)); };
+  ['#k-f1','#k-f2','#k-f3','#k-f4'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  if ($('#kf')) $('#kf').onsubmit = async e => { e.preventDefault();
+    const p = progOf($('#k-pr').value) || [$('#k-pr').value.trim(), 'Lainnya', 'Others'];
+    const row = {tanggal:$('#k-tg').value, site:$('#k-st').value, instruktur:$('#k-in').value.trim(), program:p[0], kategori:p[1], alokasi:p[2], jam:num($('#k-jm').value), peserta:$('#k-ps').value, unit:$('#k-un').value.trim(), catatan:$('#k-kt').value.trim()};
+    if (!row.jam) { $('#k-e').textContent = 'Isi durasi jam.'; return; }
+    try { await API.call('add', {sheet:'KegiatanOPD', row}); flash('Kegiatan tersimpan ✓'); kegView(); } catch(err){ $('#k-e').textContent = err.message; } };
+}
+
+/* ================= Training record ================= */
+let trnPreset = 0;
+const TRN_MAP = {12:'Basic Training Operator', 13:'Theory Training', 14:'Practical Training', 24:'Skill Up Operator Excavator', 25:'Multiskill Training', 26:'Refreshment Operator'};
+async function trnView(){
+  await loadInstr();
+  const all = await API.call('list', {sheet:'TrainingOPD'});
+  box().innerHTML = `<div class="kg-page-h"><h2>Training Record</h2></div>
+   <p class="note" style="margin-top:-8px">Satu batch pelatihan operator: data kelas lalu daftar peserta. Hasil otomatis: <b>Lulus</b> jika post test ≥ ${PASS} (dan nilai praktik ≥ ${PASS} bila diisi), selain itu <b>Remedial</b>.</p>
+   ${canWrite() ? `<div class="card"><form id="tf"><div class="fg">
+     ${fld('t-pr','Program',`<input id="t-pr" list="t-pl" required autocomplete="off" placeholder="mis. TKGO, Skill Up Operator Excavator"><datalist id="t-pl">${opts(TRAIN_PROG)}</datalist>`,'w2')}
+     ${fld('t-st','Site', siteSel('t-st'))}
+     ${fld('t-in','Instruktur',`<input id="t-in" list="t-il" required autocomplete="off"><datalist id="t-il">${opts(instrOpts())}</datalist>`)}
+     ${fld('t-m','Tanggal mulai',`<input id="t-m" type="date" value="${today()}" required>`)}
+     ${fld('t-s','Tanggal selesai',`<input id="t-s" type="date" value="${today()}">`)}
+     ${fld('t-un','Unit',`<input id="t-un" placeholder="mis. Komatsu HD785">`,'w2')}
+    </div>
+    <h3 style="margin-top:14px">Peserta</h3>
+    <div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Jabatan</th><th>Pre</th><th>Post</th><th>Praktik</th><th>Hasil</th><th></th></tr></thead><tbody id="t-rows"></tbody></table></div>
+    <div class="bar" style="margin-top:8px"><button class="btn s" type="button" id="t-add">Tambah baris</button><button class="btn s" type="button" id="t-pt">Tempel dari Excel</button></div>
+    <div id="t-pbox" hidden><label for="t-paste">Salin kolom NRP · Nama · Jabatan · Pre · Post · Praktik dari Excel, lalu tempel di sini</label><textarea id="t-paste"></textarea><button class="btn t" type="button" id="t-pgo">Masukkan ke tabel</button></div>
+    <p class="err" id="t-e"></p><button class="btn p" type="submit">Simpan batch</button></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="t-f1"><option value="">Semua program</option>${opts([...new Set(all.map(r => r.program))])}</select><select id="t-f2"><option value="">Semua site</option>${opts(SITES)}</select><select id="t-f3"><option value="">Semua hasil</option>${opts(['Lulus','Remedial'])}</select><input id="t-f4" placeholder="Cari peserta / NRP"></div>
+    <div class="scroll"><table><thead><tr><th>Batch</th><th>Program</th><th>Site</th><th>Instruktur</th><th>NRP</th><th>Peserta</th><th style="text-align:right">Pre</th><th style="text-align:right">Post</th><th style="text-align:right">Praktik</th><th>Hasil</th><th></th></tr></thead><tbody id="t-body"></tbody></table></div><p class="note" id="t-sum"></p></div>`;
+  if (trnPreset && $('#t-pr')) { $('#t-pr').value = TRN_MAP[trnPreset] || ''; trnPreset = 0; }
+  const hasil = (post, pr) => num(post) >= PASS && (pr === '' || pr === undefined || num(pr) >= PASS) ? 'Lulus' : 'Remedial';
+  const rowHtml = (v = []) => `<tr>${['nrp','nama','jab','pre','post','pr'].map((k, i) => `<td><input data-k="${k}" value="${esc(v[i] || '')}" ${i >= 3 ? 'type="number" min="0" max="100" style="width:80px"' : ''} aria-label="${k}"></td>`).join('')}<td class="hs note"></td><td><button class="btn s" style="min-height:36px" type="button" data-rm>×</button></td></tr>`;
+  if ($('#tf')) {
+    const body = $('#t-rows'), upd = () => body.querySelectorAll('tr').forEach(tr => { const g = k => tr.querySelector(`[data-k=${k}]`).value; tr.querySelector('.hs').textContent = g('post') === '' ? '' : hasil(g('post'), g('pr')); });
+    const addR = v => { body.insertAdjacentHTML('beforeend', rowHtml(v)); upd(); };
+    addR(); addR();
+    body.addEventListener('input', upd); body.addEventListener('click', e => { if (e.target.closest('[data-rm]')) { e.target.closest('tr').remove(); } });
+    $('#t-add').onclick = () => addR();
+    $('#t-pt').onclick = () => { $('#t-pbox').hidden = !$('#t-pbox').hidden; };
+    $('#t-pgo').onclick = () => { const ls = $('#t-paste').value.split('\n').map(l => l.split('\t')).filter(c => c.join('').trim()); body.querySelectorAll('tr').forEach(tr => { if (![...tr.querySelectorAll('input')].some(i => i.value)) tr.remove(); }); ls.forEach(addR); $('#t-paste').value = ''; $('#t-pbox').hidden = true; };
+    $('#tf').onsubmit = async e => { e.preventDefault();
+      const ps = [...body.querySelectorAll('tr')].map(tr => { const g = k => tr.querySelector(`[data-k=${k}]`).value.trim(); return {nrp:g('nrp'), namap:g('nama'), jabatanp:g('jab'), pre:g('pre'), post:g('post'), praktik:g('pr')}; }).filter(p => p.namap);
+      if (!ps.length) { $('#t-e').textContent = 'Isi minimal satu peserta.'; return; }
+      const p = progOf($('#t-pr').value), batch = 'OPD-' + $('#t-m').value.replace(/-/g,'') + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+      const base = {batch, mulai:$('#t-m').value, selesai:$('#t-s').value, program:p ? p[0] : $('#t-pr').value.trim(), kategori:p ? p[1] : 'Lainnya', instruktur:$('#t-in').value.trim(), site:$('#t-st').value, unit:$('#t-un').value.trim()};
+      try { let n = 0; for (const x of ps) { $('#t-e').textContent = `Menyimpan ${++n}/${ps.length}…`; await API.call('add', {sheet:'TrainingOPD', row:{...base, ...x, hasil:hasil(x.post, x.praktik)}}); }
+        flash(`Batch ${batch} tersimpan (${ps.length} peserta) ✓`); trnView(); } catch(err){ $('#t-e').textContent = err.message; } };
+  }
+  const draw = () => { const p = $('#t-f1').value, st = $('#t-f2').value, h = $('#t-f3').value, q = $('#t-f4').value.toLowerCase();
+    const a = all.filter(r => (!p || r.program === p) && (!st || r.site === st) && (!h || r.hasil === h) && (!q || (r.namap + ' ' + r.nrp).toLowerCase().includes(q))).sort((x, y) => String(y.mulai).localeCompare(x.mulai));
+    $('#t-body').innerHTML = a.map(r => `<tr><td class="note">${esc(r.batch)}<br>${fmtD(r.mulai)}</td><td><b>${esc(r.program)}</b><br><span class="note">${esc(r.kategori)}</span></td><td>${esc(r.site)}</td><td>${esc(r.instruktur)}</td><td>${esc(r.nrp)}</td><td>${esc(r.namap)}<br><span class="note">${esc(r.jabatanp)}</span></td><td style="text-align:right">${esc(r.pre)}</td><td style="text-align:right">${esc(r.post)}</td><td style="text-align:right">${esc(r.praktik)}</td><td><span class="pill ${r.hasil === 'Lulus' ? 'close' : 'open'}">${esc(r.hasil)}</span></td><td>${canWrite() ? `<button class="btn s" style="min-height:36px" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="11" class="note">Belum ada training record.</td></tr>';
+    const l = a.filter(r => r.hasil === 'Lulus').length; $('#t-sum').textContent = `${a.length} peserta · ${new Set(a.map(r => r.batch)).size} batch · kelulusan ${a.length ? Math.round(l / a.length * 100) : 0}%`;
+    $('#t-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow('TrainingOPD', b.dataset.del, trnView)); };
+  ['#t-f1','#t-f2','#t-f3','#t-f4'].forEach(id => $(id).addEventListener('input', draw)); draw();
+}
+
+/* ================= Rekap instruktur ================= */
+async function rekapView(){
+  const [keg, trn, ops, logs] = await Promise.all([API.call('list', {sheet:'KegiatanOPD'}), API.call('list', {sheet:'TrainingOPD'}), loadOps(true), loadLogs(true)]);
+  const mo0 = today().slice(0,7);
+  box().innerHTML = `<div class="kg-page-h"><h2>Training Reporting &amp; KPI</h2></div>
+   <p class="note" style="margin-top:-8px">Jam efektif = total jam dikurangi Attendance. % Teaching dan OJI dihitung dari jam efektif.</p>
+   <div class="card"><div class="bar"><input id="r-m" type="month" value="${mo0}" aria-label="Bulan"><select id="r-s"><option value="">Semua site</option>${opts(SITES)}</select></div><div id="r-out"></div></div>`;
+  const draw = () => { const mo = $('#r-m').value, st = $('#r-s').value;
+    const k = keg.filter(r => (!mo || String(r.tanggal).slice(0,7) === mo) && (!st || r.site === st));
+    const t = trn.filter(r => (!mo || String(r.mulai).slice(0,7) === mo) && (!st || r.site === st));
+    const sum = (a, f) => a.filter(f).reduce((n, r) => n + num(r.jam), 0);
+    const tot = sum(k, () => 1), att = sum(k, r => r.alokasi === 'Attendance'), ef = tot - att;
+    const pct = v => ef ? Math.round(v / ef * 100) : 0;
+    const cats = [...new Set(k.filter(r => r.alokasi !== 'Attendance').map(r => r.kategori))].map(c => [c, sum(k, r => r.kategori === c)]).sort((a, b) => b[1] - a[1]);
+    const cmax = Math.max(1, ...cats.map(c => c[1]));
+    const names = [...new Set(k.map(r => r.instruktur))].sort();
+    const l = t.filter(r => r.hasil === 'Lulus').length;
+    $('#r-out').innerHTML = `<div class="kpi">
+      <div class="card"><b>${ef}</b><span>Jam efektif</span></div><div class="card"><b>${pct(sum(k, r => r.alokasi === 'Teaching'))}%</b><span>Teaching</span></div>
+      <div class="card"><b>${pct(sum(k, r => r.alokasi === 'OJI'))}%</b><span>OJI (lapangan)</span></div><div class="card"><b>${t.length}</b><span>Peserta training</span></div>
+      <div class="card"><b>${t.length ? Math.round(l / t.length * 100) : 0}%</b><span>Kelulusan</span></div><div class="card"><b>${new Set(t.map(r => r.batch)).size}</b><span>Batch training</span></div></div>
+     <div class="grid2"><div><h3>Jam per kategori</h3>${cats.map(([c, v]) => `<div class="br"><span>${esc(c)}</span><i><b style="width:${v / cmax * 100}%;background:#025597"></b></i><em>${v}</em></div>`).join('') || '<p class="note">Belum ada data.</p>'}</div>
+      <div><h3>Peserta per program</h3>${[...new Set(t.map(r => r.program))].map(p => { const a = t.filter(r => r.program === p); return `<div class="br"><span>${esc(p)}</span><i><b style="width:${a.length / Math.max(1, t.length) * 100}%;background:#fe6b03"></b></i><em>${a.length}</em></div>`; }).join('') || '<p class="note">Belum ada data.</p>'}</div></div>
+     ${(() => { const o = ops.filter(x => !st || x.site === st), lg = logs.filter(l => (!mo || l.tanggal.slice(0,7) === mo) && (!st || l.site === st));
+        const ass = lg.filter(l => [17,29].includes(l.tahap)), ok = ass.filter(l => l.hasil === 'Kompeten').length;
+        const soon = o.filter(x => x.simperexp && (new Date(String(x.simperexp).slice(0,10)) - new Date()) / 864e5 < 30).length;
+        return `<h3 style="margin-top:12px">KPI operator</h3><div class="kpi">
+         <div class="card"><b>${o.filter(x => x.status === 'Aktif').length}/${o.length}</b><span>Operator aktif / total</span></div>
+         <div class="card"><b>${o.filter(x => x.status === 'Training').length}</b><span>Sedang training</span></div>
+         <div class="card"><b>${o.filter(x => x.status === 'Remedial').length}</b><span>Remedial</span></div>
+         <div class="card"><b>${ass.length ? Math.round(ok / ass.length * 100) : 0}%</b><span>Kompeten saat assessment (${ok}/${ass.length})</span></div>
+         <div class="card"><b>${lg.filter(l => l.tahap === 19 && l.hasil === 'Direkomendasikan').length}</b><span>Rekomendasi SIMPER/KIMPER</span></div>
+         <div class="card"><b>${soon}</b><span>SIMPER habis &lt; 30 hari</span></div>
+         <div class="card"><b>${lg.filter(l => [27,28].includes(l.tahap)).length}</b><span>Investigasi &amp; corrective</span></div>
+         <div class="card"><b>${o.filter(x => logs.some(l => l.nrp === x.nrp && l.tahap === 32)).length}</b><span>Kandidat suksesi</span></div></div>`; })()}
+     <h3 style="margin-top:12px">Per instruktur</h3><div class="scroll"><table><thead><tr><th>Instruktur</th><th style="text-align:right">Jam efektif</th><th style="text-align:right">Teaching</th><th style="text-align:right">OJI</th><th style="text-align:right">Others</th><th style="text-align:right">Attendance</th><th style="text-align:right">% Teaching+OJI</th></tr></thead><tbody>
+     ${names.map(n => { const a = k.filter(r => r.instruktur === n), s = al => sum(a, r => r.alokasi === al), e = sum(a, () => 1) - s('Attendance'); return `<tr><td><b>${esc(n)}</b></td><td style="text-align:right">${e}</td><td style="text-align:right">${s('Teaching')}</td><td style="text-align:right">${s('OJI')}</td><td style="text-align:right">${s('Others')}</td><td style="text-align:right">${s('Attendance')}</td><td style="text-align:right"><b>${e ? Math.round((s('Teaching') + s('OJI')) / e * 100) : 0}%</b></td></tr>`; }).join('') || '<tr><td colspan="7" class="note">Belum ada kegiatan.</td></tr>'}
+     </tbody></table></div>`; };
+  ['#r-m','#r-s'].forEach(id => $(id).addEventListener('input', draw)); draw();
+}
+
+/* ================= End-to-end operator training (1–32) ================= */
+const PHASES = [
+  ['A','Perencanaan & Rekrutmen'],['B','Onboarding'],['C','Desain Training'],['D','Pelaksanaan Training'],
+  ['E','Sertifikasi & Penempatan'],['F','Monitoring & Pengembangan'],['G','Evaluasi & Keberlanjutan']
+];
+// [no, nama, deskripsi, fase, tempat pencatatan]
+// tempat: op = catatan tahap per operator, plan = register perencanaan, trn = training record, obs = observasi, mx = skill matrix, kpi = rekap
+const STEPS = [
+  [1,'Manpower Planning','Mengidentifikasi kebutuhan jumlah dan kompetensi operator.','A','plan'],
+  [2,'Recruitment','Mendukung HR dalam seleksi calon operator.','A','op'],
+  [3,'Technical Interview','Wawancara teknis, pengalaman kerja dan penguasaan unit.','A','op'],
+  [4,'Entry Assessment','Tes teori dan praktik awal.','A','op'],
+  [5,'Operator Classification','Menentukan level kompetensi operator.','A','op'],
+  [6,'Safety Induction','Pengenalan keselamatan dan peraturan site.','B','op'],
+  [7,'Site Orientation','Pengenalan unit, area kerja dan kondisi operasional.','B','op'],
+  [8,'Training Needs Analysis (TNA)','Analisis kesenjangan kompetensi.','C','plan'],
+  [9,'Training Design (ADDIE)','Menyusun program dan metode pelatihan.','C','plan'],
+  [10,'Annual Training Master Plan','Menyusun rencana pelatihan tahunan.','C','plan'],
+  [11,'Training & Skill Matrix','Membuat pemetaan kompetensi setiap operator.','C','mx'],
+  [12,'Basic Training','Pelatihan dasar pengoperasian alat berat.','D','trn'],
+  [13,'Theory Training','Pengenalan sistem unit, prosedur dan teknik operasi.','D','trn'],
+  [14,'Practical Training','Demonstrasi dan praktik pengoperasian unit.','D','trn'],
+  [15,'On-the-Job Training (OJT)','Pendampingan langsung di area kerja.','D','op'],
+  [16,'Coaching & Mentoring','Pembinaan teknik dan perilaku operator.','D','op'],
+  [17,'Competency Assessment','Evaluasi teori, praktik dan perilaku kerja.','D','op'],
+  [18,'Remedial Training','Pelatihan ulang bagi operator belum kompeten.','D','op'],
+  [19,'SIMPER/KIMPER','Rekomendasi penerbitan izin operasi sesuai prosedur.','E','op'],
+  [20,'Operator Placement','Memberikan rekomendasi penempatan sesuai kompetensi.','E','op'],
+  [21,'Performance Monitoring','Monitoring produktivitas, keselamatan dan teknik operasi.','F','obs'],
+  [22,'Productivity Improvement','Perbaikan cycle time, spotting, loading dan hauling.','F','obs'],
+  [23,'Fuel Efficiency','Evaluasi konsumsi BBM dan teknik operasi ekonomis.','F','op'],
+  [24,'Skill-Up Training','Peningkatan level kompetensi operator.','F','trn'],
+  [25,'Multiskill Training','Pengembangan kemampuan mengoperasikan unit tambahan.','F','trn'],
+  [26,'Refreshment Training','Penyegaran kompetensi dan keselamatan kerja.','F','trn'],
+  [27,'Incident Investigation Support','Mendukung investigasi terkait kompetensi dan teknik operasi.','F','op'],
+  [28,'Corrective Training','Pembinaan berdasarkan temuan insiden atau pelanggaran.','F','op'],
+  [29,'Reassessment','Evaluasi ulang kompetensi operator.','F','op'],
+  [30,'Training Reporting & KPI','Evaluasi jam training, kelulusan, pencapaian target dan efektivitas.','G','kpi'],
+  [31,'Continuous Improvement','Pengembangan metode, materi dan program pelatihan.','G','plan'],
+  [32,'Succession Planning','Pengembangan calon senior operator, mentor dan trainer.','G','op']
+];
+const stepOf = n => STEPS.find(s => s[0] === +n);
+const HASIL = {
+  2:['Lolos seleksi','Tidak lolos'], 3:['Direkomendasikan','Tidak direkomendasikan'], 4:['Lulus','Tidak lulus'],
+  5:['Trainee','Operator Level 1','Operator Level 2','Operator Level 3','Senior Operator'], 6:['Selesai'], 7:['Selesai'],
+  15:['Selesai','Lanjut'], 16:['Selesai','Lanjut'], 17:['Kompeten','Belum kompeten'], 18:['Kompeten','Belum kompeten'],
+  19:['Direkomendasikan','Ditunda'], 20:['Ditempatkan'], 23:['Efisien','Perlu perbaikan'], 27:['Faktor kompetensi','Bukan faktor kompetensi'],
+  28:['Selesai','Lanjut'], 29:['Kompeten','Belum kompeten'], 32:['Kandidat Senior Operator','Kandidat Mentor','Kandidat Trainer']
+};
+const LEVELS = ['Kandidat','Trainee','Operator Level 1','Operator Level 2','Operator Level 3','Senior Operator','Mentor','Trainer'];
+const OP_STATUS = ['Kandidat','Training','Aktif','Remedial','Nonaktif'];
+const UNIT_TYPES = ['Excavator','Dump Truck','Dozer','Grader','ADT','Wheel Loader','Compactor','Water Truck','Fuel Truck','Light Vehicle'];
+// Register perencanaan & manajemen training (PlanOPD.jenis).
+const MGMT = [
+  ['Manpower Planning','Kebutuhan jumlah dan kompetensi operator per site.'],
+  ['TNA','Analisis kesenjangan kompetensi.'],
+  ['Training Design (ADDIE)','Analysis · Design · Development · Implementation · Evaluation.'],
+  ['Annual Training Master Plan','Rencana pelatihan tahunan.'],
+  ['Continuous Improvement','Pengembangan metode, materi dan program.'],
+  ['Trainer Management & Development','Pengembangan dan sertifikasi trainer.'],
+  ['Training Department Planning','Rencana kerja departemen training.'],
+  ['Training Budget Planning','Rencana dan realisasi anggaran training.'],
+  ['Training Facility Management','Ruang kelas, simulator, unit praktik, alat bantu.'],
+  ['SOP & Modul Pelatihan','Prosedur dan modul ajar operator.'],
+  ['IBPR, JSA & Risk Assessment','Identifikasi bahaya kegiatan training.'],
+  ['Audit & Inspeksi Training','Audit dan inspeksi kegiatan training.'],
+  ['Koordinasi Lintas Departemen','Operation, Plant, SHE, HR, Engineering.'],
+  ['Evaluasi Efektivitas Pelatihan','Reaksi, pembelajaran, perilaku, hasil.'],
+  ['Strategi Pengembangan SDM Operasional','Arah pengembangan operator jangka panjang.']
+];
+const PLAN_ST = ['Rencana','Berjalan','Selesai','Batal'];
+let OPS = null, LOGS = null;
+const loadOps = async force => { if (!OPS || force) OPS = await API.call('list', {sheet:'Operator'}); return OPS; };
+const loadLogs = async force => { if (!LOGS || force) LOGS = (await API.call('list', {sheet:'OperatorLog'})).map(r => ({...r, tanggal:String(r.tanggal).slice(0,10), tahap:+r.tahap})); return LOGS; };
+const phaseName = k => (PHASES.find(p => p[0] === k) || ['',''])[1];
+function dlgOpen(title, html){ $('#odlg-t').textContent = title; $('#odlg-b').innerHTML = html; $('#odlg').showModal(); }
+const dlgClose = () => $('#odlg').close();
+const csvDl = (name, rows) => {
+  if (!rows.length) { flash('Belum ada data untuk diunduh.', 1); return; }
+  const cols = Object.keys(rows[0]), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const blob = new Blob(['﻿' + [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ----- Alur 32 tahap ----- */
+async function alurView(){
+  const [ops, logs, plans] = await Promise.all([loadOps(true), loadLogs(true), API.call('list', {sheet:'PlanOPD'})]);
+  const cnt = s => s[4] === 'op' ? logs.filter(l => l.tahap === s[0]).length : s[4] === 'plan' ? plans.filter(p => p.jenis === planJenis(s[0])).length : '';
+  const where = {op:'Catat per operator', plan:'Register perencanaan', trn:'Training Record', obs:'Observasi Productivity', mx:'Skill Matrix', kpi:'Rekap & KPI'};
+  box().innerHTML = `<div class="kg-page-h"><h2>Alur Training Operator</h2></div>
+   <p class="note" style="margin-top:-8px">End-to-End Heavy Equipment Operator Training — mulai recruitment sampai evaluasi. Klik satu tahap untuk mencatat atau membuka modulnya.</p>
+   <div class="kpi">${OP_STATUS.map(s => `<div class="card"><b>${ops.filter(o => (o.status || 'Kandidat') === s).length}</b><span>Operator ${s.toLowerCase()}</span></div>`).join('')}</div>
+   ${PHASES.map(([k, n]) => `<div class="card"><h3><span class="pill close">${k}</span> ${esc(n)}</h3><div class="steps-g">
+     ${STEPS.filter(s => s[3] === k).map(s => `<button type="button" class="stp" data-st="${s[0]}"><b>${s[0]}</b><span><strong>${esc(s[1])}</strong><small>${esc(s[2])}</small><em>${where[s[4]]}${cnt(s) !== '' ? ' · ' + cnt(s) + ' catatan' : ''}</em></span></button>`).join('')}
+   </div></div>`).join('')}`;
+  box().querySelectorAll('.stp').forEach(b => b.onclick = () => goStep(+b.dataset.st));
+}
+const planJenis = n => ({1:'Manpower Planning', 8:'TNA', 9:'Training Design (ADDIE)', 10:'Annual Training Master Plan', 31:'Continuous Improvement'})[n];
+function goStep(n){
+  const s = stepOf(n);
+  if (s[4] === 'op') return logForm(n);
+  if (s[4] === 'plan') { mgmtFilter = planJenis(n); return show('manajemen'); }
+  if (s[4] === 'trn') { trnPreset = n; return show('training'); }
+  if (s[4] === 'obs') return show('riwayat');
+  if (s[4] === 'mx') return show('matrix');
+  return show('rekap');
+}
+
+/* ----- Catat satu tahap untuk operator ----- */
+function logForm(n, nrp){
+  const s = stepOf(n), ops = OPS || [];
+  const hs = HASIL[n] || ['Selesai'];
+  dlgOpen(`Tahap ${n} · ${s[1]}`, `<p class="note" style="margin-top:0">${esc(s[2])}</p><form id="lgf"><div class="fg">
+    ${fld('lg-op','Operator (NRP / nama)',`<input id="lg-op" list="lg-ol" required autocomplete="off" value="${esc(nrp ? (ops.find(o => o.nrp === nrp) || {}).nrp || '' : '')}"><datalist id="lg-ol">${ops.map(o => `<option value="${esc(o.nrp)}">${esc(o.namao)} · ${esc(o.site)}</option>`).join('')}</datalist>`,'w2')}
+    ${fld('lg-tg','Tanggal',`<input id="lg-tg" type="date" value="${today()}" required>`)}
+    ${fld('lg-un','Unit',`<input id="lg-un" list="lg-ul" placeholder="mis. Dump Truck HD785"><datalist id="lg-ul">${opts(UNIT_TYPES)}</datalist>`)}
+    ${fld('lg-nl','Nilai (0–100, bila ada)',`<input id="lg-nl" type="number" min="0" max="100">`)}
+    ${fld('lg-hs','Hasil',`<select id="lg-hs">${opts(hs)}</select>`)}
+    ${fld('lg-in','Instruktur / PIC',`<input id="lg-in" list="lg-il" value="${esc(API.user?.nama || '')}"><datalist id="lg-il">${opts(instrOpts())}</datalist>`,'w2')}
+    ${n === 19 ? fld('lg-sm','No. SIMPER/KIMPER',`<input id="lg-sm">`) + fld('lg-se','Berlaku sampai',`<input id="lg-se" type="date">`) : ''}
+    ${n === 20 ? fld('lg-ps','Site penempatan',`<select id="lg-ps">${opts(SITES)}</select>`) : ''}
+    ${fld('lg-kt','Catatan / temuan',`<textarea id="lg-kt"></textarea>`,'w4')}
+   </div>${!ops.length ? '<p class="err">Belum ada data operator. Tambahkan dulu di menu Data Operator.</p>' : ''}<p class="err" id="lg-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
+  $('#lgf').onsubmit = async e => { e.preventDefault();
+    const o = ops.find(x => x.nrp === $('#lg-op').value.trim() || x.namao.toLowerCase() === $('#lg-op').value.trim().toLowerCase());
+    if (!o) { $('#lg-e').textContent = 'Operator tidak ditemukan. Pilih dari daftar atau tambahkan di Data Operator.'; return; }
+    const hasil = $('#lg-hs').value;
+    const row = {tanggal:$('#lg-tg').value, nrp:o.nrp, namao:o.namao, site:o.site, tahap:n, kegiatan:s[1], unit:$('#lg-un').value.trim(), nilai:$('#lg-nl').value, hasil, instruktur:$('#lg-in').value.trim(), catatan:$('#lg-kt').value.trim()};
+    try {
+      $('#lg-e').textContent = 'Menyimpan…';
+      await API.call('add', {sheet:'OperatorLog', row});
+      // Status operator ikut bergerak sesuai tahap.
+      const p = {tahap:Math.max(num(o.tahap), n)};
+      if (n === 5) p.level = hasil;
+      if (n === 6 || n === 12) p.status = 'Training';
+      if ((n === 17 || n === 18 || n === 29) && hasil === 'Belum kompeten') p.status = 'Remedial';
+      if ((n === 17 || n === 18 || n === 29) && hasil === 'Kompeten' && o.status === 'Remedial') p.status = 'Training';
+      if (n === 20) { p.status = 'Aktif'; if ($('#lg-ps')) p.site = $('#lg-ps').value; if (row.unit) p.unit = row.unit; }
+      if (n === 19 && $('#lg-sm').value) { p.simper = $('#lg-sm').value.trim(); p.simperexp = $('#lg-se').value; }
+      if (n === 2 && hasil === 'Tidak lolos') p.status = 'Nonaktif';
+      await API.call('update', {sheet:'Operator', id:o.id, patch:p});
+      dlgClose(); OPS = null; LOGS = null; await show(view); flash(`Tahap ${n} untuk ${o.namao} tersimpan ✓`);
+    } catch(err){ $('#lg-e').textContent = err.message; }
+  };
+}
+
+/* ----- Data operator ----- */
+async function opView(){
+  const [ops, logs] = await Promise.all([loadOps(true), loadLogs(true)]);
+  box().innerHTML = `<div class="kg-page-h"><h2>Data Operator</h2></div>
+   <p class="note" style="margin-top:-8px">Satu baris per operator atau calon operator. Tahap, level dan status bergerak otomatis saat tahap dicatat.</p>
+   ${canWrite() ? `<div class="card"><h3>Tambah operator / kandidat</h3><form id="opf"><div class="fg">
+     ${fld('op-n','NRP / no. KTP kandidat',`<input id="op-n" required>`)}${fld('op-m','Nama',`<input id="op-m" required>`)}
+     ${fld('op-s','Site', siteSel('op-s'))}${fld('op-u','Unit utama',`<input id="op-u" list="op-ul"><datalist id="op-ul">${opts(UNIT_TYPES)}</datalist>`)}
+     ${fld('op-l','Level',`<select id="op-l">${opts(LEVELS)}</select>`)}${fld('op-st','Status',`<select id="op-st">${opts(OP_STATUS)}</select>`)}
+     ${fld('op-t','Tanggal masuk',`<input id="op-t" type="date" value="${today()}">`)}${fld('op-c','Catatan',`<input id="op-c">`)}
+    </div><div class="bar"><button class="btn p" type="submit">Simpan operator</button><button class="btn s" type="button" id="op-pt">Tempel banyak dari Excel</button></div>
+    <div id="op-pb" hidden><label for="op-pa">Kolom: NRP · Nama · Site · Unit utama · Level · Status</label><textarea id="op-pa"></textarea><button class="btn t" type="button" id="op-go">Simpan semua</button></div>
+    <p class="err" id="op-e"></p></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="of-s"><option value="">Semua site</option>${opts(SITES)}</select><select id="of-st"><option value="">Semua status</option>${opts(OP_STATUS)}</select><select id="of-l"><option value="">Semua level</option>${opts(LEVELS)}</select><input id="of-q" placeholder="Cari NRP / nama"><button class="btn s" type="button" id="of-dl">Unduh CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Site</th><th>Unit</th><th>Level</th><th>Status</th><th>Tahap terakhir</th><th>SIMPER</th><th></th></tr></thead><tbody id="of-b"></tbody></table></div><p class="note" id="of-n"></p></div>`;
+  const draw = () => { const st = $('#of-s').value, ss = $('#of-st').value, lv = $('#of-l').value, q = $('#of-q').value.toLowerCase();
+    const a = ops.filter(o => (!st || o.site === st) && (!ss || (o.status || 'Kandidat') === ss) && (!lv || o.level === lv) && (!q || (o.nrp + ' ' + o.namao).toLowerCase().includes(q)));
+    const exp = d => { if (!d) return ''; const x = (new Date(String(d).slice(0,10)) - new Date()) / 864e5; return x < 0 ? ' <span class="pill open">habis</span>' : x < 30 ? ' <span class="pill open">&lt;30 hari</span>' : ''; };
+    $('#of-b').innerHTML = a.map(o => { const t = stepOf(o.tahap); return `<tr><td>${esc(o.nrp)}</td><td><b>${esc(o.namao)}</b></td><td>${esc(o.site)}</td><td>${esc(o.unit)}</td><td>${esc(o.level)}</td><td><span class="pill ${['Aktif','Training'].includes(o.status) ? 'close' : 'open'}">${esc(o.status || 'Kandidat')}</span></td><td>${t ? t[0] + '. ' + esc(t[1]) : '—'}</td><td>${esc(o.simper)}${o.simperexp ? '<br><span class="note">s.d. ' + fmtD(o.simperexp) + '</span>' : ''}${exp(o.simperexp)}</td>
+      <td><button class="btn t" style="min-height:36px" type="button" data-see="${esc(o.id)}">Riwayat</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="note">Belum ada operator.</td></tr>';
+    $('#of-n').textContent = a.length + ' operator';
+    $('#of-b').querySelectorAll('[data-see]').forEach(b => b.onclick = () => opHistory(ops.find(o => o.id === b.dataset.see), logs)); };
+  ['#of-s','#of-st','#of-l','#of-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  $('#of-dl').onclick = () => csvDl('data-operator', ops);
+  if ($('#opf')) {
+    const save = async list => { let n = 0; for (const r of list) { $('#op-e').textContent = `Menyimpan ${++n}/${list.length}…`; await API.call('add', {sheet:'Operator', row:{...r, tahap:0}}); } };
+    $('#opf').onsubmit = async e => { e.preventDefault();
+      if (ops.some(o => o.nrp === $('#op-n').value.trim())) { $('#op-e').textContent = 'NRP sudah terdaftar.'; return; }
+      try { await save([{nrp:$('#op-n').value.trim(), namao:$('#op-m').value.trim(), site:$('#op-s').value, unit:$('#op-u').value.trim(), level:$('#op-l').value, status:$('#op-st').value, masuk:$('#op-t').value, catatan:$('#op-c').value.trim()}]); flash('Operator tersimpan ✓'); opView(); } catch(err){ $('#op-e').textContent = err.message; } };
+    $('#op-pt').onclick = () => { $('#op-pb').hidden = !$('#op-pb').hidden; };
+    $('#op-go').onclick = async () => {
+      const list = $('#op-pa').value.split('\n').map(l => l.split('\t').map(x => x.trim())).filter(c => c[0] && c[1] && !ops.some(o => o.nrp === c[0]))
+        .map(c => ({nrp:c[0], namao:c[1], site:lockSite() ? defSite() : (SITES.includes((c[2] || '').toUpperCase()) ? c[2].toUpperCase() : defSite()), unit:c[3] || '', level:LEVELS.includes(c[4]) ? c[4] : 'Kandidat', status:OP_STATUS.includes(c[5]) ? c[5] : 'Kandidat', masuk:today()}));
+      if (!list.length) { $('#op-e').textContent = 'Tidak ada baris baru yang bisa disimpan.'; return; }
+      try { await save(list); flash(`${list.length} operator tersimpan ✓`); opView(); } catch(err){ $('#op-e').textContent = err.message; } };
+  }
+}
+function opHistory(o, logs){
+  const a = logs.filter(l => l.nrp === o.nrp).sort((x, y) => String(x.tanggal).localeCompare(y.tanggal) || x.tahap - y.tahap);
+  dlgOpen(`${o.namao} · ${o.nrp}`, `<p class="note" style="margin-top:0">${esc(o.site)} · ${esc(o.unit)} · ${esc(o.level)} · ${esc(o.status || 'Kandidat')}</p>
+   <div class="track">${STEPS.filter(s => s[4] === 'op').map(s => { const d = a.filter(l => l.tahap === s[0]); return `<span class="${d.length ? 'on' : ''}" title="${esc(s[1])}">${s[0]}</span>`; }).join('')}</div>
+   ${canWrite() ? `<div class="bar" style="margin:10px 0"><select id="oh-st" aria-label="Tahap">${STEPS.filter(s => s[4] === 'op').map(s => `<option value="${s[0]}">${s[0]}. ${esc(s[1])}</option>`).join('')}</select><button class="btn p" type="button" id="oh-go">Catat tahap</button></div>` : ''}
+   <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Tahap</th><th>Unit</th><th>Nilai</th><th>Hasil</th><th>Instruktur</th><th>Catatan</th></tr></thead><tbody>
+   ${a.map(l => `<tr><td>${fmtD(l.tanggal)}</td><td>${l.tahap}. ${esc(l.kegiatan)}</td><td>${esc(l.unit)}</td><td>${esc(l.nilai)}</td><td>${esc(l.hasil)}</td><td>${esc(l.instruktur)}</td><td class="note">${esc(l.catatan)}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Belum ada catatan tahap.</td></tr>'}</tbody></table></div>`);
+  if ($('#oh-go')) $('#oh-go').onclick = () => logForm(+$('#oh-st').value, o.nrp);
+}
+
+/* ----- Skill matrix ----- */
+async function matrixView(){
+  const [ops, logs, trn] = await Promise.all([loadOps(true), loadLogs(true), API.call('list', {sheet:'TrainingOPD'})]);
+  const unitKey = u => { const s = String(u || '').toLowerCase(); return UNIT_TYPES.find(t => s.includes(t.toLowerCase())) || (/\bex|pc\d|zx|sy\d/.test(s) ? 'Excavator' : /dt|hd\d|truck/.test(s) ? 'Dump Truck' : /dz|d\d{2}/.test(s) ? 'Dozer' : /gd|gr/.test(s) ? 'Grader' : ''); };
+  box().innerHTML = `<div class="kg-page-h"><h2>Training &amp; Skill Matrix</h2></div>
+   <p class="note" style="margin-top:-8px">Peta kompetensi per operator per jenis unit, dari hasil Competency Assessment, Reassessment dan Training Record. <b>K</b> = kompeten, <b>T</b> = sedang training, <b>R</b> = remedial.</p>
+   <div class="card"><div class="bar"><select id="mx-s"><option value="">Semua site</option>${opts(SITES)}</select><input id="mx-q" placeholder="Cari operator"></div><div class="scroll" id="mx-o"></div></div>`;
+  const draw = () => { const st = $('#mx-s').value, q = $('#mx-q').value.toLowerCase();
+    const a = ops.filter(o => (!st || o.site === st) && (!q || (o.nrp + ' ' + o.namao).toLowerCase().includes(q)));
+    const cell = (o, u) => {
+      const ev = [...logs.filter(l => l.nrp === o.nrp && unitKey(l.unit) === u && [17,18,29,15].includes(l.tahap)).map(l => ({d:l.tanggal, v:l.tahap === 15 ? 'T' : l.hasil === 'Kompeten' ? 'K' : 'R'})),
+        ...trn.filter(t => t.nrp === o.nrp && unitKey(t.unit || t.program) === u).map(t => ({d:String(t.mulai).slice(0,10), v:t.hasil === 'Lulus' ? 'T' : 'R'}))].sort((x, y) => x.d.localeCompare(y.d));
+      if (unitKey(o.unit) === u && !ev.length && o.status === 'Aktif') return 'K';
+      return ev.length ? ev.reduce((best, e) => best === 'K' ? 'K' : e.v, '') : '';
+    };
+    const used = UNIT_TYPES.filter(u => a.some(o => cell(o, u)));
+    const cols = used.length ? used : UNIT_TYPES.slice(0, 4);
+    $('#mx-o').innerHTML = `<table class="mx"><thead><tr><th>Operator</th><th>Level</th>${cols.map(u => `<th>${esc(u)}</th>`).join('')}<th>Jumlah unit kompeten</th></tr></thead><tbody>
+      ${a.map(o => { const c = cols.map(u => cell(o, u)); return `<tr><td><b>${esc(o.namao)}</b><br><span class="note">${esc(o.nrp)} · ${esc(o.site)}</span></td><td>${esc(o.level)}</td>${c.map(v => `<td class="mx-${v || 'x'}">${v}</td>`).join('')}<td style="text-align:center"><b>${c.filter(v => v === 'K').length}</b></td></tr>`; }).join('') || `<tr><td colspan="${cols.length + 3}" class="note">Belum ada operator.</td></tr>`}
+      </tbody></table>`; };
+  ['#mx-s','#mx-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+}
+
+/* ----- Perencanaan & manajemen training ----- */
+let mgmtFilter = '';
+async function mgmtView(){
+  const all = await API.call('list', {sheet:'PlanOPD'});
+  box().innerHTML = `<div class="kg-page-h"><h2>Perencanaan &amp; Manajemen Training</h2></div>
+   <p class="note" style="margin-top:-8px">Register untuk Manpower Planning, TNA, desain ADDIE, master plan tahunan, anggaran, fasilitas, SOP & modul, IBPR/JSA, audit, koordinasi, evaluasi efektivitas dan strategi SDM operasional.</p>
+   <div class="mg">${MGMT.map(([k, d]) => { const a = all.filter(r => r.jenis === k); return `<button type="button" class="mgc" data-k="${esc(k)}" aria-pressed="${k === mgmtFilter}"><strong>${esc(k)}</strong><small>${esc(d)}</small><em>${a.length} item · ${a.filter(r => r.status === 'Selesai').length} selesai</em></button>`; }).join('')}</div>
+   ${canWrite() ? `<div class="card"><h3>Tambah item</h3><form id="mgf"><div class="fg">
+     ${fld('mg-j','Jenis',`<select id="mg-j">${opts(MGMT.map(m => m[0]), mgmtFilter)}</select>`,'w2')}${fld('mg-t','Judul',`<input id="mg-t" required>`,'w2')}
+     ${fld('mg-s','Site', lockSite() ? siteSel('mg-s') : `<select id="mg-s">${opts(['HO', ...SITES], 'HO')}</select>`)}${fld('mg-p','Periode',`<input id="mg-p" placeholder="mis. 2027, Q1 2027, Jan 2027">`)}
+     ${fld('mg-pc','PIC',`<input id="mg-pc" value="${esc(API.user?.nama || '')}">`)}${fld('mg-tg','Target',`<input id="mg-tg" placeholder="mis. 40 operator, 95% lulus">`)}
+     ${fld('mg-n','Nilai / anggaran (Rp, bila ada)',`<input id="mg-n" type="number" min="0">`)}${fld('mg-st','Status',`<select id="mg-st">${opts(PLAN_ST)}</select>`)}
+     ${fld('mg-l','Link dokumen (https)',`<input id="mg-l" type="url" placeholder="https://drive.google.com/…">`,'w2')}${fld('mg-c','Catatan',`<textarea id="mg-c"></textarea>`,'w4')}
+    </div><p class="err" id="mg-e"></p><button class="btn p" type="submit">Simpan</button></form></div>` : ''}
+   <div class="card"><div class="bar"><select id="mgf-j"><option value="">Semua jenis</option>${opts(MGMT.map(m => m[0]), mgmtFilter)}</select><select id="mgf-s"><option value="">Semua status</option>${opts(PLAN_ST)}</select><button class="btn s" type="button" id="mg-dl">Unduh CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>Jenis</th><th>Judul</th><th>Site</th><th>Periode</th><th>PIC</th><th>Target</th><th style="text-align:right">Nilai (Rp)</th><th>Status</th><th></th></tr></thead><tbody id="mg-b"></tbody></table></div><p class="note" id="mg-sum"></p></div>
+   <div class="card"><h3>Database training</h3><p class="note" style="margin-top:0">Unduh seluruh data OPD sebagai CSV untuk arsip atau olah lanjut di Excel.</p><div class="bar">${[['Operator','data-operator'],['OperatorLog','catatan-tahap'],['TrainingOPD','training-record'],['KegiatanOPD','kegiatan-instruktur'],['InstrukturOPD','instruktur'],['Observasi','observasi'],['PlanOPD','perencanaan']].map(([s, n]) => `<button class="btn s" type="button" data-dl="${s}" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  const draw = () => { mgmtFilter = $('#mgf-j').value; const st = $('#mgf-s').value;
+    box().querySelectorAll('.mgc').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === mgmtFilter));
+    const a = all.filter(r => (!mgmtFilter || r.jenis === mgmtFilter) && (!st || r.status === st));
+    $('#mg-b').innerHTML = a.map(r => `<tr><td><span class="pill close">${esc(r.jenis)}</span></td><td><b>${esc(r.judul)}</b>${r.catatan ? `<br><span class="note">${esc(r.catatan)}</span>` : ''}</td><td>${esc(r.site)}</td><td>${esc(r.periode)}</td><td>${esc(r.pic)}</td><td>${esc(r.target)}</td><td style="text-align:right">${r.nilai ? num(r.nilai).toLocaleString('id-ID') : ''}</td>
+      <td>${canWrite() ? `<select data-st="${esc(r.id)}" aria-label="Status">${opts(PLAN_ST, r.status)}</select>` : esc(r.status)}</td><td class="row-act">${/^https:\/\//.test(r.link) ? `<a class="btn t" style="min-height:36px" href="${esc(r.link)}" target="_blank" rel="noopener">Buka</a>` : ''}${canWrite() ? `<button class="btn s" style="min-height:36px" type="button" data-del="${esc(r.id)}">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="note">Belum ada item.</td></tr>';
+    const bud = a.filter(r => r.jenis === 'Training Budget Planning').reduce((n, r) => n + num(r.nilai), 0);
+    $('#mg-sum').textContent = `${a.length} item · ${a.filter(r => r.status === 'Selesai').length} selesai${bud ? ' · total anggaran Rp ' + bud.toLocaleString('id-ID') : ''}`;
+    $('#mg-b').querySelectorAll('[data-st]').forEach(s => s.onchange = async () => { try { await API.call('update', {sheet:'PlanOPD', id:s.dataset.st, patch:{status:s.value}}); all.find(r => r.id === s.dataset.st).status = s.value; flash('Status diperbarui ✓'); } catch(e){ flash(e.message, 1); } });
+    $('#mg-b').querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow('PlanOPD', b.dataset.del, mgmtView)); };
+  box().querySelectorAll('.mgc').forEach(c => c.onclick = () => { $('#mgf-j').value = mgmtFilter === c.dataset.k ? '' : c.dataset.k; if ($('#mg-j') && $('#mgf-j').value) $('#mg-j').value = $('#mgf-j').value; draw(); });
+  ['#mgf-j','#mgf-s'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  $('#mg-dl').onclick = () => csvDl('perencanaan-training', all);
+  box().querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => { try { csvDl(b.dataset.n, await API.call('list', {sheet:b.dataset.dl})); } catch(e){ flash(e.message, 1); } });
+  if ($('#mgf')) $('#mgf').onsubmit = async e => { e.preventDefault();
+    const link = $('#mg-l').value.trim();
+    if (link && !/^https:\/\//.test(link)) { $('#mg-e').textContent = 'Link harus diawali https://'; return; }
+    const row = {jenis:$('#mg-j').value, judul:$('#mg-t').value.trim(), site:$('#mg-s').value, periode:$('#mg-p').value.trim(), pic:$('#mg-pc').value.trim(), target:$('#mg-tg').value.trim(), nilai:$('#mg-n').value, status:$('#mg-st').value, link, catatan:$('#mg-c').value.trim()};
+    try { await API.call('add', {sheet:'PlanOPD', row}); flash('Tersimpan ✓'); mgmtView(); } catch(err){ $('#mg-e').textContent = err.message; } };
+}
+
+const R = {
+  home: homeView,
+  alur: alurView,
+  operator: opView,
+  matrix: matrixView,
+  manajemen: mgmtView,
+  pop: popView,
+  kegiatan: kegView,
+  training: trnView,
+  instruktur: instrView,
+  rekap: rekapView,
+  async loader(){
+    box().innerHTML = `
+    <div class="card"><h2>Observasi Loader (excavator)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Loader')}</div>
+    <div class="card"><h2>Cycle timer</h2><p class="note" style="margin-top:0">Langkah 2 · Seperti CAT Cycle Timer: tekan tombol besar setiap kali excavator berpindah ke gerakan berikutnya (dig → swing load → dump → swing empty). Bila excavator melakukan aktivitas sekunder, tekan tombol delay yang sesuai, lalu tekan <b>Lanjut</b>. Tekan <b>+1 Hauler terisi</b> saat hauler berangkat.</p>
+     ${timerUI('loader', '<button type="button" class="chip" id="t-truck" style="margin-top:12px;border-style:dashed">+1 Hauler terisi · <b id="t-trn">0</b></button>')}
+    </div>
+    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Terisi otomatis setelah Stop. Bisa diubah manual bila observasi memakai CAT Cycle Timer atau aplikasi lain.</p>
+     <div class="fg">
+      ${fld('o-cp','Cycle time plan (dtk)',`<input id="o-cp" type="number" step="0.1" value="20">`)}
+      ${fld('o-ct','Cycle time actual (dtk)',`<input id="o-ct" type="number" step="0.1">`)}
+      ${fld('o-pr','Aktivitas primer (%)',`<input id="o-pr" type="number" min="0" max="100">`)}
+      ${fld('o-ps','Avg passing',`<input id="o-ps" type="number" step="0.1">`)}
+      ${fld('o-jh','Jumlah hauler di fleet',`<input id="o-jh" type="number" min="0">`)}
+      ${fld('o-kb','Kapasitas bucket KB (m³)',`<input id="o-kb" type="number" step="0.1" value="3.2">`)}
+      ${fld('o-bf','Bucket fill factor BF',`<input id="o-bf" type="number" step="0.01" value="0.9">`)}
+      ${fld('o-fk','Faktor koreksi FK',`<input id="o-fk" type="number" step="0.01" value="0.83">`)}
+     </div>
+     <p style="margin:14px 0 0">Produktivitas Q = KB × BF × 3600 × FK ÷ CT = <b id="o-q">–</b></p>
+    </div>
+    ${analisa()}
+    ${canWrite() ? '<button class="btn p" type="button" id="o-sv">Simpan observasi</button>' : '<p class="note">Akun manajemen hanya bisa melihat.</p>'}
+    <div id="o-out"></div>`;
+    bindAnalisa();
+    const TL = timer('loader');
+    const redraw = timerBind('loader', S => { $('#o-ct').value = S.ct || ''; $('#o-pr').value = S.primer; $('#o-ps').value = S.passing || ''; prod(); });
+    $('#t-trn').textContent = TL.trucks;
+    $('#t-truck').onclick = () => { TL.trucks++; $('#t-trn').textContent = TL.trucks; redraw(); };
+    ['#o-kb','#o-bf','#o-fk','#o-ct'].forEach(s => $(s).oninput = prod);
+    const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
+      if (TL.running()) return flash('Tekan Stop dulu sebelum menyimpan.', 1);
+      const S = TL.stats();
+      const row = {...readBase('Loader'), ctplan:num($('#o-cp').value), ctactual:num($('#o-ct').value), primer:num($('#o-pr').value), passing:num($('#o-ps').value), jmlhauler:num($('#o-jh').value), produktivitas:prod(),
+        detail: JSON.stringify({kb:num($('#o-kb').value), bf:num($('#o-bf').value), fk:num($('#o-fk').value), cycle:S.cycles, hauler:TL.trucks, durasi:Math.round(S.total), avg:S.seg, delay:S.del, cycles:S.rows.filter(r => r.done).slice(0, 60).map(r => Math.round(r.tot * 10) / 10)})};
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); TL.reset(); redraw(); }
+    };
+  },
+
+  async hauler(){
+    box().innerHTML = `
+    <div class="card"><h2>Observasi Hauler (dump truck)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Hauler')}
+     <div class="fg">${fld('o-ld','Loader yang melayani',`<input id="o-ld" placeholder="mis. EX 021">`)}</div></div>
+    <div class="card"><h2>Cycle timer hauler</h2><p class="note" style="margin-top:0">Langkah 2 · Tekan tombol besar setiap kali hauler berpindah tahap: antri loading → loading → travel muatan → antri dumping → dumping → travel kosongan. Bila <b>GPS otomatis</b> aktif, GPS ikut merekam dan memisahkan kecepatan muatan dan kosongan sendiri.</p>
+     ${timerUI('hauler', '<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:700"><input type="checkbox" id="g-auto" style="width:22px;min-height:22px" checked> GPS otomatis ikut cycle timer</label>')}
+    </div>
+    <div class="card"><h2>GPS tracker</h2><p class="note" style="margin-top:0">Rekam manual: tekan <b>Muatan</b> saat unit berangkat dari loading point, <b>Kosongan</b> saat selesai dumping, lalu <b>Stop</b>. Biarkan layar tetap menyala selama merekam.</p>
+     <div class="gps">
+      <div><div id="g-map" class="gmap" role="img" aria-label="Peta rute hauler"></div><p class="note" id="g-mapnote">Garis oranye = muatan, hijau = kosongan, titik merah = kecepatan maksimum.</p></div>
+      <div class="card" style="margin:0;background:var(--soft)">
+       <span class="gst" id="g-st">Belum merekam</span>
+       <div class="speed" id="g-now">0<small> km/jam</small></div>
+       <div class="note" id="g-acc">Akurasi GPS: –</div>
+       <table class="gtab" style="margin-top:12px"><thead><tr><th></th><th>Muatan</th><th>Kosongan</th></tr></thead><tbody>
+        <tr><td>Kec. max</td><td id="g-isi-max">–</td><td id="g-kos-max">–</td></tr>
+        <tr><td>Kec. rata-rata</td><td id="g-isi-avg">–</td><td id="g-kos-avg">–</td></tr>
+        <tr><td>Jarak</td><td id="g-isi-d">–</td><td id="g-kos-d">–</td></tr>
+        <tr><td>Waktu</td><td id="g-isi-t">–</td><td id="g-kos-t">–</td></tr>
+       </tbody></table>
+       <div class="gbtn"><button class="btn p" type="button" id="g-isi">Muatan</button><button class="btn t" type="button" id="g-kos">Kosongan</button><button class="btn s" type="button" id="g-stop" disabled>Stop</button></div>
+       <button class="btn s" type="button" id="g-rst" style="width:100%;margin-top:8px;min-height:38px">Reset rekaman</button>
+      </div>
+     </div>
+    </div>
+    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Terisi otomatis setelah Stop. Bisa diubah manual bila memakai aplikasi GPS lain.</p>
+     <div class="fg">
+      ${fld('h-mi','Kec. max muatan (km/jam)',`<input id="h-mi" type="number" step="0.1">`)}
+      ${fld('h-ai','Kec. rata-rata muatan (km/jam)',`<input id="h-ai" type="number" step="0.1">`)}
+      ${fld('h-mk','Kec. max kosongan (km/jam)',`<input id="h-mk" type="number" step="0.1">`)}
+      ${fld('h-ak','Kec. rata-rata kosongan (km/jam)',`<input id="h-ak" type="number" step="0.1">`)}
+      ${fld('h-jr','Jarak (m)',`<input id="h-jr" type="number">`)}
+      ${fld('h-wt','Waktu travel (menit)',`<input id="h-wt" type="number" step="0.1">`)}
+      ${fld('h-lim','Batas kecepatan site (km/jam)',`<input id="h-lim" type="number" value="30">`)}
+     </div><p class="note" id="h-warn"></p>
+    </div>
+    ${analisa()}
+    ${canWrite() ? '<button class="btn p" type="button" id="o-sv">Simpan observasi</button>' : '<p class="note">Akun manajemen hanya bisa melihat.</p>'}
+    <div id="o-out"></div>`;
+    bindAnalisa();
+    const warn = () => { const lim = num($('#h-lim').value), mx = Math.max(num($('#h-mi').value), num($('#h-mk').value)); $('#h-warn').innerHTML = lim && mx > lim ? `<span class="err">Kecepatan maksimum ${mx} km/jam melebihi batas ${lim} km/jam. Catat sebagai deviasi.</span>` : ''; };
+    ['#h-mi','#h-mk','#h-lim'].forEach(s => $(s).oninput = warn);
+    gBind(warn);
+    const TH = timer('hauler');
+    TH.onSeg = k => {
+      if (!$('#g-auto') || !$('#g-auto').checked) return;
+      if (k === 'tisi') gStart('isi'); else if (k === 'tkos') gStart('kosong'); else if (k && G.watch === null) gStart(null); else if (k) gStart(null); else if (G.watch !== null) gStop();
+    };
+    timerBind('hauler');
+    const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
+      if (TH.running()) return flash('Tekan Stop di cycle timer dulu sebelum menyimpan.', 1);
+      const HS = TH.stats();
+      const row = {...readBase('Hauler'), ctactual: HS.ct ? Math.round(HS.ct / 6) / 10 : '', kecmaxisi:num($('#h-mi').value), kecavgisi:num($('#h-ai').value), kecmaxkosong:num($('#h-mk').value), kecavgkosong:num($('#h-ak').value), jarak:num($('#h-jr').value), waktutravel:num($('#h-wt').value),
+        detail: JSON.stringify({loader:$('#o-ld').value.trim(), batas:num($('#h-lim').value), gps: gExport(), cycle: HS.cycles, avg: HS.seg, delay: HS.del})};
+      if (G.watch !== null) return flash('Tekan Stop di GPS tracker dulu sebelum menyimpan.', 1);
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); routeInto(row); gReset(); TH.reset(); }
+    };
+  },
+
+  async riwayat(){
+    const all = await loadObs(true);
+    const m = today().slice(0,7);
+    box().innerHTML = `<div class="card"><h2>Riwayat observasi &amp; follow-up</h2><p class="note" style="margin-top:0">Langkah 5 · Buka observasi untuk melihat resume, lalu catat action perbaikan dan tutup (Close) bila sudah selesai.</p>
+     <div class="bar"><input id="f-bl" type="month" value="${m}" aria-label="Bulan"><select id="f-st" aria-label="Site"><option value="">Semua site</option>${opts(SITES)}</select><select id="f-jn" aria-label="Jenis"><option value="">Loader &amp; hauler</option><option>Loader</option><option>Hauler</option></select><select id="f-ss" aria-label="Status"><option value="">Open &amp; close</option><option>Open</option><option>Close</option></select></div>
+     <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Site</th><th>Jenis</th><th>Unit</th><th>Operator</th><th>Hasil</th><th>Status</th><th></th></tr></thead><tbody id="f-tb"></tbody></table></div></div>
+     <div id="f-det"></div>`;
+    const draw = () => {
+      const bl = $('#f-bl').value, st = $('#f-st').value, jn = $('#f-jn').value, s2 = $('#f-ss').value;
+      const l = all.filter(r => (!bl || r.tanggal.startsWith(bl)) && (!st || r.site === st) && (!jn || r.jenis === jn) && (!s2 || r.status === s2)).sort((a,b) => (b.tanggal + b.jam).localeCompare(a.tanggal + a.jam));
+      $('#f-tb').innerHTML = l.map(r => `<tr><td>${esc(fmtD(r.tanggal))} ${esc(r.jam)}</td><td>${esc(r.site)}</td><td>${esc(r.jenis)}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.operator)}</td><td>${r.jenis === 'Loader' ? `CT ${esc(r.ctactual)}/${esc(r.ctplan)} dtk · primer ${esc(r.primer)}%` : `Max ${esc(Math.max(+r.kecmaxisi||0, +r.kecmaxkosong||0))} km/jam`}</td><td><span class="pill ${r.status === 'Close' ? 'close' : 'open'}">${esc(r.status || 'Open')}</span></td><td><button class="btn s" style="min-height:36px;padding:0 12px" data-id="${esc(r.id)}">Buka</button></td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada observasi untuk filter ini.</td></tr>';
+    };
+    draw();
+    ['#f-bl','#f-st','#f-jn','#f-ss'].forEach(s => $(s).onchange = draw);
+    $('#f-tb').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const r = all.find(x => x.id === b.dataset.id); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, draw); routeInto(r); $('#f-det').scrollIntoView({behavior:'smooth'}); });
+  },
+
+  async dash(){
+    const all = await loadObs(true);
+    let bl = today().slice(0,7), st = '';
+    const render = () => {
+      const l = all.filter(r => (!bl || r.tanggal.startsWith(bl)) && (!st || r.site === st));
+      const L = l.filter(r => r.jenis === 'Loader'), H = l.filter(r => r.jenis === 'Hauler');
+      const avg = (a, k) => a.length ? Math.round(a.reduce((s,r) => s + (+r[k] || 0), 0) / a.length * 10) / 10 : 0;
+      const ctOk = L.filter(r => +r.ctactual && +r.ctactual <= +r.ctplan).length;
+      const prOk = L.filter(r => +r.primer >= TARGET_PRIMER).length;
+      const open = l.filter(r => r.status !== 'Close').length;
+      const dev = Object.fromEntries(M4E.map(k => [k, 0]));
+      l.forEach(r => String(r.deviasi || '').split('\n').forEach(x => { const k = x.split(':')[0].trim(); if (dev[k] !== undefined) dev[k]++; }));
+      const dmax = Math.max(1, ...Object.values(dev));
+      const per = SITES.map(s => { const a = l.filter(r => r.site === s), aL = a.filter(r => r.jenis === 'Loader'); return [s, a.length, avg(aL,'ctactual'), avg(aL,'primer'), a.filter(r => r.status !== 'Close').length]; }).filter(x => x[1]);
+      box().innerHTML = `<div class="card"><h2>Dashboard observasi productivity</h2>
+        <div class="bar" style="margin-top:10px"><input id="d-bl" type="month" value="${bl}" aria-label="Bulan"><select id="d-st" aria-label="Site"><option value="">Semua site</option>${opts(SITES, st)}</select></div></div>
+       <div class="kpi">
+        <div class="card"><b>${l.length}</b><span>Observasi (${L.length} loader · ${H.length} hauler)</span></div>
+        <div class="card"><b>${avg(L,'ctactual') || '–'}</b><span>Avg CT actual (dtk) · plan ${avg(L,'ctplan') || '–'}</span></div>
+        <div class="card"><b style="color:${avg(L,'primer') >= TARGET_PRIMER ? 'var(--tealD)' : 'var(--orgd)'}">${avg(L,'primer')}%</b><span>Avg aktivitas primer · target ${TARGET_PRIMER}%</span></div>
+        <div class="card"><b>${L.length ? Math.round(ctOk / L.length * 100) : 0}%</b><span>Loader CT sesuai plan</span></div>
+        <div class="card"><b>${avg(L,'produktivitas') || '–'}</b><span>Avg produktivitas (m³/jam)</span></div>
+        <div class="card"><b style="color:${open ? 'var(--orgd)' : 'var(--tealD)'}">${open}</b><span>Follow-up masih open</span></div>
+       </div>
+       <div class="grid2">
+        <div class="card"><h3>Deviasi per kategori 4M1E</h3>${M4E.map(k => `<div class="br"><span>${k}</span><i><b style="width:${dev[k]/dmax*100}%;background:var(--org)"></b></i><em>${dev[k]}</em></div>`).join('')}</div>
+        <div class="card"><h3>Loader: primer ≥ ${TARGET_PRIMER}%</h3><div class="br"><span>Mencapai</span><i><b style="width:${L.length ? prOk/L.length*100 : 0}%;background:var(--teal)"></b></i><em>${prOk}/${L.length}</em></div><div class="br"><span>Belum</span><i><b style="width:${L.length ? (L.length-prOk)/L.length*100 : 0}%;background:var(--org)"></b></i><em>${L.length-prOk}/${L.length}</em></div>
+         <h3 style="margin-top:18px">Hauler</h3><div class="br"><span>Avg kec. muatan</span><i><b style="width:${Math.min(100, avg(H,'kecavgisi')/40*100)}%;background:var(--blue)"></b></i><em>${avg(H,'kecavgisi')} km/j</em></div><div class="br"><span>Avg kec. kosongan</span><i><b style="width:${Math.min(100, avg(H,'kecavgkosong')/40*100)}%;background:var(--blue)"></b></i><em>${avg(H,'kecavgkosong')} km/j</em></div></div>
+       </div>
+       <div class="card"><h3>Per site</h3><div class="scroll"><table><thead><tr><th>Site</th><th>Observasi</th><th>Avg CT loader (dtk)</th><th>Avg primer</th><th>Follow-up open</th></tr></thead><tbody>${per.map(p => `<tr><td><b>${esc(p[0])}</b></td><td>${p[1]}</td><td>${p[2] || '–'}</td><td>${p[3] ? p[3] + '%' : '–'}</td><td>${p[4]}</td></tr>`).join('') || '<tr><td colspan="5" class="note">Belum ada observasi pada periode ini.</td></tr>'}</tbody></table></div></div>`;
+      $('#d-bl').onchange = e => { bl = e.target.value; render(); };
+      $('#d-st').onchange = e => { st = e.target.value; render(); };
+    };
+    render();
+  }
+};
+
+/* ================= GPS tracker hauler ================= */
+const G = {watch:null, seg:null, segStart:0, last:null, map:null, lines:{}, maxMk:null, posMk:null, wake:null, buzz:0, warn:null, data:null};
+const emptySeg = () => ({pts:[], dist:0, time:0, max:0, maxPt:null});
+function gReset(){ gStopWatch(); G.data = {isi:emptySeg(), kosong:emptySeg()}; G.seg = null; G.last = null; if (G.map) { Object.values(G.lines).forEach(l => l.setLatLngs([])); if (G.maxMk) { G.maxMk.remove(); G.maxMk = null; } } gDraw(); }
+const hav = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa/2)**2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo/2)**2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function gMap(){
+  if (typeof L === 'undefined') { $('#g-mapnote').textContent = 'Peta tidak bisa dimuat (cek internet). Data GPS tetap terekam.'; return; }
+  const el = $('#g-map'); if (!el) return;
+  G.map = L.map(el, {zoomControl:true}).setView([-3.0, 104.7], 13);
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Imagery © Esri'});
+  sat.addTo(G.map); L.control.layers({'Satelit':sat, 'Peta jalan':osm}).addTo(G.map);
+  G.lines.isi = L.polyline([], {color:'#FF9144', weight:5}).addTo(G.map);
+  G.lines.kosong = L.polyline([], {color:'#26C9B4', weight:5}).addTo(G.map);
+  ['isi','kosong'].forEach(k => G.lines[k].setLatLngs(G.data[k].pts.map(p => [p[0], p[1]])));
+}
+function gBind(warn){
+  G.warn = warn;
+  if (!G.data) G.data = {isi:emptySeg(), kosong:emptySeg()};
+  G.map = null; G.posMk = null; G.maxMk = null; gMap();
+  $('#g-isi').onclick = () => gStart('isi');
+  $('#g-kos').onclick = () => gStart('kosong');
+  $('#g-stop').onclick = gStop;
+  $('#g-rst').onclick = () => { if (G.watch !== null) return flash('Tekan Stop dulu sebelum reset.', 1); gReset(); flash('Rekaman GPS dikosongkan.'); };
+  gDraw();
+}
+async function gWake(on){
+  try { if (on && 'wakeLock' in navigator && !G.wake) { G.wake = await navigator.wakeLock.request('screen'); G.wake.addEventListener('release', () => G.wake = null); } if (!on && G.wake) { await G.wake.release(); G.wake = null; } } catch(e){}
+}
+function gStart(seg){
+  if (!('geolocation' in navigator)) return flash('Browser ini tidak mendukung GPS. Buka lewat Chrome di HP.', 1);
+  if (G.seg) G.data[G.seg].time += Date.now() - G.segStart;
+  if (G.seg === seg && G.watch !== null) return;
+  G.seg = seg; G.segStart = Date.now(); G.last = null;
+  if (G.watch === null) {
+    G.watch = navigator.geolocation.watchPosition(gFix, e => {
+      const m = {1:'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser.', 2:'Sinyal GPS tidak tersedia. Pastikan GPS HP menyala dan berada di area terbuka.', 3:'GPS belum mendapat posisi, mencoba lagi…'}[e.code] || e.message;
+      flash(m, e.code !== 3);
+    }, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+    gWake(true);
+  }
+  flash(seg === 'isi' ? 'GPS merekam perjalanan muatan…' : seg === 'kosong' ? 'GPS merekam perjalanan kosongan…' : 'GPS aktif, menunggu travel muatan/kosongan…');
+  gDraw();
+}
+function gStopWatch(){ if (G.watch !== null) { navigator.geolocation.clearWatch(G.watch); G.watch = null; } gWake(false); }
+function gStop(){
+  if (G.seg) G.data[G.seg].time += Date.now() - G.segStart;
+  G.seg = null; gStopWatch(); const ne = $('#g-now'); if (ne) { ne.innerHTML = '0<small> km/jam</small>'; ne.classList.remove('over'); } gDraw(); gFill(); flash('Rekaman GPS selesai. Hasil sudah diisi ke form.');
+}
+function gFix(pos){
+  const c = pos.coords, now = pos.timestamp || Date.now(), p = [c.latitude, c.longitude];
+  const acc = Math.round(c.accuracy || 0);
+  const ae = $('#g-acc'); if (ae) ae.textContent = `Akurasi GPS: ±${acc} m${acc > 30 ? ' (menunggu sinyal lebih akurat)' : ''}`;
+  if (G.map) { if (!G.posMk) G.posMk = L.circleMarker(p, {radius:7, color:'#0B3F60', fillColor:'#15689A', fillOpacity:1}).addTo(G.map); else G.posMk.setLatLng(p); }
+  if (!G.seg || acc > 30) return;
+  const S = G.data[G.seg];
+  let v = 0;
+  if (G.last) {
+    const d = hav(G.last.p, p), dt = (now - G.last.t) / 1000;
+    if (dt <= 0) return;
+    v = c.speed != null && !isNaN(c.speed) ? c.speed * 3.6 : d / dt * 3.6;
+    if (v > 120) return;
+    if (d >= 2 && v >= 1) S.dist += d;
+  } else if (c.speed != null && !isNaN(c.speed)) v = c.speed * 3.6;
+  v = Math.round(v * 10) / 10;
+  S.pts.push([+p[0].toFixed(6), +p[1].toFixed(6), v]);
+  if (v > S.max) { S.max = v; S.maxPt = p; }
+  G.last = {p, t:now};
+  const lim = num($('#h-lim')?.value), over = lim && v > lim;
+  const ne = $('#g-now'); if (ne) { ne.innerHTML = `${Math.round(v)}<small> km/jam</small>`; ne.classList.toggle('over', !!over); }
+  if (over && Date.now() - G.buzz > 4000) { G.buzz = Date.now(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){} }
+  if (G.map) {
+    G.lines[G.seg].addLatLng(p);
+    if (G.data.isi.pts.length + G.data.kosong.pts.length <= 2) G.map.setView(p, 16); else G.map.panTo(p, {animate:false});
+  }
+  gDraw(over);
+}
+function segStats(k){ const S = G.data[k], t = S.time + (G.seg === k ? Date.now() - G.segStart : 0); return {max:S.max, avg: t > 0 ? Math.round(S.dist / (t / 1000) * 3.6 * 10) / 10 : 0, dist:Math.round(S.dist), t}; }
+function gDraw(over){
+  if (!$('#g-st') || !G.data) return;
+  const st = $('#g-st');
+  st.className = 'gst' + (over ? ' over' : G.seg ? ' ' + G.seg : '');
+  st.textContent = over ? 'Melebihi batas kecepatan!' : G.seg === 'isi' ? '● Merekam muatan' : G.seg === 'kosong' ? '● Merekam kosongan' : G.watch !== null ? '● GPS aktif (bukan travel)' : (G.data.isi.pts.length || G.data.kosong.pts.length ? 'Rekaman selesai' : 'Belum merekam');
+  [['isi','isi'],['kosong','kos']].forEach(([k, id]) => { const s = segStats(k), has = G.data[k].pts.length; $(`#g-${id}-max`).textContent = has ? s.max + ' km/j' : '–'; $(`#g-${id}-avg`).textContent = has ? s.avg + ' km/j' : '–'; $(`#g-${id}-d`).textContent = has ? s.dist + ' m' : '–'; $(`#g-${id}-t`).textContent = has || G.seg === k ? mmss(s.t) : '–'; });
+  $('#g-stop').disabled = G.watch === null;
+  $('#g-isi').disabled = G.seg === 'isi'; $('#g-kos').disabled = G.seg === 'kosong';
+  if (G.watch === null && G.map) {
+    const pts = [...G.data.isi.pts, ...G.data.kosong.pts];
+    const best = ['isi','kosong'].map(k => G.data[k]).filter(s => s.maxPt).sort((a, b) => b.max - a.max)[0];
+    if (best && !G.maxMk) G.maxMk = L.circleMarker(best.maxPt, {radius:8, color:'#c0392b', fillColor:'#e74c3c', fillOpacity:1}).addTo(G.map).bindTooltip(`Kecepatan max ${best.max} km/jam`);
+    if (pts.length > 1) G.map.fitBounds(pts.map(p => [p[0], p[1]]), {padding:[24, 24]});
+  }
+}
+function gFill(){
+  const i = segStats('isi'), k = segStats('kosong');
+  const set = (id, v) => { const el = $(id); if (el && v) el.value = v; };
+  set('#h-mi', i.max); set('#h-ai', i.avg); set('#h-mk', k.max); set('#h-ak', k.avg);
+  set('#h-jr', i.dist + k.dist); set('#h-wt', Math.round((i.t + k.t) / 6000) / 10);
+  if (G.warn) G.warn();
+}
+function gExport(){
+  if (!G.data || !(G.data.isi.pts.length || G.data.kosong.pts.length)) return null;
+  const thin = a => { const n = Math.ceil(a.length / 150) || 1; return a.filter((_, j) => j % n === 0 || j === a.length - 1); };
+  const out = {};
+  ['isi','kosong'].forEach(k => { const s = segStats(k), S = G.data[k]; out[k] = {max:s.max, avg:s.avg, dist:s.dist, menit:Math.round(s.t / 6000) / 10, maxPt:S.maxPt ? S.maxPt.map(x => +x.toFixed(6)) : null, pts:thin(S.pts)}; });
+  return out;
+}
+function routeInto(r){
+  let d = {}; try { d = JSON.parse(r.detail || '{}'); } catch(e){}
+  const g = d.gps; if (!g || typeof L === 'undefined') return;
+  const host = $('#f-det') && $('#f-det').contains($('#rs-t')) ? $('#f-det') : $('#o-out'); if (!host) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card"><h2>Rute GPS</h2><div class="gmap" id="rt-map" role="img" aria-label="Peta rute observasi"></div><p class="note">Oranye = muatan (max ${g.isi?.max ?? '-'} km/jam), hijau = kosongan (max ${g.kosong?.max ?? '-'} km/jam), merah = titik kecepatan maksimum.</p></div>`);
+  const m = L.map('rt-map');
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Imagery © Esri'}).addTo(m);
+  const all = [];
+  [['isi','#FF9144'],['kosong','#26C9B4']].forEach(([k, col]) => { const s = g[k]; if (!s || !s.pts?.length) return; const ll = s.pts.map(p => [p[0], p[1]]); all.push(...ll); L.polyline(ll, {color:col, weight:5}).addTo(m); });
+  const best = ['isi','kosong'].map(k => g[k]).filter(s => s && s.maxPt).sort((a, b) => b.max - a.max)[0];
+  if (best) L.circleMarker(best.maxPt, {radius:8, color:'#c0392b', fillColor:'#e74c3c', fillOpacity:1}).addTo(m).bindTooltip(`Kecepatan max ${best.max} km/jam`);
+  if (all.length > 1) m.fitBounds(all, {padding:[24, 24]}); else if (all.length) m.setView(all[0], 16);
+}
+
+/* ================= Resume & follow-up ================= */
+function resumeText(r){
+  const lines = s => String(s || '').split('\n').filter(Boolean);
+  let t = `*RESUME OBSERVASI ${String(r.jenis).toUpperCase()} ${r.unit}${r.model ? ' ' + r.model : ''}*\nTanggal : ${fmtD(r.tanggal)}\nJam : ${r.jam} (shift ${r.shift})\nOperator : ${r.operator}\nNo. unit : ${r.unit}\nPIC : ${r.observer}\nSite / lokasi : ${r.site}${r.lokasi ? ' · ' + r.lokasi : ''}\n\n*HASIL OBSERVASI*\n`;
+  if (r.jenis === 'Loader') t += `1. Average cycle time\n   - Plan : ${r.ctplan} detik\n   - Actual : ${r.ctactual} detik\n2. Aktivitas primer : ${r.primer}% (target ≥ ${TARGET_PRIMER}%)\n3. Avg passing : ${r.passing}\n4. Jumlah hauler : ${r.jmlhauler || '-'}\n5. Produktivitas : ${r.produktivitas || '-'} m³/jam\n`;
+  else t += `${r.ctactual ? 'Avg cycle time : ' + r.ctactual + ' menit\n' : ''}Muatan\n- Kec. max : ${r.kecmaxisi} km/jam\n- Kec. rata-rata : ${r.kecavgisi} km/jam\nKosongan\n- Kec. max : ${r.kecmaxkosong} km/jam\n- Kec. rata-rata : ${r.kecavgkosong} km/jam\nWaktu travel : ${r.waktutravel} menit\nJarak : ${r.jarak} m\n`;
+  t += `\n*A. DEVIASI (4M1E)*\n${lines(r.deviasi).map(x => '- ' + x).join('\n') || '-'}\n\n*B. REKOMENDASI*\n${lines(r.rekomendasi).map(x => '- ' + x).join('\n') || '-'}\n\n*C. TREATMENT ON FIELD*\n${lines(r.treatment).map(x => '- ' + x).join('\n') || '-'}`;
+  if (r.followup) t += `\n\n*D. FOLLOW-UP PERBAIKAN*\n- ${r.followup} (${r.status || 'Open'})`;
+  return t;
+}
+function resumeCard(r){ return `<div class="card" style="margin-top:16px"><h2>Resume observasi</h2><p class="note" style="margin-top:0">Langkah 5 · Kesimpulan siap dibagikan ke customer / Operation Department.</p><textarea class="resume" readonly id="rs-t">${esc(resumeText(r))}</textarea><div style="margin-top:10px"><button class="btn p" type="button" id="rs-c">Salin untuk WhatsApp</button></div></div>`; }
+function bindResume(){ const b = $('#rs-c'); if (b) b.onclick = async () => { const t = $('#rs-t').value; try { await navigator.clipboard.writeText(t); flash('Resume disalin. Tempel di WhatsApp.'); } catch(e){ $('#rs-t').select(); flash('Tekan Salin / Ctrl+C untuk menyalin.', 1); } }; }
+function followCard(r){
+  if (!canWrite()) return '';
+  return `<div class="card"><h2>Follow-up perbaikan</h2><div class="fg">${fld('fu-t','Action perbaikan',`<input id="fu-t" value="${esc(r.followup)}">`, 'w2')}${fld('fu-s','Status',`<select id="fu-s">${opts(['Open','Close'], r.status || 'Open')}</select>`)}</div><button class="btn p" type="button" id="fu-sv" style="margin-top:12px">Simpan follow-up</button></div>`;
+}
+function bindFollow(r, redraw){
+  const b = $('#fu-sv'); if (!b) return;
+  b.onclick = async () => {
+    const patch = {followup:$('#fu-t').value.trim(), status:$('#fu-s').value};
+    flash('Menyimpan…');
+    try { await API.call('update', {sheet:'Observasi', id:r.id, patch}); Object.assign(r, patch); redraw(); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, redraw); flash('Follow-up tersimpan ✓'); }
+    catch(e){ flash('Gagal menyimpan: ' + e.message, 1); }
+  };
+}
+
+/* ================= Masuk / keluar ================= */
+function enter(){
+  $('#login').hidden = true; $('#app').hidden = false; document.body.classList.add('in');
+  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
+  $('#out').onclick = logout;
+  tabs(); show(view);
+}
+function logout(){ document.body.classList.remove('in'); API.token = ''; API.user = null; API.save(); $('#app').hidden = true; $('#login').hidden = false; $('#who').innerHTML = '<a href="https://pka-pdc.github.io/">← PDC Kontrindo Group</a>'; $('#tabs').innerHTML = ''; }
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nik = $('#nik').value.trim(), pw = $('#pw').value, le = $('#le');
+  le.textContent = 'Memeriksa…';
+  try {
+    const u = await API.call('login', {nik, password:pw});
+    if (u.mustChange) { le.textContent = 'Ini login pertama. Buat password baru dulu di portal PDC, lalu masuk lagi di sini.'; return; }
+    API.token = u.token; API.user = u; API.save(); le.textContent = ''; $('#pw').value = ''; enter();
+  } catch(err){ le.textContent = err.message; }
+});
+if (API.token && API.user && !API.user.mustChange) enter(); else logout();
+}
+</script>
+<dialog id="odlg"><div class="h"><h2 id="odlg-t"></h2><button class="btn s" type="button" onclick="this.closest('dialog').close()">Tutup</button></div><div class="b" id="odlg-b"></div></dialog>
+<footer class="kg-foot">© Muhammad Khoirul Umam Attamimi · PDC Kontrindo Group</footer>
+<!-- pdc-switch: pindah antar aplikasi PDC -->
+<style>#pdc-switch{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px));z-index:99990;font:600 14px Manrope,system-ui,sans-serif}#pdc-switch>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:#0B3F60;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;font:inherit}#pdc-switch nav{display:none;position:absolute;left:0;bottom:52px;background:#fff;color:#0f1b2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px;min-width:240px}#pdc-switch.open nav{display:block}#pdc-switch a{display:block;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none}#pdc-switch a:hover{background:#eef4fa}#pdc-switch a[aria-current]{background:#e3f7f4;font-weight:800}#pdc-switch small{display:block;color:#4a5a6d;font-weight:500;font-size:12px}@media print{#pdc-switch{display:none}}</style>
+<div id="pdc-switch" data-here="opd"><nav aria-label="Aplikasi PDC"><a data-k="portal" href="https://pka-pdc.github.io/">PDC Kontrindo Group<small>Portal pusat People Development Center</small></a><a data-k="ppd" href="https://ppd-kontrindo-group.web.app/">PPD<small>Plant People Development</small></a><a data-k="opd" href="https://opd-kontrindo-group.web.app/">OPD<small>Operation People Development</small></a><a data-k="lpd" href="https://lpd-kontrindo-group.web.app/">LPD<small>Learning People Development</small></a></nav><button type="button" aria-expanded="false" aria-label="Pindah aplikasi PDC">⇄ Aplikasi PDC</button></div>
+<script>(function(){var w=document.getElementById('pdc-switch');if(!w)return;var b=w.querySelector('button'),k=w.getAttribute('data-here');w.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-k')===k)a.setAttribute('aria-current','page')});b.addEventListener('click',function(e){e.stopPropagation();var o=w.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')});document.addEventListener('click',function(){w.classList.remove('open');b.setAttribute('aria-expanded','false')})})();</script>
+<script>if('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
