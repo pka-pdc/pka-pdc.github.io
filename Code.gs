@@ -40,10 +40,14 @@ const SCHEMA = {
   IDP: ['id', 'nikk', 'namak', 'jabatan', 'site', 'hav', 'aktivitas', 'tipe', 'target', 'status', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
   // LPD: peserta program pengembangan (PSDP, FGDP, Calon FM/SPV/SH, MDP, Spotlight, PKDO/PKDS).
   ProgramLPD: ['id', 'program', 'batch', 'nikk', 'namak', 'posisi', 'site', 'mulai', 'selesai', 'status', 'nilai', 'catatan', 'nik', 'nama', 'diubah', 'diubaholeh', 'dibuat'],
+  // OPD: master instruktur, kegiatan harian, training record operator.
+  InstrukturOPD: ['id', 'nikk', 'namai', 'site', 'jabatan', 'unit', 'hp', 'status', 'nik', 'nama', 'dibuat'],
+  KegiatanOPD: ['id', 'tanggal', 'site', 'instruktur', 'program', 'kategori', 'alokasi', 'jam', 'peserta', 'unit', 'catatan', 'nik', 'nama', 'dibuat'],
+  TrainingOPD: ['id', 'batch', 'mulai', 'selesai', 'program', 'kategori', 'instruktur', 'site', 'unit', 'nrp', 'namap', 'jabatanp', 'pre', 'post', 'praktik', 'hasil', 'nik', 'nama', 'dibuat'],
   // Riwayat setiap perubahan status/realisasi.
   Log: ['waktu', 'nik', 'nama', 'sheet', 'id', 'perubahan']
 };
-const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana', 'Observasi', 'Populasi', 'Dokumen', 'JobDesc', 'HAV', 'IDP', 'ProgramLPD'];
+const DATA_SHEETS = ['Aktivitas', 'Agenda', 'Kompetensi', 'TrainingRecord', 'Rencana', 'Observasi', 'Populasi', 'Dokumen', 'JobDesc', 'HAV', 'IDP', 'ProgramLPD', 'InstrukturOPD', 'KegiatanOPD', 'TrainingOPD'];
 const ADMIN_WRITE = ['Populasi', 'Dokumen', 'JobDesc'];
 const SITE_READ = ['HAV', 'IDP'];
 const EDITABLE = { Rencana: ['status', 'hadir', 'jam', 'lulus', 'pica', 'catatan'], Observasi: ['followup', 'status'], IDP: ['status', 'catatan'], ProgramLPD: ['status', 'nilai', 'catatan', 'selesai'], Dokumen: ['status', 'revisi', 'link'] };
@@ -166,7 +170,7 @@ function add(user, name, row) {
     if (name === 'Aktivitas') { rec.nik = user.nik; rec.nama = user.nama; }
     if (name === 'TrainingRecord') rec.nik = user.nik;
     if (ADMIN_WRITE.indexOf(name) >= 0 && user.role !== 'admin') throw new Error('Hanya admin yang bisa menambah data ini.');
-    if (['HAV', 'IDP', 'ProgramLPD'].indexOf(name) >= 0) {
+    if (['HAV', 'IDP', 'ProgramLPD', 'InstrukturOPD', 'KegiatanOPD', 'TrainingOPD'].indexOf(name) >= 0) {
       if (!canSite(user, rec.site)) throw new Error('Anda hanya boleh mengisi data untuk site ' + user.site + '.');
       rec.nik = user.nik; rec.nama = user.nama;
     }
@@ -197,7 +201,7 @@ function remove(user, name, id) {
     const iId = head.indexOf('id'), iNik = head.indexOf('nik');
     for (let i = 1; i < vals.length; i++) {
       if (String(vals[i][iId]) === id) {
-        const own = ['Aktivitas', 'TrainingRecord', 'Rencana', 'Observasi', 'HAV', 'IDP', 'ProgramLPD'].indexOf(name) >= 0;
+        const own = ['Aktivitas', 'TrainingRecord', 'Rencana', 'Observasi', 'HAV', 'IDP', 'ProgramLPD', 'KegiatanOPD', 'TrainingOPD'].indexOf(name) >= 0;
         if (user.role !== 'admin' && own && String(vals[i][iNik]) !== user.nik) throw new Error('Hanya admin atau pembuatnya yang bisa menghapus.');
         if (user.role !== 'admin' && !own) throw new Error('Hanya admin yang bisa menghapus.');
         sh.deleteRow(i + 1);
