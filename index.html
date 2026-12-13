@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* Cek versi: kalau HP masih memakai versi lama, hapus simpanan lama lalu muat ulang. */
-window.APP_V='17';
+window.APP_V='18';
 (function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('pdc-upd-'+j.v)){sessionStorage.setItem('pdc-upd-'+j.v,'1');var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(c){return caches.delete(c)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));Promise.all(p).then(function(){location.replace(location.pathname+'?v='+j.v)})}}).catch(function(){})}catch(e){}})();
 </script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -204,9 +204,47 @@ header{padding-top:env(safe-area-inset-top)}
 .inst .x{background:none;border:0;color:#cfe0f0;width:44px;height:44px;font-size:22px;cursor:pointer}
 .ios{font-size:15px;line-height:1.6}.ios ol{padding-left:20px}
 @media(display-mode:standalone){.js-install{display:none!important}}
+
+/* Adopsi gaya portal PDC: splash, hero slide, visi-misi, tiga divisi, best employee */
+#splash{position:fixed;inset:0;z-index:100001;background:radial-gradient(circle at 30% 20%,#15689A,#0B3F60 60%,#072a42);color:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+#splash.off{opacity:0;visibility:hidden}
+.sp-in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px}
+.sp-in b{font-size:clamp(24px,4vw,34px);letter-spacing:.08em;margin-top:10px}.sp-in>span{color:#bcd3e6}
+.sp-bar{display:block;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;margin:16px 0 8px}.sp-bar i{display:block;height:100%;width:40%;background:#FF9144;animation:spb 1.1s ease-in-out infinite}
+@keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.sp-in small{color:#bcd3e6}.sp-div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.sp-div em{font-style:normal;font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 12px}
+.sp-tag{letter-spacing:.24em;font-weight:800;font-size:13px;color:#26C9B4;margin-top:16px}
+@media (prefers-reduced-motion:reduce){.sp-bar i{animation:none}}
+.hero{background-image:none}
+.hs{position:absolute;inset:0;z-index:-2}.hs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.hs img.on{opacity:1}
+.hdots{position:absolute;right:max(5vw,16px);bottom:96px;display:flex;gap:6px;z-index:1}.hdots button{width:10px;height:10px;border-radius:99px;border:0;background:rgba(255,255,255,.45);cursor:pointer;padding:0}.hdots button[aria-current]{width:26px;background:#fff}
+.vmc{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);background:var(--card,#fff);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(11,63,96,.1);margin-bottom:18px}
+.vmc .vl{background:#0B3F60;color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.vmc .vl svg{width:38px;height:38px}.vmc .vl h2{color:#fff;margin:0;font-size:30px}
+.vmc .vr{padding:26px 28px;align-self:center}.vmc .vr p{margin:0;font-size:17px}.vmc .vr ol{margin:0;padding-left:22px}.vmc .vr li{margin:6px 0}
+@media(max-width:700px){.vmc{grid-template-columns:minmax(0,1fr)}.vmc .vl{clip-path:none;flex-direction:row;align-items:center}}
+.drows{display:flex;flex-direction:column;gap:14px}
+.drow{display:grid;grid-template-columns:190px minmax(150px,1.1fr) minmax(0,1.5fr) minmax(0,1.5fr) auto;align-items:center;background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(11,63,96,.08);text-decoration:none;color:inherit}
+.drow .dk{align-self:stretch;display:flex;align-items:center;gap:12px;padding:18px 22px;color:#fff;font-weight:800;font-size:24px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.drow .dk svg{width:26px;height:26px}.drow .dn{font-weight:800;color:var(--blue);padding:12px}.drow .df{padding:12px 16px;border-left:1px solid var(--line)}.drow .df small{display:block;color:var(--mut);font-size:12px}.drow .go{padding:12px 20px;font-weight:800;color:var(--blue);white-space:nowrap}
+.drow:hover{box-shadow:0 10px 26px rgba(11,63,96,.18)}
+@media(max-width:900px){.drow{grid-template-columns:minmax(0,1fr)}.drow .dk{clip-path:none}.drow .df{border-left:0;border-top:1px solid var(--line)}}
+.bestg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.best{border-radius:16px;padding:22px;background:linear-gradient(160deg,#0B3F60,#15689A);color:#fff;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.best .tr{font-size:34px}.best b{font-size:19px}.best span{color:#cfe2f3;font-size:14px}.best.soon{background:linear-gradient(160deg,#FF9144,#e0661b)}
+.tagline{letter-spacing:.24em;font-weight:800;text-align:center;color:#26C9B4;margin:18px 0 0}
+.steps{margin:0 0 6px;padding-left:20px;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-in">
+ <svg width="86" height="64" viewBox="0 0 165 120"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>
+ <b>PDC KONTRINDO GROUP</b><span>People Development Center</span>
+ <i class="sp-bar"><i></i></i>
+ <small>Memuat portal People Development Center…</small>
+ <div class="sp-div"><em>PPD · Plant</em><em>OPD · Operation</em><em>LPD · Learning</em></div>
+ <p class="sp-tag">PRODUKTIF · KONSISTEN · AMAN</p>
+</div></div>
 <header>
  <nav class="nav" aria-label="Utama">
   <a class="brand" href="#utama">
@@ -226,28 +264,28 @@ header{padding-top:env(safe-area-inset-top)}
 <section class="hero" id="utama">
  <div class="wrap">
   <div>
-   <span class="tag">Produktif · Kreatif · Aman</span>
+   <span class="tag">Produktif · Konsisten · Aman</span>
    <h1>Mengembangkan Orang. Membangun Kompetensi.</h1>
    <p>Pusat pengembangan mekanik, operator, dan pengawas Kontrindo Group (PT Putera Kontrindo Abadi, PT Wilson Kontrindo Abadi, BRIA), di semua site: TRA, BEI, MME, BGG, BMP, dan Pool Soetta.</p>
    <div class="cta"><a class="btn p" href="#agenda">Lihat agenda training</a><a class="btn s" href="#aplikasi">Buka aplikasi PDC</a></div>
    <div class="stats"><div><b>3</b><span>Divisi pengembangan</span></div><div><b>6</b><span>Site &amp; workshop</span></div><div><b>G1–G7</b><span>Jalur karier mekanik</span></div></div>
   </div>
  </div>
+ <div class="hs" aria-hidden="true"><img src="pka-1.jpg" alt="" class="on"><img src="pka-2.jpg" alt=""></div>
+ <div class="hdots" id="hdots"></div>
  <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 
 <section class="band" id="visi">
- <div class="wrap vm">
-  <div><h2>Visi</h2><blockquote>Menjadi pusat pengembangan SDM tambang yang menghasilkan mekanik, operator, dan pengawas yang kompeten, produktif, dan selamat.</blockquote></div>
-  <div><h2>Misi</h2>
-   <ol class="mis">
+ <div class="wrap">
+  <div class="vmc"><div class="vl"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg><h2>Visi</h2></div><div class="vr"><p>Menjadi pusat pengembangan SDM tambang yang menghasilkan mekanik, operator, dan pengawas yang kompeten, produktif, dan selamat.</p></div></div>
+  <div class="vmc"><div class="vl" style="background:#15689A"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 20V5l8 4 8-4v15l-8-4z"/></svg><h2>Misi</h2></div><div class="vr"><ol>
     <li>Menyiapkan tenaga baru siap kerja lewat program PMDP dan BMC.</li>
     <li>Menjalankan training berbasis kebutuhan (TNA) di setiap site.</li>
     <li>Mengukur kompetensi secara objektif melalui MeCA dan safety gate.</li>
     <li>Membangun jalur karier yang jelas dari G1 sampai G7.</li>
-    <li>Menanamkan budaya kerja Produktif, Kreatif, dan Aman.</li>
-   </ol>
-  </div>
+    <li>Menanamkan budaya kerja Produktif, Konsisten, dan Aman.</li>
+   </ol></div></div>
  </div>
  <p class="wrap note">Visi dan misi di atas contoh awal; bisa diubah admin lewat menu Pengaturan.</p>
 </section>
@@ -266,9 +304,9 @@ header{padding-top:env(safe-area-inset-top)}
 
 <section class="band soft" id="divisi">
  <div class="wrap">
-  <h2>Tiga divisi, satu tujuan</h2>
+  <h2>Tiga Divisi</h2>
   <p class="lead">PDC membawahi tiga divisi yang menangani pengembangan orang sesuai bidangnya.</p>
-  <div class="grid3" id="divs"></div>
+  <div class="drows" id="divs"></div>
  </div>
 </section>
 
@@ -297,14 +335,16 @@ header{padding-top:env(safe-area-inset-top)}
 <section class="band" id="best">
  <div class="wrap">
   <h2>Best Employee</h2>
-  <p class="lead">Penghargaan untuk karyawan dengan perkembangan kompetensi dan kinerja terbaik.</p>
-  <div class="grid3">
-   <div class="card emp"><div class="av" style="background:var(--blue)">M</div><h3>Mekanik Terbaik 2026</h3><p class="note">Segera diumumkan</p></div>
-   <div class="card emp"><div class="av" style="background:var(--teal)">O</div><h3>Operator Terbaik 2026</h3><p class="note">Segera diumumkan</p></div>
-   <div class="card emp"><div class="av" style="background:var(--org)">F</div><h3>Foreman Terbaik 2026</h3><p class="note">Segera diumumkan</p></div>
+  <p class="lead">Penghargaan PDC Kontrindo Group bagi insan terbaik: kompetensi, disiplin, dan budaya keselamatan kerja.</p>
+  <div class="bestg">
+   <div class="best"><span class="tr" aria-hidden="true">🏆</span><b>Best Mechanic</b><span>PPD · segera diumumkan</span></div>
+   <div class="best"><span class="tr" aria-hidden="true">🏆</span><b>Best Operator</b><span>OPD · segera diumumkan</span></div>
+   <div class="best"><span class="tr" aria-hidden="true">🏆</span><b>Best Foreman / Supervisor</b><span>LPD · segera diumumkan</span></div>
+   <div class="best soon"><span class="tr" aria-hidden="true">⭐</span><b>Best Employee 2026</b><span>Coming soon</span></div>
   </div>
  </div>
 </section>
+
 
 <section class="band soft" id="jobdesc">
  <div class="wrap">
@@ -358,11 +398,12 @@ header{padding-top:env(safe-area-inset-top)}
 
 <footer class="band">
  <div class="wrap">
-  <div><div class="lb"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><b>PDC Kontrindo Group</b></div>People Development Center · Produktif · Kreatif · Aman</div>
+  <div><div class="lb"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg><b>PDC Kontrindo Group</b></div>People Development Center · Produktif · Konsisten · Aman</div>
   <div><b>Kantor pusat</b><br>Jl. Kolonel H. Burlian Km 8 No. 1608, Sukaramai<br>Palembang, Sumatera Selatan 30152</div>
   <div><b>Kontak</b><br>0813-9719-185 · Senin–Jumat 08.00–17.00 WIB<br><a href="https://pka-group.co.id">pka-group.co.id</a> · <a href="https://www.linkedin.com/company/pka-group">LinkedIn</a><br><button class="btn p js-install" type="button" style="margin-top:12px">Pasang aplikasi</button></div>
  </div>
- <p class="wrap note" style="color:#a9c3d6;margin-top:22px">© 2026 PDC Kontrindo Group · Data internal hanya terbuka setelah login.</p>
+ <p class="wrap tagline">PRODUKTIF · KONSISTEN · AMAN</p>
+ <p class="wrap note" style="color:#a9c3d6;margin-top:12px">© 2026 PDC Kontrindo Group · Data internal hanya terbuka setelah login.</p>
 </footer>
 
 <div class="inst" id="inst" role="region" aria-label="Pasang aplikasi">
@@ -403,25 +444,30 @@ header{padding-top:env(safe-area-inset-top)}
 
 <dialog id="dlg" aria-labelledby="dt">
  <form class="mb" id="lf" novalidate>
-  <div style="margin-bottom:10px"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg></div><h2 id="dt" style="font-size:26px">Masuk PPD Sites</h2>
-  <p class="note" style="margin-top:0">Gunakan NIK sebagai username.</p>
+  <div style="margin-bottom:10px"><svg width="46" height="36" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#15689A"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg></div><h2 id="dt" style="font-size:26px">Masuk ke Akun</h2>
+  <ol class="steps"><li>Gunakan <b>NIK</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NIK</b>, lalu wajib diganti.</li><li>Satu akun untuk PDC Kontrindo Group, PPD, OPD dan LPD.</li></ol>
   <label for="nik">NIK</label><input id="nik" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <div class="err" id="er" role="alert"></div>
-  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn p" type="submit">Masuk</button><button class="btn s" type="button" id="cx">Batal</button></div>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="btn p" type="submit">Masuk ke Portal →</button><button class="btn s" type="button" id="cx">Batal</button></div>
   <p class="note">Pengguna baru wajib mengganti password saat pertama masuk (minimal 8 karakter, tidak boleh memuat NIK). Password awal sama dengan NIK. Lupa password? Hubungi admin PDC.</p>
  </form>
 </dialog>
 
 <script>
 {
+(function(){const sp=document.getElementById('splash');const off=()=>sp&&sp.classList.add('off');addEventListener('load',()=>setTimeout(off,350));setTimeout(off,2500);
+ const im=[...document.querySelectorAll('.hs img')],dt=document.getElementById('hdots');let k=0,tm;
+ const go=i=>{im[k].classList.remove('on');k=(i+im.length)%im.length;im[k].classList.add('on');dt.querySelectorAll('button').forEach((b,j)=>j===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))};
+ if(im.length>1){dt.innerHTML=im.map((_,i)=>`<button type="button" aria-label="Foto ${i+1}"${i?'':' aria-current="true"'}></button>`).join('');dt.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{go(i);clearInterval(tm);tm=setInterval(()=>go(k+1),6000)});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)tm=setInterval(()=>go(k+1),6000)}})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const divs=[
- {k:'PPD',n:'Plant People Development',c:'#15689A',app:'https://ppd-kontrindo-group.web.app/',t:'Mekanik plant dan workshop',p:['Program PMDP & BMC untuk mekanik baru','Matriks kompetensi G1–G7 dan MeCA','Product knowledge sesuai populasi unit']},
- {k:'OPD',n:'Operation People Development',c:'#26C9B4',app:'https://opd-kontrindo-group.web.app/',appName:'OPD Kontrindo Group',t:'Operator alat berat',p:['Training dan sertifikasi operator unit','Evaluasi produktivitas & safe operation','Pembinaan operator baru di site']},
- {k:'LPD',n:'Learning People Development',c:'#FF9144',app:'https://lpd-kontrindo-group.web.app/',appName:'LPD Kontrindo Group',t:'Foreman dan supervisor',p:['Leadership & supervisory training','Pengembangan calon pengawas','Pengelolaan materi & evaluasi training']}
+ {k:'PPD',n:'Plant People Development',c:'#15689A',f:'Keterampilan teknis perawatan & perbaikan alat berat',s:'Mekanik plant, workshop, welder dan tyreman',app:'https://ppd-kontrindo-group.web.app/',t:'Mekanik plant dan workshop',p:['Program PMDP & BMC untuk mekanik baru','Matriks kompetensi G1–G7 dan MeCA','Product knowledge sesuai populasi unit']},
+ {k:'OPD',n:'Operation People Development',c:'#0f9d8a',f:'Keterampilan teknis & produktivitas operator unit',s:'Operator alat berat produksi dan support',app:'https://opd-kontrindo-group.web.app/',appName:'OPD Kontrindo Group',t:'Operator alat berat',p:['Training dan sertifikasi operator unit','Evaluasi produktivitas & safe operation','Pembinaan operator baru di site']},
+ {k:'LPD',n:'Learning People Development',c:'#e0661b',f:'Kepemimpinan, pengawasan dan dokumen standar kerja',s:'Foreman, supervisor dan staff (PSDP)',app:'https://lpd-kontrindo-group.web.app/',appName:'LPD Kontrindo Group',t:'Foreman dan supervisor',p:['Leadership & supervisory training','Pengembangan calon pengawas','Pengelolaan materi & evaluasi training']}
 ];
-document.getElementById('divs').innerHTML=divs.map(d=>`<article class="card div"><div class="ic" style="background:${d.c}"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M4 27c1-7 5-10 11-10s10 3 11 10z" fill="#fff" opacity=".85"/></svg></div><h3>${esc(d.k)} · ${esc(d.n)}</h3><p style="margin:0;color:var(--mut)">${esc(d.t)}</p><ul>${d.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${d.app?`<a class="btn p" style="margin:0 0 12px;color:#1b1206" href="${esc(d.app)}">Buka ${esc(d.appName||'aplikasi '+d.k)} ↗</a><br>`:d.soon?`<p class="note" style="margin:0 0 12px">Aplikasi ${esc(d.k)} segera hadir.</p>`:''}<a href="#jobdesc">Lihat jobdesc →</a></article>`).join('');
+const DIC={PPD:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',OPD:'<path d="M3 17h13l3-5h2v5"/><path d="M5 17V9h7l3 4"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',LPD:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 2 12 2 12 0v-5"/>'};
+document.getElementById('divs').innerHTML=divs.map(d=>`<a class="drow" href="${esc(d.app)}"><span class="dk" style="background:${d.c}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIC[d.k]}</svg>${esc(d.k)}</span><span class="dn">${esc(d.n)}</span><span class="df"><small>Fokus</small>${esc(d.f)}</span><span class="df"><small>Sasaran</small>${esc(d.s)}</span><span class="go">Buka aplikasi →</span></a>`).join('');
 const ag=[
  {d:'11 Jan 2027',n:'PMDP 2027 · Phase I Introduction',l:'Asrama Haji Palembang · PPD',s:'plan',st:'Rencana'},
  {d:'Des 2026',n:'Rekrutmen PMDP dari SMK mitra',l:'Palembang & Semarang · PPD',s:'run',st:'Berjalan'},
