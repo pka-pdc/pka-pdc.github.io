@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3F60">
+<title>Observasi Productivity · PDC PKA</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1622);--card:light-dark(#fff,#10202f);--soft:light-dark(#eef4fa,#122235);--ink:light-dark(#0f1b2a,#e8f0f8);--mut:light-dark(#4a5a6d,#9fb2c6);--line:light-dark(#d5e0eb,#21364d);--blue:#15689A;--navy:#0B3F60;--teal:#26C9B4;--tealD:#0b8a7a;--org:#FF9144;--orgd:#E8701F;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:800;cursor:pointer;text-decoration:none}
+.p{background:var(--org);color:#1b1206}.p:hover{background:var(--orgd);color:#fff}
+.s{background:transparent;border:2px solid currentColor}
+.t{background:var(--teal);color:#062b26}
+.note{font-size:13px;color:var(--mut)}
+.err{color:var(--red);font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:68px;flex-wrap:wrap;padding-block:10px}
+.top b{font-size:17px;display:block}.top small{color:#bcd3e6;font-size:13px}
+.top a{color:#fff}
+.who{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.who .btn{min-height:38px;padding:0 14px;color:#fff;border-color:#fff}
+.hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:26px 0 70px}
+.hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.01em}
+.hero p{color:#d5e6f3;max-width:62ch;margin:8px 0 0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.steps span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.steps span b{color:var(--teal)}
+body.in .hero{padding:16px 0 58px}body.in .hero p,body.in .steps{display:none}body.in .hero h1{font-size:clamp(20px,3vw,26px)}
+</style>
+<header class="top"><div class="wrap">
+ <svg width="42" height="32" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#6fb5e0"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#FF9144"/></svg>
+ <div><b>Observasi Productivity</b><small>Operational Support · People Development Center PKA</small></div>
+ <div class="who" id="who"><a href="../" class="note" style="color:#bcd3e6">← Portal PDC</a></div>
+</div></header>
+<section class="hero"><div class="wrap">
+ <h1>Observasi objektif, faktual, sistematik</h1>
+ <p>Rekam cycle time loader dan kecepatan hauler di lapangan, temukan deviasi 4M1E, lalu catat rekomendasi, treatment on field, dan follow-up perbaikan sampai close.</p>
+ <div class="steps"><span><b>1</b> Gambarkan objek</span><span><b>2</b> Peroleh data</span><span><b>3</b> Analisa 4M1E</span><span><b>4</b> Rekomendasi</span><span><b>5</b> Kesimpulan &amp; follow-up</span></div>
+</div></section>
+
+<style>
+main{margin-top:-46px;padding-bottom:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card h3{font-size:16px;margin:4px 0 10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#062b26}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
+.fg .w2{grid-column:span 2}.fg .w4{grid-column:1/-1}
+@media(max-width:820px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi .card{margin:0;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--blue);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.br i{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:block}.br i b{display:block;height:100%;border-radius:6px}
+.br em{font-style:normal;font-weight:800;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-size:13px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}
+.open{background:#ffe8d6;color:#9a4a10}.close{background:#d4f4ef;color:#0b6e62}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
+</style>
+<main class="wrap">
+ <div class="card" id="login" hidden>
+  <h2>Masuk</h2>
+  <p class="note" style="margin-top:0">Gunakan NIK dan password yang sama dengan portal PDC (PPD Sites).</p>
+  <form id="lf" style="max-width:420px">
+   <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
+   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+   <p class="err" id="le" role="alert"></p>
+   <button class="btn p" type="submit">Masuk</button>
+  </form>
+ </div>
+ <div id="app" hidden>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="note" id="msg" role="status" style="margin:0 0 12px"></p>
+  <div id="view"></div>
+ </div>
+</main>
+
+<style>
+.timer{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px}
+@media(max-width:860px){.timer{grid-template-columns:minmax(0,1fr)}}
+.clock{font:800 clamp(40px,7vw,64px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--navy)}
+:root[data-theme=dark] .clock{color:#7fd3f5}
+@media (prefers-color-scheme:dark){.clock{color:#7fd3f5}}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.act{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;cursor:pointer;text-align:left;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+.act small{font-weight:600;color:var(--mut);font-size:12px}
+.act.pr{border-color:var(--teal)}.act.sc{border-color:var(--org)}
+.act.on.pr{background:var(--teal);color:#062b26}.act.on.sc{background:var(--org);color:#1b1206}
+.act.on small{color:inherit}
+.grp{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}
+.split{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--soft)}
+.split b{display:block;height:100%}
+.devrow{display:grid;grid-template-columns:160px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.devrow{grid-template-columns:minmax(0,1fr) 44px}.devrow select{grid-column:1/-1}}
+.x{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font-weight:800;cursor:pointer}
+.resume{width:100%;min-height:320px;font:13px/1.55 ui-monospace,Consolas,monospace;background:var(--soft)}
+</style>
+
+<script>
+{
+/* ================= Konfigurasi ================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWVSYTTgiV6NaD-kezYQTdzgQzVIspfk1vznREOU49cOsE/exec';
+const DEMO = /[?&]demo\b/.test(location.search);
+const SITES = ['TRA','BEI','MME','BGG','BMP','WKA-HAULING','POOL-SOETTA'];
+const PRIMER = [['dig','Dig to load'],['swl','Swing load'],['dump','Dump'],['swe','Swing empty']];
+const SEKUNDER = [['prep','Dig to prepare'],['pos','Positioning'],['clr','Clearing'],['wait','Wait to dump'],['idle','Idle']];
+const ALL = [...PRIMER, ...SEKUNDER], PK = PRIMER.map(a => a[0]);
+const M4E = ['Man','Machine','Method','Material','Environment'];
+const TARGET_PRIMER = 80;
+
+/* ================= Utilitas ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => ymd(new Date());
+const hm = () => new Date().toTimeString().slice(0,5);
+const fmtD = s => { const d = new Date(String(s).slice(0,10)+'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
+const sec = ms => (ms/1000).toFixed(1);
+const clk = ms => { const t = Math.floor(ms/100)/10, m = Math.floor(t/60); return `${String(m).padStart(2,'0')}:${(t%60).toFixed(1).padStart(4,'0')}`; };
+const num = v => +String(v ?? '').replace(',', '.') || 0;
+const ss = { get(k){ try{ return JSON.parse(sessionStorage.getItem(k)||'null') }catch(e){ return null } }, set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const ls = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} } };
+const flash = (t, bad) => { const m = $('#msg'); m.textContent = t; m.style.color = bad ? 'var(--red)' : ''; };
+
+/* ================= Data: Apps Script (atau mode contoh dengan ?demo) ================= */
+const Local = {
+  async call(a, d){
+    const k = 'opd-demo-' + d.sheet;
+    if (a === 'login') return {token:'demo', nik:d.nik, nama:'Observer Demo', role:'admin', site:'HO'};
+    if (a === 'list') return ls.get(k, seed());
+    if (a === 'add') { const r = {...d.row, id: Date.now().toString(36), nik:'demo', nama:'Observer Demo', dibuat:new Date().toISOString()}; ls.set(k, [...ls.get(k, seed()), r]); return r; }
+    if (a === 'update') { ls.set(k, ls.get(k, seed()).map(r => r.id === d.id ? {...r, ...d.patch} : r)); return true; }
+    if (a === 'remove') { ls.set(k, ls.get(k, seed()).filter(r => r.id !== d.id)); return true; }
+    return true;
+  }
+};
+function seed(){
+  const t = today();
+  return [
+    {id:'s1',tanggal:t,jam:'09:00',shift:'1',site:'TRA',lokasi:'Front 16',jenis:'Loader',unit:'EX 020',model:'Sany SY500',operator:'Fanly K',observer:'Rahmad Setia Adi',ctplan:20,ctactual:25.9,primer:78,passing:4,jmlhauler:10,produktivitas:271,deviasi:'Method: Metode top loading\nMaterial: Front licin banyak spoil\nMan: Operator tidak mengenakan rompi',rekomendasi:'Alokasikan DZ atau GD untuk scrap front\nArahkan exca memberi tanggul saat loading',treatment:'Sosialisasi pentingnya mengenakan rompi\nSosialisasi digging sequence dari sudut terjauh ke terdekat',followup:'',status:'Open',detail:'{}'},
+    {id:'s2',tanggal:t,jam:'10:30',shift:'1',site:'BGG',lokasi:'Pit 2',jenis:'Hauler',unit:'DT 204',model:'HD465',operator:'Thio Dian P',observer:'Jimi',kecmaxisi:30,kecavgisi:10.6,kecmaxkosong:31.7,kecavgkosong:9.5,jarak:4400,waktutravel:27,deviasi:'Man: Tidak jaga jarak aman antri loading\nMethod: Perpindahan transmisi tidak sesuai',rekomendasi:'Refresh jarak aman antri dumping\nRefresh penggunaan transmisi',treatment:'Sharing P2H\nSharing jarak aman antrian',followup:'Refresh dilakukan saat P5M shift 1',status:'Close',detail:'{}'}
+  ];
+}
+const API = {
+  token: ss.get('pdc-token') || '', user: ss.get('pdc-user'),
+  save(){ ss.set('pdc-token', this.token); ss.set('pdc-user', this.user); },
+  async call(action, d = {}){
+    if (DEMO) return Local.call(action, d);
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({action, token:this.token, ...d})});
+    const j = await r.json();
+    if (!j.ok) { if (j.error === 'SESSION') { logout(); throw new Error('Sesi habis, silakan masuk lagi.'); } throw new Error(j.error || 'Gagal'); }
+    return j.data;
+  }
+};
+let rows = null;
+const loadObs = async (force) => { if (!rows || force) rows = (await API.call('list', {sheet:'Observasi'})).map(r => ({...r, tanggal:String(r.tanggal).slice(0,10)})); return rows; };
+const role = () => String(API.user?.role || '').toLowerCase();
+const canWrite = () => DEMO || role() !== 'manajemen';
+const defSite = () => { const s = String(API.user?.site || '').toUpperCase(); return SITES.includes(s) ? s : SITES[0]; };
+const lockSite = () => role() === 'instruktur' && SITES.includes(String(API.user?.site || '').toUpperCase());
+
+/* ================= Kerangka ================= */
+const VIEWS = [['loader','Observasi Loader'],['hauler','Observasi Hauler'],['riwayat','Riwayat & Follow-up'],['dash','Dashboard']];
+let view = 'loader';
+const box = () => $('#view');
+function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+async function show(v){
+  if (view === 'loader' && v !== 'loader' && T.running && !confirmLeave()) return;
+  view = v; tabs(); flash('');
+  box().innerHTML = '<p class="note">Memuat…</p>';
+  try { await R[v](); } catch(e){ box().innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function confirmLeave(){ flash('Timer masih berjalan. Tekan Stop dulu sebelum pindah menu.', 1); return false; }
+const opts = (a, sel) => a.map(x => `<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const fld = (id, lbl, inp, cls) => `<div${cls ? ` class="${cls}"` : ''}><label for="${id}">${lbl}</label>${inp}</div>`;
+
+/* Bagian bersama: identitas observasi */
+function identitas(jenis){
+  const u = API.user || {}, site = defSite();
+  return `<div class="fg">
+   ${fld('o-tg','Tanggal',`<input id="o-tg" type="date" value="${today()}">`)}
+   ${fld('o-jm','Jam',`<input id="o-jm" type="time" value="${hm()}">`)}
+   ${fld('o-sh','Shift',`<select id="o-sh">${opts(['1','2'])}</select>`)}
+   ${fld('o-st','Site', lockSite() ? `<input id="o-st" value="${esc(site)}" readonly>` : `<select id="o-st">${opts(SITES, site)}</select>`)}
+   ${fld('o-lk','Lokasi / front',`<input id="o-lk" placeholder="mis. Front 16, TOS 13">`)}
+   ${fld('o-un','No. unit',`<input id="o-un" required placeholder="${jenis==='Loader'?'mis. EX 020':'mis. DT 204'}">`)}
+   ${fld('o-md','Model unit',`<input id="o-md" placeholder="${jenis==='Loader'?'mis. Sany SY500':'mis. HD465'}">`)}
+   ${fld('o-op','Operator',`<input id="o-op" required>`)}
+   ${fld('o-ob','Observer / PIC',`<input id="o-ob" value="${esc(u.nama || '')}">`, 'w2')}
+  </div>`;
+}
+function analisa(){
+  return `<div class="card"><h2>Analisa &amp; tindak lanjut</h2><p class="note" style="margin-top:0">Kelompokkan deviasi ke 4M1E: Man, Machine, Method, Material, Environment.</p>
+   <h3>Deviasi</h3><div id="devs"></div><button class="btn s" type="button" id="dev-add">+ Tambah deviasi</button>
+   <div class="grid2" style="margin-top:6px">
+    ${fld('o-rk','Rekomendasi (satu per baris)',`<textarea id="o-rk" placeholder="mis. Alokasikan DZ untuk scrap front"></textarea>`)}
+    ${fld('o-tr','Treatment on field (satu per baris)',`<textarea id="o-tr" placeholder="mis. Sosialisasi digging sequence"></textarea>`)}
+   </div>
+   ${fld('o-fu','Rencana follow-up perbaikan (opsional)',`<input id="o-fu" placeholder="mis. Scrap front oleh DZ shift 2">`)}
+  </div>`;
+}
+function devRow(cat = 'Man', txt = ''){ return `<div class="devrow"><select aria-label="Kategori 4M1E">${opts(M4E, cat)}</select><input aria-label="Deviasi" value="${esc(txt)}" placeholder="Deviasi yang ditemukan"><button type="button" class="x" aria-label="Hapus">×</button></div>`; }
+function bindAnalisa(){
+  const d = $('#devs'); d.innerHTML = devRow();
+  $('#dev-add').onclick = () => d.insertAdjacentHTML('beforeend', devRow());
+  d.addEventListener('click', e => { if (e.target.closest('.x')) e.target.closest('.devrow').remove(); });
+}
+function readBase(jenis){
+  const devs = [...document.querySelectorAll('#devs .devrow')].map(r => [r.querySelector('select').value, r.querySelector('input').value.trim()]).filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join('\n');
+  return {tanggal:$('#o-tg').value, jam:$('#o-jm').value, shift:$('#o-sh').value, site:$('#o-st').value, lokasi:$('#o-lk').value.trim(), jenis, unit:$('#o-un').value.trim(), model:$('#o-md').value.trim(), operator:$('#o-op').value.trim(), observer:$('#o-ob').value.trim(),
+    deviasi:devs, rekomendasi:$('#o-rk').value.trim(), treatment:$('#o-tr').value.trim(), followup:$('#o-fu').value.trim(), status:'Open'};
+}
+async function saveObs(row){
+  if (!row.unit || !row.operator) { flash('Isi no. unit dan nama operator.', 1); return false; }
+  flash('Menyimpan…');
+  try { await API.call('add', {sheet:'Observasi', row}); rows = null; flash('Observasi tersimpan ✓'); return true; }
+  catch(e){ flash('Gagal menyimpan: ' + e.message, 1); return false; }
+}
+
+/* ================= Cycle timer loader ================= */
+const T = {running:false, cur:null, t0:0, start:0, tot:{}, freq:{}, dumps:0, trucks:0, raf:0};
+function tReset(){ Object.assign(T, {running:false, cur:null, t0:0, start:0, dumps:0, trucks:0}); ALL.forEach(([k]) => { T.tot[k] = 0; T.freq[k] = 0; }); }
+tReset();
+function tSwitch(k){
+  const now = performance.now();
+  if (T.cur) T.tot[T.cur] += now - T.t0;
+  if (!T.running) { T.running = true; T.start = now; }
+  T.cur = k; T.t0 = now; T.freq[k]++;
+  if (k === 'dump') T.dumps++;
+  tDraw(); tLoop();
+}
+function tStop(){ const now = performance.now(); if (T.cur) T.tot[T.cur] += now - T.t0; T.cur = null; T.running = false; cancelAnimationFrame(T.raf); tDraw(); }
+function tLoop(){ cancelAnimationFrame(T.raf); const f = () => { if (!T.running) return; const el = $('#clk'); if (!el) return; el.textContent = clk(T.tot[T.cur] + performance.now() - T.t0); const e2 = $('#clk-all'); if (e2) e2.textContent = clk(liveTotal()); T.raf = requestAnimationFrame(f); }; T.raf = requestAnimationFrame(f); }
+const liveTotal = () => ALL.reduce((s,[k]) => s + T.tot[k], 0) + (T.cur ? performance.now() - T.t0 : 0);
+function calc(){
+  const p = PK.reduce((s,k) => s + T.tot[k], 0), all = ALL.reduce((s,[k]) => s + T.tot[k], 0);
+  const cyc = T.dumps || 0;
+  const ct = cyc ? p / cyc / 1000 : 0;
+  return {primer: all ? Math.round(p / all * 100) : 0, ct: Math.round(ct * 10) / 10, cyc, passing: T.trucks ? Math.round(cyc / T.trucks * 10) / 10 : 0,
+    avg: Object.fromEntries(ALL.map(([k]) => [k, T.freq[k] ? Math.round(T.tot[k] / T.freq[k] / 100) / 10 : 0]))};
+}
+function tDraw(){
+  ALL.forEach(([k]) => { const b = document.querySelector(`[data-act="${k}"]`); if (b) { b.classList.toggle('on', T.cur === k); b.querySelector('small').textContent = `${T.freq[k]}× · ${sec(T.tot[k])} dtk`; } });
+  const c = calc();
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('#c-cyc', c.cyc); set('#c-ct', c.ct ? c.ct + ' dtk' : '–'); set('#c-pr', c.primer + '%'); set('#c-tr', T.trucks); set('#c-ps', c.passing || '–');
+  const sp = $('#split'); if (sp) sp.innerHTML = `<b style="width:${c.primer}%;background:var(--teal)"></b><b style="width:${100 - c.primer}%;background:var(--org)"></b>`;
+  set('#clk-act', T.cur ? ALL.find(a => a[0] === T.cur)[1] : (T.running ? '' : 'Tekan aktivitas untuk mulai'));
+  if (!T.running) { set('#clk', clk(0)); }
+  const st = $('#t-stop'); if (st) st.disabled = !T.running;
+  if (!T.running && T.dumps) { $('#o-ct') && ($('#o-ct').value = c.ct); $('#o-pr') && ($('#o-pr').value = c.primer); $('#o-ps') && ($('#o-ps').value = c.passing); prod(); }
+}
+function prod(){
+  const kb = num($('#o-kb')?.value), bf = num($('#o-bf')?.value), fk = num($('#o-fk')?.value), ct = num($('#o-ct')?.value);
+  const q = ct ? Math.round(kb * bf * 3600 * fk / ct) : 0;
+  const el = $('#o-q'); if (el) el.textContent = q ? q + ' m³/jam' : '–';
+  return q;
+}
+
+/* ================= Tampilan ================= */
+const R = {
+  async loader(){
+    box().innerHTML = `
+    <div class="card"><h2>Observasi Loader (excavator)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Loader')}</div>
+    <div class="card"><h2>Cycle timer</h2><p class="note" style="margin-top:0">Langkah 2 · Tekan tombol aktivitas setiap kali unit berganti gerakan. Satu cycle dihitung setiap <b>Dump</b>. Tekan <b>+1 Hauler terisi</b> saat hauler berangkat untuk menghitung passing.</p>
+     <div class="timer">
+      <div>
+       <div class="grp">AKTIVITAS PRIMER</div>
+       <div class="acts">${PRIMER.map(([k,t]) => `<button type="button" class="act pr" data-act="${k}">${t}<small>0× · 0.0 dtk</small></button>`).join('')}</div>
+       <div class="grp">AKTIVITAS SEKUNDER</div>
+       <div class="acts">${SEKUNDER.map(([k,t]) => `<button type="button" class="act sc" data-act="${k}">${t}<small>0× · 0.0 dtk</small></button>`).join('')}<button type="button" class="act" id="t-truck" style="border-style:dashed">+1 Hauler terisi<small>hitung passing</small></button></div>
+      </div>
+      <div class="card" style="margin:0;background:var(--soft)">
+       <div class="note" id="clk-act">Tekan aktivitas untuk mulai</div>
+       <div class="clock" id="clk">00:00.0</div>
+       <div class="note">Total observasi <b id="clk-all">00:00.0</b></div>
+       <div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 10px">
+        <div class="card"><b id="c-cyc">0</b><span>Cycle</span></div><div class="card"><b id="c-ct">–</b><span>Avg cycle time</span></div>
+        <div class="card"><b id="c-tr">0</b><span>Hauler terisi</span></div><div class="card"><b id="c-ps">–</b><span>Avg passing</span></div>
+       </div>
+       <div class="note" style="display:flex;justify-content:space-between"><span>Primer <b id="c-pr">0%</b></span><span>target ≥ ${TARGET_PRIMER}%</span></div>
+       <div class="split" id="split"></div>
+       <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn p" type="button" id="t-stop" disabled>Stop</button><button class="btn s" type="button" id="t-rst">Reset</button></div>
+      </div>
+     </div>
+    </div>
+    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Terisi otomatis setelah Stop. Bisa diubah manual bila observasi memakai CAT Cycle Timer atau aplikasi lain.</p>
+     <div class="fg">
+      ${fld('o-cp','Cycle time plan (dtk)',`<input id="o-cp" type="number" step="0.1" value="20">`)}
+      ${fld('o-ct','Cycle time actual (dtk)',`<input id="o-ct" type="number" step="0.1">`)}
+      ${fld('o-pr','Aktivitas primer (%)',`<input id="o-pr" type="number" min="0" max="100">`)}
+      ${fld('o-ps','Avg passing',`<input id="o-ps" type="number" step="0.1">`)}
+      ${fld('o-jh','Jumlah hauler di fleet',`<input id="o-jh" type="number" min="0">`)}
+      ${fld('o-kb','Kapasitas bucket KB (m³)',`<input id="o-kb" type="number" step="0.1" value="3.2">`)}
+      ${fld('o-bf','Bucket fill factor BF',`<input id="o-bf" type="number" step="0.01" value="0.9">`)}
+      ${fld('o-fk','Faktor koreksi FK',`<input id="o-fk" type="number" step="0.01" value="0.83">`)}
+     </div>
+     <p style="margin:14px 0 0">Produktivitas Q = KB × BF × 3600 × FK ÷ CT = <b id="o-q">–</b></p>
+    </div>
+    ${analisa()}
+    ${canWrite() ? '<button class="btn p" type="button" id="o-sv">Simpan observasi</button>' : '<p class="note">Akun manajemen hanya bisa melihat.</p>'}
+    <div id="o-out"></div>`;
+    bindAnalisa();
+    document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => tSwitch(b.dataset.act));
+    $('#t-truck').onclick = () => { T.trucks++; tDraw(); };
+    $('#t-stop').onclick = tStop;
+    $('#t-rst').onclick = () => { tStop(); tReset(); tDraw(); };
+    ['#o-kb','#o-bf','#o-fk','#o-ct'].forEach(s => $(s).oninput = prod);
+    tDraw(); if (T.running) tLoop();
+    const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
+      if (T.running) return flash('Tekan Stop dulu sebelum menyimpan.', 1);
+      const c = calc();
+      const row = {...readBase('Loader'), ctplan:num($('#o-cp').value), ctactual:num($('#o-ct').value), primer:num($('#o-pr').value), passing:num($('#o-ps').value), jmlhauler:num($('#o-jh').value), produktivitas:prod(),
+        detail: JSON.stringify({kb:num($('#o-kb').value), bf:num($('#o-bf').value), fk:num($('#o-fk').value), cycle:c.cyc, hauler:T.trucks, durasi:Math.round(ALL.reduce((s,[k]) => s + T.tot[k], 0)/1000), avg:c.avg, freq:{...T.freq}})};
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); tReset(); }
+    };
+  },
+
+  async hauler(){
+    box().innerHTML = `
+    <div class="card"><h2>Observasi Hauler (dump truck)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek. Data kecepatan diambil dari aplikasi GPS (mis. GPS Tools) selama satu siklus muatan dan kosongan.</p>${identitas('Hauler')}
+     <div class="fg">${fld('o-ld','Loader yang melayani',`<input id="o-ld" placeholder="mis. EX 021">`)}</div></div>
+    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Langkah 2 · Masukkan data dari GPS tools.</p>
+     <div class="fg">
+      ${fld('h-mi','Kec. max muatan (km/jam)',`<input id="h-mi" type="number" step="0.1">`)}
+      ${fld('h-ai','Kec. rata-rata muatan (km/jam)',`<input id="h-ai" type="number" step="0.1">`)}
+      ${fld('h-mk','Kec. max kosongan (km/jam)',`<input id="h-mk" type="number" step="0.1">`)}
+      ${fld('h-ak','Kec. rata-rata kosongan (km/jam)',`<input id="h-ak" type="number" step="0.1">`)}
+      ${fld('h-jr','Jarak (m)',`<input id="h-jr" type="number">`)}
+      ${fld('h-wt','Waktu travel (menit)',`<input id="h-wt" type="number" step="0.1">`)}
+      ${fld('h-lim','Batas kecepatan site (km/jam)',`<input id="h-lim" type="number" value="30">`)}
+     </div><p class="note" id="h-warn"></p>
+    </div>
+    ${analisa()}
+    ${canWrite() ? '<button class="btn p" type="button" id="o-sv">Simpan observasi</button>' : '<p class="note">Akun manajemen hanya bisa melihat.</p>'}
+    <div id="o-out"></div>`;
+    bindAnalisa();
+    const warn = () => { const lim = num($('#h-lim').value), mx = Math.max(num($('#h-mi').value), num($('#h-mk').value)); $('#h-warn').innerHTML = lim && mx > lim ? `<span class="err">Kecepatan maksimum ${mx} km/jam melebihi batas ${lim} km/jam. Catat sebagai deviasi.</span>` : ''; };
+    ['#h-mi','#h-mk','#h-lim'].forEach(s => $(s).oninput = warn);
+    const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
+      const row = {...readBase('Hauler'), kecmaxisi:num($('#h-mi').value), kecavgisi:num($('#h-ai').value), kecmaxkosong:num($('#h-mk').value), kecavgkosong:num($('#h-ak').value), jarak:num($('#h-jr').value), waktutravel:num($('#h-wt').value),
+        detail: JSON.stringify({loader:$('#o-ld').value.trim(), batas:num($('#h-lim').value)})};
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); }
+    };
+  },
+
+  async riwayat(){
+    const all = await loadObs(true);
+    const m = today().slice(0,7);
+    box().innerHTML = `<div class="card"><h2>Riwayat observasi &amp; follow-up</h2><p class="note" style="margin-top:0">Langkah 5 · Buka observasi untuk melihat resume, lalu catat action perbaikan dan tutup (Close) bila sudah selesai.</p>
+     <div class="bar"><input id="f-bl" type="month" value="${m}" aria-label="Bulan"><select id="f-st" aria-label="Site"><option value="">Semua site</option>${opts(SITES)}</select><select id="f-jn" aria-label="Jenis"><option value="">Loader &amp; hauler</option><option>Loader</option><option>Hauler</option></select><select id="f-ss" aria-label="Status"><option value="">Open &amp; close</option><option>Open</option><option>Close</option></select></div>
+     <div class="scroll"><table><thead><tr><th>Tanggal</th><th>Site</th><th>Jenis</th><th>Unit</th><th>Operator</th><th>Hasil</th><th>Status</th><th></th></tr></thead><tbody id="f-tb"></tbody></table></div></div>
+     <div id="f-det"></div>`;
+    const draw = () => {
+      const bl = $('#f-bl').value, st = $('#f-st').value, jn = $('#f-jn').value, s2 = $('#f-ss').value;
+      const l = all.filter(r => (!bl || r.tanggal.startsWith(bl)) && (!st || r.site === st) && (!jn || r.jenis === jn) && (!s2 || r.status === s2)).sort((a,b) => (b.tanggal + b.jam).localeCompare(a.tanggal + a.jam));
+      $('#f-tb').innerHTML = l.map(r => `<tr><td>${esc(fmtD(r.tanggal))} ${esc(r.jam)}</td><td>${esc(r.site)}</td><td>${esc(r.jenis)}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.operator)}</td><td>${r.jenis === 'Loader' ? `CT ${esc(r.ctactual)}/${esc(r.ctplan)} dtk · primer ${esc(r.primer)}%` : `Max ${esc(Math.max(+r.kecmaxisi||0, +r.kecmaxkosong||0))} km/jam`}</td><td><span class="pill ${r.status === 'Close' ? 'close' : 'open'}">${esc(r.status || 'Open')}</span></td><td><button class="btn s" style="min-height:36px;padding:0 12px" data-id="${esc(r.id)}">Buka</button></td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada observasi untuk filter ini.</td></tr>';
+    };
+    draw();
+    ['#f-bl','#f-st','#f-jn','#f-ss'].forEach(s => $(s).onchange = draw);
+    $('#f-tb').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const r = all.find(x => x.id === b.dataset.id); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, draw); $('#f-det').scrollIntoView({behavior:'smooth'}); });
+  },
+
+  async dash(){
+    const all = await loadObs(true);
+    let bl = today().slice(0,7), st = '';
+    const render = () => {
+      const l = all.filter(r => (!bl || r.tanggal.startsWith(bl)) && (!st || r.site === st));
+      const L = l.filter(r => r.jenis === 'Loader'), H = l.filter(r => r.jenis === 'Hauler');
+      const avg = (a, k) => a.length ? Math.round(a.reduce((s,r) => s + (+r[k] || 0), 0) / a.length * 10) / 10 : 0;
+      const ctOk = L.filter(r => +r.ctactual && +r.ctactual <= +r.ctplan).length;
+      const prOk = L.filter(r => +r.primer >= TARGET_PRIMER).length;
+      const open = l.filter(r => r.status !== 'Close').length;
+      const dev = Object.fromEntries(M4E.map(k => [k, 0]));
+      l.forEach(r => String(r.deviasi || '').split('\n').forEach(x => { const k = x.split(':')[0].trim(); if (dev[k] !== undefined) dev[k]++; }));
+      const dmax = Math.max(1, ...Object.values(dev));
+      const per = SITES.map(s => { const a = l.filter(r => r.site === s), aL = a.filter(r => r.jenis === 'Loader'); return [s, a.length, avg(aL,'ctactual'), avg(aL,'primer'), a.filter(r => r.status !== 'Close').length]; }).filter(x => x[1]);
+      box().innerHTML = `<div class="card"><h2>Dashboard observasi productivity</h2>
+        <div class="bar" style="margin-top:10px"><input id="d-bl" type="month" value="${bl}" aria-label="Bulan"><select id="d-st" aria-label="Site"><option value="">Semua site</option>${opts(SITES, st)}</select></div></div>
+       <div class="kpi">
+        <div class="card"><b>${l.length}</b><span>Observasi (${L.length} loader · ${H.length} hauler)</span></div>
+        <div class="card"><b>${avg(L,'ctactual') || '–'}</b><span>Avg CT actual (dtk) · plan ${avg(L,'ctplan') || '–'}</span></div>
+        <div class="card"><b style="color:${avg(L,'primer') >= TARGET_PRIMER ? 'var(--tealD)' : 'var(--orgd)'}">${avg(L,'primer')}%</b><span>Avg aktivitas primer · target ${TARGET_PRIMER}%</span></div>
+        <div class="card"><b>${L.length ? Math.round(ctOk / L.length * 100) : 0}%</b><span>Loader CT sesuai plan</span></div>
+        <div class="card"><b>${avg(L,'produktivitas') || '–'}</b><span>Avg produktivitas (m³/jam)</span></div>
+        <div class="card"><b style="color:${open ? 'var(--orgd)' : 'var(--tealD)'}">${open}</b><span>Follow-up masih open</span></div>
+       </div>
+       <div class="grid2">
+        <div class="card"><h3>Deviasi per kategori 4M1E</h3>${M4E.map(k => `<div class="br"><span>${k}</span><i><b style="width:${dev[k]/dmax*100}%;background:var(--org)"></b></i><em>${dev[k]}</em></div>`).join('')}</div>
+        <div class="card"><h3>Loader: primer ≥ ${TARGET_PRIMER}%</h3><div class="br"><span>Mencapai</span><i><b style="width:${L.length ? prOk/L.length*100 : 0}%;background:var(--teal)"></b></i><em>${prOk}/${L.length}</em></div><div class="br"><span>Belum</span><i><b style="width:${L.length ? (L.length-prOk)/L.length*100 : 0}%;background:var(--org)"></b></i><em>${L.length-prOk}/${L.length}</em></div>
+         <h3 style="margin-top:18px">Hauler</h3><div class="br"><span>Avg kec. muatan</span><i><b style="width:${Math.min(100, avg(H,'kecavgisi')/40*100)}%;background:var(--blue)"></b></i><em>${avg(H,'kecavgisi')} km/j</em></div><div class="br"><span>Avg kec. kosongan</span><i><b style="width:${Math.min(100, avg(H,'kecavgkosong')/40*100)}%;background:var(--blue)"></b></i><em>${avg(H,'kecavgkosong')} km/j</em></div></div>
+       </div>
+       <div class="card"><h3>Per site</h3><div class="scroll"><table><thead><tr><th>Site</th><th>Observasi</th><th>Avg CT loader (dtk)</th><th>Avg primer</th><th>Follow-up open</th></tr></thead><tbody>${per.map(p => `<tr><td><b>${esc(p[0])}</b></td><td>${p[1]}</td><td>${p[2] || '–'}</td><td>${p[3] ? p[3] + '%' : '–'}</td><td>${p[4]}</td></tr>`).join('') || '<tr><td colspan="5" class="note">Belum ada observasi pada periode ini.</td></tr>'}</tbody></table></div></div>`;
+      $('#d-bl').onchange = e => { bl = e.target.value; render(); };
+      $('#d-st').onchange = e => { st = e.target.value; render(); };
+    };
+    render();
+  }
+};
+
+/* ================= Resume & follow-up ================= */
+function resumeText(r){
+  const lines = s => String(s || '').split('\n').filter(Boolean);
+  let t = `*RESUME OBSERVASI ${String(r.jenis).toUpperCase()} ${r.unit}${r.model ? ' ' + r.model : ''}*\nTanggal : ${fmtD(r.tanggal)}\nJam : ${r.jam} (shift ${r.shift})\nOperator : ${r.operator}\nNo. unit : ${r.unit}\nPIC : ${r.observer}\nSite / lokasi : ${r.site}${r.lokasi ? ' · ' + r.lokasi : ''}\n\n*HASIL OBSERVASI*\n`;
+  if (r.jenis === 'Loader') t += `1. Average cycle time\n   - Plan : ${r.ctplan} detik\n   - Actual : ${r.ctactual} detik\n2. Aktivitas primer : ${r.primer}% (target ≥ ${TARGET_PRIMER}%)\n3. Avg passing : ${r.passing}\n4. Jumlah hauler : ${r.jmlhauler || '-'}\n5. Produktivitas : ${r.produktivitas || '-'} m³/jam\n`;
+  else t += `Muatan\n- Kec. max : ${r.kecmaxisi} km/jam\n- Kec. rata-rata : ${r.kecavgisi} km/jam\nKosongan\n- Kec. max : ${r.kecmaxkosong} km/jam\n- Kec. rata-rata : ${r.kecavgkosong} km/jam\nWaktu travel : ${r.waktutravel} menit\nJarak : ${r.jarak} m\n`;
+  t += `\n*A. DEVIASI (4M1E)*\n${lines(r.deviasi).map(x => '- ' + x).join('\n') || '-'}\n\n*B. REKOMENDASI*\n${lines(r.rekomendasi).map(x => '- ' + x).join('\n') || '-'}\n\n*C. TREATMENT ON FIELD*\n${lines(r.treatment).map(x => '- ' + x).join('\n') || '-'}`;
+  if (r.followup) t += `\n\n*D. FOLLOW-UP PERBAIKAN*\n- ${r.followup} (${r.status || 'Open'})`;
+  return t;
+}
+function resumeCard(r){ return `<div class="card" style="margin-top:16px"><h2>Resume observasi</h2><p class="note" style="margin-top:0">Langkah 5 · Kesimpulan siap dibagikan ke customer / Operation Department.</p><textarea class="resume" readonly id="rs-t">${esc(resumeText(r))}</textarea><div style="margin-top:10px"><button class="btn p" type="button" id="rs-c">Salin untuk WhatsApp</button></div></div>`; }
+function bindResume(){ const b = $('#rs-c'); if (b) b.onclick = async () => { const t = $('#rs-t').value; try { await navigator.clipboard.writeText(t); flash('Resume disalin. Tempel di WhatsApp.'); } catch(e){ $('#rs-t').select(); flash('Tekan Salin / Ctrl+C untuk menyalin.', 1); } }; }
+function followCard(r){
+  if (!canWrite()) return '';
+  return `<div class="card"><h2>Follow-up perbaikan</h2><div class="fg">${fld('fu-t','Action perbaikan',`<input id="fu-t" value="${esc(r.followup)}">`, 'w2')}${fld('fu-s','Status',`<select id="fu-s">${opts(['Open','Close'], r.status || 'Open')}</select>`)}</div><button class="btn p" type="button" id="fu-sv" style="margin-top:12px">Simpan follow-up</button></div>`;
+}
+function bindFollow(r, redraw){
+  const b = $('#fu-sv'); if (!b) return;
+  b.onclick = async () => {
+    const patch = {followup:$('#fu-t').value.trim(), status:$('#fu-s').value};
+    flash('Menyimpan…');
+    try { await API.call('update', {sheet:'Observasi', id:r.id, patch}); Object.assign(r, patch); redraw(); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, redraw); flash('Follow-up tersimpan ✓'); }
+    catch(e){ flash('Gagal menyimpan: ' + e.message, 1); }
+  };
+}
+
+/* ================= Masuk / keluar ================= */
+function enter(){
+  $('#login').hidden = true; $('#app').hidden = false; document.body.classList.add('in');
+  $('#who').innerHTML = `<a href="../" style="color:#bcd3e6">← Portal PDC</a><span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
+  $('#out').onclick = logout;
+  tabs(); show(view);
+}
+function logout(){ document.body.classList.remove('in'); API.token = ''; API.user = null; API.save(); $('#app').hidden = true; $('#login').hidden = false; $('#who').innerHTML = '<a href="../" class="note" style="color:#bcd3e6">← Portal PDC</a>'; }
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nik = $('#nik').value.trim(), pw = $('#pw').value, le = $('#le');
+  le.textContent = 'Memeriksa…';
+  try {
+    const u = await API.call('login', {nik, password:pw});
+    if (u.mustChange) { le.textContent = 'Ini login pertama. Buat password baru dulu di portal PDC, lalu masuk lagi di sini.'; return; }
+    API.token = u.token; API.user = u; API.save(); le.textContent = ''; $('#pw').value = ''; enter();
+  } catch(err){ le.textContent = err.message; }
+});
+if (API.token && API.user && !API.user.mustChange) enter(); else logout();
+}
+</script>
+</body>
+</html>
