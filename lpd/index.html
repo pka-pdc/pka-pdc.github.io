@@ -56,7 +56,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar>select,.bar>input{width:auto;flex:1 1 150px}
 main{padding:20px 16px 70px}
 body.is-home #main{max-width:none;padding:0}body.is-home #msg{display:none}
-.row-act{display:flex;gap:8px;flex-wrap:wrap}
+.row-act{display:flex;gap:8px;flex-wrap:nowrap}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);margin:2px 4px 2px 0}
 .hav{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px}
@@ -72,6 +72,11 @@ dialog::backdrop{background:rgba(5,20,35,.55)}
 .dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .dlg-h h2{font-size:19px;flex:1}.dlg-b{padding:4px 18px 18px;max-height:75vh;overflow:auto}
 .lst textarea{min-height:120px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.chip{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.chip b{grid-row:1/3;align-self:center;font:700 20px 'Barlow Semi Condensed',sans-serif;color:#025597}
+.chip span{font-size:12px;color:var(--mut);line-height:1.25}.chip em{font-style:normal;font-weight:800}
+.chip[aria-pressed=true]{border-color:#fe6b03;box-shadow:inset 0 0 0 2px #fe6b03}
 /* Lembar job description (cetak) */
 .jd{background:#fff;color:#000;font:13px/1.45 Arial,sans-serif;max-width:800px;margin:0 auto;padding:24px;border:1px solid #ccc}
 .jd h1{text-align:center;font-size:20px;letter-spacing:.06em;margin:0}
@@ -114,6 +119,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwaAAFHSyj-rtz6klCY6bWV
 const DEMO = /[?&]demo\b/.test(location.search);
 const SITES = ['HO','TRA','BEI','MME','BGG','BMP','WKA-HAULING'];
 const DOC_KAT = ['SOP','IK','Form','Template','Panduan','Materi'];
+// Departemen mengikuti struktur folder job description.
+const DEPTS = [['PLT','Plant'],['OPR','Operation'],['SCM','Supply Chain Management'],['SHE','Safety, Health & Environment'],['HRG','Human Resources & General Affairs'],['FAB','Finance, Accounting & Budget'],['ICT','Information & Communication Technology'],['CTR','Construction'],['MDV','Management Development'],['PDC','People Development Center']];
+const deptName = k => (DEPTS.find(d => d[0] === k) || [k, k || 'Tanpa departemen'])[1];
+const guessDept = s => { const m = String(s || '').toUpperCase().match(/(PLT|OPR|SCM|SHE|HRG|FAB|ICT|CTR|MDV|PDC)\s*$/); return m ? m[1] : ''; };
+const deptChips = (rows, key, sel) => `<div class="chips">${DEPTS.map(([k,n]) => { const c = rows.filter(r => r[key] === k).length; return `<button type="button" class="chip" data-dept="${k}" aria-pressed="${k===sel}"><b>${k}</b><span>${esc(n)}</span><em>${c}</em></button>`; }).join('')}</div>`;
 const PROGRAMS = [
   ['PSDP','Plant Staff Development Program','Fresh graduate S1 disiapkan menjadi staff Plant: Planner, Tyre Foreman, Foreman, Admin, MCC, Tool Keeper (tidak termasuk Supervisor).'],
   ['FGDP','Fresh Graduate Development Program','Pengembangan lulusan baru di luar Plant sesuai kebutuhan departemen.'],
@@ -267,31 +277,37 @@ R.home = () => {
 };
 
 /* ================= Register dokumen (SOP, IK, Form, dll.) ================= */
+let docDept = '';
 async function docView(kats, title, sub){
-  const all = (await list('Dokumen')).filter(r => kats.includes(r.kategori));
-  box().innerHTML = head(title, sub, isAdmin() ? '<button class="btn p sm" id="d-add" type="button">+ Tambah dokumen</button>' : '') + `
-   <div class="card"><div class="bar"><select id="d-k"><option value="">Semua jenis</option>${opts(kats)}</select><select id="d-s"><option value="">Semua status</option>${opts(['Aktif','Draft','Obsolete'])}</select><input id="d-q" placeholder="Cari nomor / judul"></div>
-   <div class="scroll"><table><thead><tr><th>Jenis</th><th>Nomor</th><th>Judul</th><th>Departemen</th><th>Rev.</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody id="d-body"></tbody></table></div></div>`;
+  const all = (await list('Dokumen')).filter(r => kats.includes(r.kategori)).map(r => ({...r, departemen: String(r.departemen || '').toUpperCase() === 'PLANT' ? 'PLT' : r.departemen}));
+  box().innerHTML = head(title, sub, isAdmin() ? '<button class="btn p sm" id="d-add" type="button">+ Tambah dokumen</button>' : '') + deptChips(all, 'departemen', docDept) + `
+   <div class="card"><div class="bar"><select id="d-dp"><option value="">Semua departemen</option>${opts(DEPTS.map(d => [d[0], d[0] + ' · ' + d[1]]), docDept)}</select><select id="d-k"><option value="">Semua jenis</option>${opts(kats)}</select><select id="d-s"><option value="">Semua status</option>${opts(['Aktif','Draft','Obsolete'])}</select><input id="d-q" placeholder="Cari nomor / judul"></div>
+   <div class="scroll"><table><thead><tr><th>Jenis</th><th>Nomor</th><th>Judul</th><th>Departemen</th><th>Rev.</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody id="d-body"></tbody></table></div><p class="note" id="d-jd"></p></div>`;
   const draw = () => {
+    docDept = $('#d-dp').value;
+    box().querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.dept === docDept));
     const k = $('#d-k').value, st = $('#d-s').value, q = $('#d-q').value.toLowerCase();
-    const a = all.filter(r => (!k || r.kategori === k) && (!st || r.status === st) && (!q || (r.nomor + ' ' + r.judul).toLowerCase().includes(q)));
+    const a = all.filter(r => (!docDept || r.departemen === docDept) && (!k || r.kategori === k) && (!st || r.status === st) && (!q || (r.nomor + ' ' + r.judul).toLowerCase().includes(q)));
     $('#d-body').innerHTML = a.map(r => `<tr><td><span class="tag">${esc(r.kategori)}</span></td><td>${esc(r.nomor)}</td><td><b>${esc(r.judul)}</b></td><td>${esc(r.departemen)}</td><td>${esc(r.revisi)}</td><td>${fmtD(r.tanggal)}</td><td>${esc(r.status)}</td>
-      <td class="row-act">${safeUrl(r.link) ? `<a class="btn t sm" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">Buka</a>` : ''}${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada dokumen.</td></tr>';
+      <td class="row-act">${safeUrl(r.link) ? `<a class="btn t sm" href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener">Buka</a>` : ''}${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="8" class="note">Belum ada ${kats.join(' / ')}${docDept ? ' untuk ' + esc(deptName(docDept)) : ''}.</td></tr>`;
     $('#d-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('Dokumen', b.dataset.del, () => docView(kats, title, sub)));
+    $('#d-jd').innerHTML = docDept ? `<button class="btn s sm" type="button" id="d-tojd">Lihat job description ${esc(docDept)}</button>` : '';
+    if ($('#d-tojd')) $('#d-tojd').onclick = () => { jdDept = docDept; show('jd'); };
   };
-  ['#d-k','#d-s','#d-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  box().querySelectorAll('.chip').forEach(c => c.onclick = () => { $('#d-dp').value = docDept === c.dataset.dept ? '' : c.dataset.dept; draw(); });
+  ['#d-dp','#d-k','#d-s','#d-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
   if ($('#d-add')) $('#d-add').onclick = () => {
     openDlg('Tambah dokumen', `<form id="df"><div class="fg">
       ${fld('df-k','Jenis',`<select id="df-k">${opts(kats)}</select>`)}
       ${fld('df-n','Nomor dokumen',`<input id="df-n" required placeholder="mis. PKA-PLT-SOP-001">`)}
       ${fld('df-j','Judul',`<input id="df-j" required>`,'w2')}
-      ${fld('df-dv','Divisi',`<select id="df-dv">${opts(['PDC','PPD','OPD','LPD','Plant','HRGA','Operation','SHE'])}</select>`)}
-      ${fld('df-dp','Departemen',`<input id="df-dp" value="Plant">`)}
+      ${fld('df-dp','Departemen',`<select id="df-dp">${opts(DEPTS.map(d => [d[0], d[0] + ' · ' + d[1]]), docDept || 'PLT')}</select>`,'w2')}
+      ${fld('df-dv','Pemilik divisi',`<select id="df-dv">${opts(['PDC','PPD','OPD','LPD','Plant','HRGA','Operation','SHE','SCM'])}</select>`)}
       ${fld('df-r','Revisi',`<input id="df-r" value="0">`)}
       ${fld('df-t','Tanggal berlaku',`<input id="df-t" type="date" value="${today()}">`)}
-      ${fld('df-l','Link file (Google Drive / SharePoint, https)',`<input id="df-l" type="url" placeholder="https://drive.google.com/…">`,'w4')}
       ${fld('df-s','Status',`<select id="df-s">${opts(['Aktif','Draft','Obsolete'])}</select>`)}
-      ${fld('df-p','Pemilik proses',`<input id="df-p">`)}
+      ${fld('df-l','Link file (Google Drive / SharePoint, https)',`<input id="df-l" type="url" placeholder="https://drive.google.com/…">`,'w4')}
+      ${fld('df-p','Pemilik proses / jabatan',`<input id="df-p" placeholder="mis. Plant Section Head">`,'w2')}
      </div><p class="err" id="df-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
     $('#df').onsubmit = async e => { e.preventDefault();
       const row = {kategori:$('#df-k').value, nomor:$('#df-n').value.trim(), judul:$('#df-j').value.trim(), divisi:$('#df-dv').value, departemen:$('#df-dp').value, revisi:$('#df-r').value, tanggal:$('#df-t').value, link:safeUrl($('#df-l').value), status:$('#df-s').value, pemilik:$('#df-p').value};
@@ -329,27 +345,32 @@ const JD_SEC = [['tugas','4. Tugas dan tanggung jawab','Satu baris = satu tugas.
   ['training','10. Training','Format: Nama training | Proficiency level']];
 const toLines = v => (J(v) || []).map(x => Array.isArray(x) ? x.join(' | ') : x).join('\n');
 const fromLines = t => JSON.stringify(lines(t).map(l => l.includes('|') ? l.split('|').map(x => x.trim()) : l));
+let jdDept = '';
 R.jd = async () => {
   const all = await list('JobDesc');
-  box().innerHTML = head('Job Description', 'Format standar 11 bagian: identitas jabatan, struktur, tujuan, tugas & tanggung jawab, hubungan kerja, kondisi kerja, perlengkapan, kualifikasi, kompetensi, training dan lembar pengesahan.',
-    isAdmin() ? '<div class="row-act"><button class="btn p sm" id="j-add" type="button">+ Buat JD</button><label class="btn s sm" style="margin:0">Impor Excel JD<input id="j-imp" type="file" accept=".xlsx,.xls" multiple hidden></label></div>' : '') +
-   `<div class="card"><div class="bar"><select id="j-dv"><option value="">Semua divisi</option>${opts([...new Set(all.map(r => r.divisi).filter(Boolean))])}</select><input id="j-q" placeholder="Cari jabatan / nomor"></div>
-    <div class="scroll"><table><thead><tr><th>Nomor</th><th>Jabatan</th><th>Seksi</th><th>Departemen</th><th>Divisi</th><th>Lokasi</th><th>Status</th><th></th></tr></thead><tbody id="j-body"></tbody></table></div><p class="note" id="j-msg"></p></div>`;
+  box().innerHTML = head('Job Description', `${all.length} jabatan, dikelompokkan per departemen. Format standar 11 bagian: identitas, struktur, tujuan, tugas & tanggung jawab, hubungan kerja, kondisi kerja, perlengkapan, kualifikasi, kompetensi, training dan pengesahan.`,
+    isAdmin() ? '<div class="row-act"><button class="btn p sm" id="j-add" type="button">+ Buat JD</button><label class="btn s sm" style="margin:0">Impor Excel JD<input id="j-imp" type="file" accept=".xlsx,.xls" multiple hidden></label></div>' : '') + deptChips(all, 'kode', jdDept) +
+   `<div class="card"><div class="bar"><select id="j-dp"><option value="">Semua departemen</option>${opts(DEPTS.map(d => [d[0], d[0] + ' · ' + d[1]]), jdDept)}</select><select id="j-ar"><option value="">HO &amp; Site</option>${opts(['HO','Site'])}</select><input id="j-q" placeholder="Cari jabatan / nomor"></div>
+    <div class="scroll"><table><thead><tr><th>Dept</th><th>Area</th><th>Jabatan</th><th>Nomor</th><th>Atasan langsung</th><th>Status</th><th></th></tr></thead><tbody id="j-body"></tbody></table></div><p class="note" id="j-msg"></p></div>`;
   const draw = () => {
-    const dv = $('#j-dv').value, q = $('#j-q').value.toLowerCase();
-    const a = all.filter(r => (!dv || r.divisi === dv) && (!q || (r.jabatan + ' ' + r.nomor).toLowerCase().includes(q))).sort((x, y) => String(x.jabatan).localeCompare(y.jabatan));
-    $('#j-body').innerHTML = a.map(r => `<tr><td>${esc(r.nomor)}</td><td><b>${esc(r.jabatan)}</b></td><td>${esc(r.seksi)}</td><td>${esc(r.departemen)}</td><td>${esc(r.divisi)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.status)}</td>
-      <td class="row-act"><button class="btn t sm" data-see="${esc(r.id)}" type="button">Lihat</button>${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada job description. Buat baru atau impor file Excel JD.</td></tr>';
+    jdDept = $('#j-dp').value;
+    box().querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.dept === jdDept));
+    const ar = $('#j-ar').value, q = $('#j-q').value.toLowerCase();
+    const a = all.filter(r => (!jdDept || r.kode === jdDept) && (!ar || r.area === ar) && (!q || (r.jabatan + ' ' + r.nomor).toLowerCase().includes(q))).sort((x, y) => String(x.kode).localeCompare(y.kode) || String(x.area).localeCompare(y.area) || String(x.nomor).localeCompare(y.nomor));
+    $('#j-body').innerHTML = a.map(r => `<tr><td><span class="tag">${esc(r.kode)}</span></td><td>${esc(r.area)}</td><td><b>${esc(r.jabatan)}</b></td><td class="note">${esc(r.nomor)}</td><td>${esc(r.atasan)}</td><td>${esc(r.status)}</td>
+      <td class="row-act"><button class="btn t sm" data-see="${esc(r.id)}" type="button">Lihat</button>${isAdmin() ? `<button class="btn s sm" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Belum ada job description di filter ini.</td></tr>';
     $('#j-body').querySelectorAll('[data-see]').forEach(b => b.onclick = () => jdSheet(all.find(r => r.id === b.dataset.see)));
     $('#j-body').querySelectorAll('[data-del]').forEach(b => b.onclick = () => del('JobDesc', b.dataset.del, R.jd));
   };
-  ['#j-dv','#j-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
+  box().querySelectorAll('.chip').forEach(c => c.onclick = () => { $('#j-dp').value = jdDept === c.dataset.dept ? '' : c.dataset.dept; draw(); });
+  ['#j-dp','#j-ar','#j-q'].forEach(id => $(id).addEventListener('input', draw)); draw();
   if ($('#j-add')) $('#j-add').onclick = () => jdForm();
   if ($('#j-imp')) $('#j-imp').onchange = async e => {
     const m = $('#j-msg'), files = [...e.target.files]; let ok = 0;
     try {
       if (!window.XLSX) throw new Error('Pembaca Excel belum termuat. Coba lagi sebentar.');
-      for (const f of files) { m.textContent = `Membaca ${f.name}…`; const jd = parseJD(XLSX.read(await f.arrayBuffer())); if (!jd.jabatan) continue; jd.status = 'Draft'; await API.call('add', {sheet:'JobDesc', row:jd}); ok++; }
+      for (const f of files) { m.textContent = `Membaca ${f.name}…`; const jd = parseJD(XLSX.read(await f.arrayBuffer())); if (!jd.jabatan) jd.jabatan = f.name.replace(/\.xlsx?$/i, '').split(' - ').pop().trim();
+        jd.status = 'Draft'; jd.kode = jdDept || guessDept(jd.nomor) || 'PDC'; jd.area = /site/i.test(jd.lokasi) ? 'Site' : 'HO'; jd.sumber = f.name; await API.call('add', {sheet:'JobDesc', row:jd}); ok++; }
       flash(`${ok} dari ${files.length} job description diimpor sebagai Draft. Periksa isinya sebelum dipakai.`); R.jd();
     } catch(err){ m.textContent = err.message; m.style.color = 'var(--red)'; }
   };
@@ -362,6 +383,7 @@ function jdForm(){
     ${fld('jf-jb','Nama jabatan',`<input id="jf-jb" required>`,'w2')}
     ${fld('jf-sk','Seksi',`<input id="jf-sk">`)}
     ${fld('jf-dp','Departemen',`<input id="jf-dp" value="Plant">`)}
+    ${fld('jf-kd2','Departemen (kelompok)',`<select id="jf-kd2">${opts(DEPTS.map(d => [d[0], d[0] + ' · ' + d[1]]), jdDept || 'PLT')}</select>`)}
     ${fld('jf-dv','Divisi',`<input id="jf-dv" value="Operation">`)}
     ${fld('jf-lk','Lokasi',`<select id="jf-lk">${opts(['Site','Head Office'])}</select>`)}
     ${fld('jf-at','Atasan langsung',`<input id="jf-at">`)}
@@ -373,14 +395,14 @@ function jdForm(){
    <p class="err" id="jf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
   $('#jf').onsubmit = async e => { e.preventDefault();
     const v = id => $('#jf-' + id).value.trim();
-    const row = {nomor:v('no'), tanggal:v('tg'), revisi:v('rv'), jabatan:v('jb'), seksi:v('sk'), departemen:v('dp'), divisi:v('dv'), lokasi:v('lk'), atasan:v('at'), bawahan:JSON.stringify(v('bw').split(',').map(x => x.trim()).filter(Boolean)), tujuan:v('tj'), kondisi:v('kd'), pengesahan:JSON.stringify(v('ps').split('|').map(x => x.trim())), status:'Aktif'};
+    const row = {nomor:v('no'), tanggal:v('tg'), revisi:v('rv'), jabatan:v('jb'), seksi:v('sk'), departemen:v('dp'), divisi:v('dv'), lokasi:v('lk'), atasan:v('at'), bawahan:JSON.stringify(v('bw').split(',').map(x => x.trim()).filter(Boolean)), tujuan:v('tj'), kondisi:v('kd'), pengesahan:JSON.stringify(v('ps').split('|').map(x => x.trim())), status:'Aktif', kode:v('kd2'), area:v('lk') === 'Site' ? 'Site' : 'HO'};
     JD_SEC.forEach(([k]) => row[k] = fromLines($('#jf-' + k).value));
     try { await API.call('add', {sheet:'JobDesc', row}); dlg.close(); flash('Job description tersimpan ✓'); R.jd(); } catch(err){ $('#jf-e').textContent = err.message; } };
 }
-function jdSheet(r){
+async function jdSheet(r){
   const L = k => J(r[k]) || [], row2 = (a, h1, h2) => `<table><thead><tr><th style="width:40px">No</th><th>${h1}</th><th>${h2}</th></tr></thead><tbody>${a.map((x,i) => `<tr><td>${i+1}</td><td>${esc(Array.isArray(x) ? x[0] : x)}</td><td>${esc(Array.isArray(x) ? x.slice(1).join(' ') : '')}</td></tr>`).join('')}</tbody></table>`;
   const ps = L('pengesahan');
-  box().innerHTML = `<div class="row-act noprint" style="margin-bottom:12px"><button class="btn s sm" type="button" id="jb">← Daftar JD</button><button class="btn p sm" type="button" onclick="print()">Cetak / PDF</button></div>
+  box().innerHTML = `<div class="row-act noprint" style="margin-bottom:12px"><button class="btn s sm" type="button" id="jb">← Daftar JD</button><button class="btn p sm" type="button" id="jprint">Cetak / PDF</button>${r.sumber ? `<span class="note">Sumber: ${esc(r.sumber)}</span>` : ''}</div>
   <div class="jd"><h1>JOB DESCRIPTION</h1><p class="meta">Nomor: ${esc(r.nomor)} · Tanggal: ${esc(fmtD(r.tanggal))} · Revisi: ${esc(r.revisi)}</p>
    <h3>1. IDENTITAS JABATAN</h3><table><tbody>${[['Nama jabatan',r.jabatan],['Seksi',r.seksi],['Departemen',r.departemen],['Divisi',r.divisi],['Lokasi',r.lokasi],['Jabatan atasan langsung',r.atasan],['Jabatan bawahan langsung',L('bawahan').join(', ')]].map(([a,b]) => `<tr><th style="width:34%">${a}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
    <h3>2. STRUKTUR ORGANISASI</h3><p style="text-align:center">${esc(r.atasan || '—')}<br>↓<br><b>${esc(r.jabatan)}</b><br>↓<br>${esc(L('bawahan').join(' · ') || '—')}</p>
@@ -393,8 +415,13 @@ function jdSheet(r){
    <h3>9. KOMPETENSI</h3><p><b>Soft competencies</b></p>${row2(L('soft'),'Soft competencies','Level')}<p><b>Technical competencies</b></p>${row2(L('technical'),'Technical competencies','Level')}
    <h3>10. TRAINING</h3>${row2(L('training'),'Nama training','Proficiency level')}
    <h3>11. LEMBAR PENGESAHAN</h3><div class="sign"><div>Dibuat oleh,<br><b>${esc(ps[0] || '')}</b></div><div>Diketahui oleh,<br><b>${esc(ps[1] || '')}</b></div><div>Disetujui,<br><b>${esc(ps[2] || '')}</b></div></div>
-  </div>`;
+  </div><div class="card noprint" id="jd-rel" style="max-width:800px;margin:16px auto 0"></div>`;
+  $('#jprint').onclick = () => print();
   $('#jb').onclick = R.jd;
+  try {
+    const docs = (await list('Dokumen')).filter(d => ['SOP','IK','Form'].includes(d.kategori) && String(d.departemen).toUpperCase() === String(r.kode).toUpperCase());
+    $('#jd-rel').innerHTML = `<h3>SOP, IK &amp; form ${esc(deptName(r.kode))}</h3>` + (docs.length ? `<div class="scroll"><table><tbody>${docs.map(d => `<tr><td><span class="tag">${esc(d.kategori)}</span></td><td>${esc(d.nomor)}</td><td><b>${esc(d.judul)}</b></td><td>${safeUrl(d.link) ? `<a class="btn t sm" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener">Buka</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<p class="note">Belum ada SOP / IK untuk departemen ini. Tambahkan di menu SOP &amp; IK.</p>`);
+  } catch(e){}
 }
 // Baca file Excel job description format standar (sheet "Job Description").
 function parseJD(wb){
