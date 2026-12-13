@@ -9,6 +9,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1622);--card:light-dark(#fff,#10202f);--soft:light-dark(#eef4fa,#122235);--ink:light-dark(#0f1b2a,#e8f0f8);--mut:light-dark(#4a5a6d,#9fb2c6);--line:light-dark(#d5e0eb,#21364d);--blue:#15689A;--navy:#0B3F60;--teal:#26C9B4;--tealD:#0b8a7a;--org:#FF9144;--orgd:#E8701F;--red:#c0392b}
 *{box-sizing:border-box;min-width:0}
@@ -121,6 +123,19 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 @media(max-width:560px){.devrow{grid-template-columns:minmax(0,1fr) 44px}.devrow select{grid-column:1/-1}}
 .x{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font-weight:800;cursor:pointer}
 .resume{width:100%;min-height:320px;font:13px/1.55 ui-monospace,Consolas,monospace;background:var(--soft)}
+.gps{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px}@media(max-width:860px){.gps{grid-template-columns:minmax(0,1fr)}}
+.gmap{height:340px;border-radius:14px;border:1px solid var(--line);background:var(--soft);z-index:0}
+.speed{font:800 clamp(52px,9vw,80px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--navy)}.speed small{font-size:18px;font-weight:700;color:var(--mut)}
+.speed.over{color:var(--red)}
+.gst{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--soft)}.gst.isi{background:#ffe8d6;color:#9a4a10}.gst.kosong{background:#d4f4ef;color:#0b6e62}.gst.over{background:#fde2df;color:var(--red)}
+.gtab td,.gtab th{padding:7px 8px}.gtab td{font-variant-numeric:tabular-nums}
+.gbtn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.gbtn .btn{padding:0 8px}
+.btn:disabled{opacity:.45;cursor:default}
+.bignext{width:100%;min-height:120px;border:0;border-radius:18px;background:var(--navy);color:#fff;font:800 clamp(20px,3.4vw,28px)/1.2 Manrope,sans-serif;cursor:pointer;padding:12px;box-shadow:0 8px 20px rgba(11,63,96,.25)}
+.bignext.on{background:var(--tealD)}.bignext.dl{background:var(--orgd)}.bignext:active{transform:scale(.99)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.chip.pr{border-color:var(--teal)}.chip.sc{border-color:var(--org)}.chip.pr.on{background:var(--teal);color:#062b26}.chip.sc.on{background:var(--org);color:#1b1206}.chip:disabled{opacity:.45;cursor:default}
+.splits{margin-top:14px}.splits summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
 
 <script>
@@ -193,7 +208,8 @@ const box = () => $('#view');
 function tabs(){ $('#tabs').innerHTML = VIEWS.map(([k,t]) => `<button role="tab" data-v="${k}" aria-selected="${k===view}">${t}</button>`).join(''); }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 async function show(v){
-  if (view === 'loader' && v !== 'loader' && T.running && !confirmLeave()) return;
+  if (view === 'loader' && v !== 'loader' && timer('loader').running() && !confirmLeave()) return;
+  if (view === 'hauler' && v !== 'hauler' && (G.watch !== null || timer('hauler').running())) { flash('Timer/GPS masih merekam. Tekan Stop dulu sebelum pindah menu.', 1); return; }
   view = v; tabs(); flash('');
   box().innerHTML = '<p class="note">Memuat…</p>';
   try { await R[v](); } catch(e){ box().innerHTML = `<p class="err">${esc(e.message)}</p>`; }
@@ -245,38 +261,105 @@ async function saveObs(row){
   catch(e){ flash('Gagal menyimpan: ' + e.message, 1); return false; }
 }
 
-/* ================= Cycle timer loader ================= */
-const T = {running:false, cur:null, t0:0, start:0, tot:{}, freq:{}, dumps:0, trucks:0, raf:0};
-function tReset(){ Object.assign(T, {running:false, cur:null, t0:0, start:0, dumps:0, trucks:0}); ALL.forEach(([k]) => { T.tot[k] = 0; T.freq[k] = 0; }); }
-tReset();
-function tSwitch(k){
-  const now = performance.now();
-  if (T.cur) T.tot[T.cur] += now - T.t0;
-  if (!T.running) { T.running = true; T.start = now; }
-  T.cur = k; T.t0 = now; T.freq[k]++;
-  if (k === 'dump') T.dumps++;
-  tDraw(); tLoop();
+/* ================= Cycle timer (alur seperti CAT Cycle Timer) =================
+   Satu tombol besar memindahkan timer ke segmen berikutnya secara berurutan.
+   Delay (aktivitas sekunder) dicatat dengan alasan, lalu Lanjut kembali ke segmen yang terpotong.
+   Undo membatalkan perpindahan terakhir. Cycle selesai setiap segmen terakhir urutan selesai. */
+const TPL = {
+  loader: {nama:'Loading unit', seg:[['dig','Dig to load'],['swl','Swing load'],['dump','Dump'],['swe','Swing empty']],
+           delay:[['prep','Dig to prepare'],['pos','Positioning'],['clr','Clearing'],['wait','Wait to dump'],['idle','Idle']]},
+  hauler: {nama:'Hauling unit full cycle', seg:[['qload','Antri loading'],['load','Loading'],['tisi','Travel muatan'],['qdump','Antri dumping'],['dump','Dumping'],['tkos','Travel kosongan']],
+           delay:[['p2h','P2H / istirahat'],['bd','Breakdown'],['road','Jalan rusak / hujan'],['fuel','Refuel'],['idle','Idle']]}
+};
+const TIMERS = {};
+function timer(key){
+  if (TIMERS[key]) return TIMERS[key];
+  const t = {key, tpl:TPL[key], ev:[], cur:null, idx:-1, cyc:0, resume:0, trucks:0, onSeg:null, raf:0};
+  const now = () => Date.now();
+  t.running = () => !!t.cur;
+  t.label = k => [...t.tpl.seg, ...t.tpl.delay].find(a => a[0] === k)?.[1] || k;
+  t.close = () => { if (!t.cur) return; t.ev.push({...t.cur, t1:now()}); t.cur = null; };
+  t.begin = (kind, k, i) => { t.cur = {kind, key:k, cyc:t.cyc, t0:now()}; if (kind === 'p') t.idx = i; t.onSeg && t.onSeg(kind === 'p' ? k : null); };
+  t.next = () => {
+    if (t.cur && t.cur.kind === 'd') { t.close(); return t.begin('p', t.tpl.seg[t.resume][0], t.resume); }
+    const n = t.tpl.seg.length, i = t.idx < 0 ? 0 : (t.idx + 1) % n;
+    if (t.cur) t.close();
+    if (t.idx >= 0 && i === 0) t.cyc++;
+    t.begin('p', t.tpl.seg[i][0], i);
+  };
+  t.jump = k => { const i = t.tpl.seg.findIndex(a => a[0] === k); if (i < 0) return; if (t.cur) t.close(); if (t.idx >= 0 && i <= t.idx && !(t.cur && t.cur.kind === 'd')) t.cyc++; t.begin('p', k, i); };
+  t.delay = k => { if (!t.cur) return; t.resume = t.cur.kind === 'p' ? t.idx : t.resume; t.close(); t.begin('d', k); };
+  t.undo = () => { const last = t.ev.pop(); if (!last) return false; t.cur = {kind:last.kind, key:last.key, cyc:last.cyc, t0:last.t0}; t.cyc = last.cyc; if (last.kind === 'p') t.idx = t.tpl.seg.findIndex(a => a[0] === last.key); t.onSeg && t.onSeg(last.kind === 'p' ? last.key : null); return true; };
+  t.stop = () => { t.close(); t.onSeg && t.onSeg(null); };
+  t.reset = () => { Object.assign(t, {ev:[], cur:null, idx:-1, cyc:0, resume:0, trucks:0}); };
+  t.stats = () => {
+    const ev = t.cur ? [...t.ev, {...t.cur, t1:now()}] : t.ev, last = t.tpl.seg[t.tpl.seg.length - 1][0];
+    const dur = e => e.t1 - e.t0;
+    const P = ev.filter(e => e.kind === 'p'), D = ev.filter(e => e.kind === 'd');
+    const pt = P.reduce((a, e) => a + dur(e), 0), dt = D.reduce((a, e) => a + dur(e), 0);
+    const cyc = {}; P.forEach(e => { (cyc[e.cyc] = cyc[e.cyc] || {seg:{}, tot:0, done:false}); cyc[e.cyc].seg[e.key] = (cyc[e.cyc].seg[e.key] || 0) + dur(e); cyc[e.cyc].tot += dur(e); if (e.key === last && e.t1 && (!t.cur || e !== ev[ev.length - 1])) cyc[e.cyc].done = true; });
+    const done = Object.entries(cyc).filter(([, c]) => c.done);
+    const seg = Object.fromEntries(t.tpl.seg.map(([k]) => { const a = done.map(([, c]) => c.seg[k] || 0); return [k, a.length ? a.reduce((x, y) => x + y, 0) / a.length / 1000 : 0]; }));
+    const del = Object.fromEntries(t.tpl.delay.map(([k]) => { const a = D.filter(e => e.key === k); return [k, {n:a.length, s:a.reduce((x, e) => x + dur(e), 0) / 1000}]; }));
+    const ct = done.length ? done.reduce((a, [, c]) => a + c.tot, 0) / done.length / 1000 : 0;
+    return {cycles:done.length, ct:Math.round(ct * 10) / 10, primer: pt + dt ? Math.round(pt / (pt + dt) * 100) : 0, total:(pt + dt) / 1000, seg, del,
+      rows: Object.entries(cyc).map(([n, c]) => ({n:+n + 1, done:c.done, seg:c.seg, tot:c.tot / 1000})), passing: t.trucks ? Math.round(done.length / t.trucks * 10) / 10 : 0};
+  };
+  return TIMERS[key] = t;
 }
-function tStop(){ const now = performance.now(); if (T.cur) T.tot[T.cur] += now - T.t0; T.cur = null; T.running = false; cancelAnimationFrame(T.raf); tDraw(); }
-function tLoop(){ cancelAnimationFrame(T.raf); const f = () => { if (!T.running) return; const el = $('#clk'); if (!el) return; el.textContent = clk(T.tot[T.cur] + performance.now() - T.t0); const e2 = $('#clk-all'); if (e2) e2.textContent = clk(liveTotal()); T.raf = requestAnimationFrame(f); }; T.raf = requestAnimationFrame(f); }
-const liveTotal = () => ALL.reduce((s,[k]) => s + T.tot[k], 0) + (T.cur ? performance.now() - T.t0 : 0);
-function calc(){
-  const p = PK.reduce((s,k) => s + T.tot[k], 0), all = ALL.reduce((s,[k]) => s + T.tot[k], 0);
-  const cyc = T.dumps || 0;
-  const ct = cyc ? p / cyc / 1000 : 0;
-  return {primer: all ? Math.round(p / all * 100) : 0, ct: Math.round(ct * 10) / 10, cyc, passing: T.trucks ? Math.round(cyc / T.trucks * 10) / 10 : 0,
-    avg: Object.fromEntries(ALL.map(([k]) => [k, T.freq[k] ? Math.round(T.tot[k] / T.freq[k] / 100) / 10 : 0]))};
+const f1 = s => (Math.round(s * 10) / 10).toFixed(1);
+function timerUI(key, extra = ''){
+  const t = timer(key);
+  return `<div class="timer">
+    <div>
+     <button type="button" class="bignext" id="tm-next">Mulai</button>
+     <div class="grp">LOMPAT KE SEGMEN</div>
+     <div class="chips">${t.tpl.seg.map(([k, l]) => `<button type="button" class="chip pr" data-jump="${k}">${l}</button>`).join('')}</div>
+     <div class="grp">DELAY / AKTIVITAS SEKUNDER</div>
+     <div class="chips">${t.tpl.delay.map(([k, l]) => `<button type="button" class="chip sc" data-delay="${k}">${l}</button>`).join('')}</div>
+     ${extra}
+    </div>
+    <div class="card" style="margin:0;background:var(--soft)">
+     <div class="note" id="tm-act">Tekan Mulai saat unit memulai ${esc(t.tpl.seg[0][1].toLowerCase())}</div>
+     <div class="clock" id="tm-clk">00:00.0</div>
+     <div class="note">Cycle ke-<b id="tm-no">1</b> · total <b id="tm-all">00:00.0</b></div>
+     <div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 10px">
+      <div class="card"><b id="tm-cyc">0</b><span>Cycle selesai</span></div><div class="card"><b id="tm-ct">–</b><span>Avg cycle time</span></div>
+     </div>
+     <div class="note" style="display:flex;justify-content:space-between"><span>Primer <b id="tm-pr">0%</b></span><span>${key === 'loader' ? 'target ≥ ' + TARGET_PRIMER + '%' : 'delay di luar cycle'}</span></div>
+     <div class="split" id="tm-split"></div>
+     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn s" type="button" id="tm-undo">Undo</button><button class="btn p" type="button" id="tm-stop">Stop</button><button class="btn s" type="button" id="tm-rst">Reset</button></div>
+    </div>
+   </div>
+   <details class="splits"><summary>Rincian waktu per cycle</summary><div class="scroll" id="tm-rows"></div></details>`;
 }
-function tDraw(){
-  ALL.forEach(([k]) => { const b = document.querySelector(`[data-act="${k}"]`); if (b) { b.classList.toggle('on', T.cur === k); b.querySelector('small').textContent = `${T.freq[k]}× · ${sec(T.tot[k])} dtk`; } });
-  const c = calc();
-  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-  set('#c-cyc', c.cyc); set('#c-ct', c.ct ? c.ct + ' dtk' : '–'); set('#c-pr', c.primer + '%'); set('#c-tr', T.trucks); set('#c-ps', c.passing || '–');
-  const sp = $('#split'); if (sp) sp.innerHTML = `<b style="width:${c.primer}%;background:var(--teal)"></b><b style="width:${100 - c.primer}%;background:var(--org)"></b>`;
-  set('#clk-act', T.cur ? ALL.find(a => a[0] === T.cur)[1] : (T.running ? '' : 'Tekan aktivitas untuk mulai'));
-  if (!T.running) { set('#clk', clk(0)); }
-  const st = $('#t-stop'); if (st) st.disabled = !T.running;
-  if (!T.running && T.dumps) { $('#o-ct') && ($('#o-ct').value = c.ct); $('#o-pr') && ($('#o-pr').value = c.primer); $('#o-ps') && ($('#o-ps').value = c.passing); prod(); }
+function timerBind(key, onDone){
+  const t = timer(key);
+  const draw = () => {
+    const S = t.stats(), set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    const nx = $('#tm-next'); if (!nx) return;
+    const nextLbl = t.cur && t.cur.kind === 'd' ? 'Lanjut: ' + t.label(t.tpl.seg[t.resume][0]) : t.idx < 0 ? 'Mulai: ' + t.tpl.seg[0][1] : 'Berikutnya: ' + t.tpl.seg[(t.idx + 1) % t.tpl.seg.length][1];
+    nx.textContent = nextLbl;
+    nx.className = 'bignext' + (t.cur ? (t.cur.kind === 'd' ? ' dl' : ' on') : '');
+    set('#tm-act', t.cur ? (t.cur.kind === 'd' ? 'Delay: ' : 'Sedang: ') + t.label(t.cur.key) : (t.ev.length ? 'Timer berhenti' : `Tekan Mulai saat unit memulai ${t.tpl.seg[0][1].toLowerCase()}`));
+    set('#tm-no', t.cyc + 1); set('#tm-cyc', S.cycles); set('#tm-ct', S.ct ? S.ct + ' dtk' : '–'); set('#tm-pr', S.primer + '%');
+    const sp = $('#tm-split'); if (sp) sp.innerHTML = `<b style="width:${S.primer}%;background:var(--teal)"></b><b style="width:${100 - S.primer}%;background:var(--org)"></b>`;
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.toggle('on', !!t.cur && t.cur.kind === 'p' && t.cur.key === b.dataset.jump));
+    document.querySelectorAll('[data-delay]').forEach(b => { b.classList.toggle('on', !!t.cur && t.cur.kind === 'd' && t.cur.key === b.dataset.delay); b.disabled = !t.cur; });
+    $('#tm-stop').disabled = !t.cur; $('#tm-undo').disabled = !t.ev.length;
+    const rows = $('#tm-rows'); if (rows) rows.innerHTML = S.rows.length ? `<table><thead><tr><th>Cycle</th>${t.tpl.seg.map(([, l]) => `<th>${l}</th>`).join('')}<th>Total</th></tr></thead><tbody>${S.rows.map(r => `<tr${r.done ? '' : ' style="opacity:.55"'}><td>${r.n}${r.done ? '' : ' (berjalan)'}</td>${t.tpl.seg.map(([k]) => `<td>${r.seg[k] ? f1(r.seg[k] / 1000) : '–'}</td>`).join('')}<td><b>${f1(r.tot)}</b></td></tr>`).join('')}<tr><td><b>Rata-rata</b></td>${t.tpl.seg.map(([k]) => `<td><b>${S.seg[k] ? f1(S.seg[k]) : '–'}</b></td>`).join('')}<td><b>${S.ct || '–'}</b></td></tr></tbody></table><p class="note">Satuan detik. Delay: ${t.tpl.delay.map(([k, l]) => S.del[k].n ? `${l} ${S.del[k].n}× (${f1(S.del[k].s)} dtk)` : '').filter(Boolean).join(' · ') || 'tidak ada'}</p>` : '<p class="note">Belum ada data.</p>';
+    if (!t.cur && t.ev.length && onDone) onDone(S);
+  };
+  const tick = () => { cancelAnimationFrame(t.raf); const f = () => { const c = $('#tm-clk'); if (!c) return; c.textContent = t.cur ? clk(Date.now() - t.cur.t0) : clk(0); const a = $('#tm-all'); if (a) a.textContent = clk(t.stats().total * 1000); if (t.cur) t.raf = requestAnimationFrame(f); }; t.raf = requestAnimationFrame(f); };
+  const act = fn => () => { fn(); try { navigator.vibrate && navigator.vibrate(30); } catch(e){} draw(); tick(); };
+  $('#tm-next').onclick = act(t.next);
+  document.querySelectorAll('[data-jump]').forEach(b => b.onclick = act(() => t.jump(b.dataset.jump)));
+  document.querySelectorAll('[data-delay]').forEach(b => b.onclick = act(() => t.delay(b.dataset.delay)));
+  $('#tm-undo').onclick = act(() => { if (!t.undo()) flash('Tidak ada yang bisa di-undo.', 1); });
+  $('#tm-stop').onclick = act(t.stop);
+  $('#tm-rst').onclick = () => { if (t.cur) return flash('Tekan Stop dulu sebelum reset.', 1); t.reset(); draw(); tick(); flash('Timer dikosongkan.'); };
+  draw(); tick();
+  return draw;
 }
 function prod(){
   const kb = num($('#o-kb')?.value), bf = num($('#o-bf')?.value), fk = num($('#o-fk')?.value), ct = num($('#o-ct')?.value);
@@ -290,27 +373,8 @@ const R = {
   async loader(){
     box().innerHTML = `
     <div class="card"><h2>Observasi Loader (excavator)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Loader')}</div>
-    <div class="card"><h2>Cycle timer</h2><p class="note" style="margin-top:0">Langkah 2 · Tekan tombol aktivitas setiap kali unit berganti gerakan. Satu cycle dihitung setiap <b>Dump</b>. Tekan <b>+1 Hauler terisi</b> saat hauler berangkat untuk menghitung passing.</p>
-     <div class="timer">
-      <div>
-       <div class="grp">AKTIVITAS PRIMER</div>
-       <div class="acts">${PRIMER.map(([k,t]) => `<button type="button" class="act pr" data-act="${k}">${t}<small>0× · 0.0 dtk</small></button>`).join('')}</div>
-       <div class="grp">AKTIVITAS SEKUNDER</div>
-       <div class="acts">${SEKUNDER.map(([k,t]) => `<button type="button" class="act sc" data-act="${k}">${t}<small>0× · 0.0 dtk</small></button>`).join('')}<button type="button" class="act" id="t-truck" style="border-style:dashed">+1 Hauler terisi<small>hitung passing</small></button></div>
-      </div>
-      <div class="card" style="margin:0;background:var(--soft)">
-       <div class="note" id="clk-act">Tekan aktivitas untuk mulai</div>
-       <div class="clock" id="clk">00:00.0</div>
-       <div class="note">Total observasi <b id="clk-all">00:00.0</b></div>
-       <div class="kpi" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 10px">
-        <div class="card"><b id="c-cyc">0</b><span>Cycle</span></div><div class="card"><b id="c-ct">–</b><span>Avg cycle time</span></div>
-        <div class="card"><b id="c-tr">0</b><span>Hauler terisi</span></div><div class="card"><b id="c-ps">–</b><span>Avg passing</span></div>
-       </div>
-       <div class="note" style="display:flex;justify-content:space-between"><span>Primer <b id="c-pr">0%</b></span><span>target ≥ ${TARGET_PRIMER}%</span></div>
-       <div class="split" id="split"></div>
-       <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn p" type="button" id="t-stop" disabled>Stop</button><button class="btn s" type="button" id="t-rst">Reset</button></div>
-      </div>
-     </div>
+    <div class="card"><h2>Cycle timer</h2><p class="note" style="margin-top:0">Langkah 2 · Seperti CAT Cycle Timer: tekan tombol besar setiap kali excavator berpindah ke gerakan berikutnya (dig → swing load → dump → swing empty). Bila excavator melakukan aktivitas sekunder, tekan tombol delay yang sesuai, lalu tekan <b>Lanjut</b>. Tekan <b>+1 Hauler terisi</b> saat hauler berangkat.</p>
+     ${timerUI('loader', '<button type="button" class="chip" id="t-truck" style="margin-top:12px;border-style:dashed">+1 Hauler terisi · <b id="t-trn">0</b></button>')}
     </div>
     <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Terisi otomatis setelah Stop. Bisa diubah manual bila observasi memakai CAT Cycle Timer atau aplikasi lain.</p>
      <div class="fg">
@@ -329,26 +393,46 @@ const R = {
     ${canWrite() ? '<button class="btn p" type="button" id="o-sv">Simpan observasi</button>' : '<p class="note">Akun manajemen hanya bisa melihat.</p>'}
     <div id="o-out"></div>`;
     bindAnalisa();
-    document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => tSwitch(b.dataset.act));
-    $('#t-truck').onclick = () => { T.trucks++; tDraw(); };
-    $('#t-stop').onclick = tStop;
-    $('#t-rst').onclick = () => { tStop(); tReset(); tDraw(); };
+    const TL = timer('loader');
+    const redraw = timerBind('loader', S => { $('#o-ct').value = S.ct || ''; $('#o-pr').value = S.primer; $('#o-ps').value = S.passing || ''; prod(); });
+    $('#t-trn').textContent = TL.trucks;
+    $('#t-truck').onclick = () => { TL.trucks++; $('#t-trn').textContent = TL.trucks; redraw(); };
     ['#o-kb','#o-bf','#o-fk','#o-ct'].forEach(s => $(s).oninput = prod);
-    tDraw(); if (T.running) tLoop();
     const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
-      if (T.running) return flash('Tekan Stop dulu sebelum menyimpan.', 1);
-      const c = calc();
+      if (TL.running()) return flash('Tekan Stop dulu sebelum menyimpan.', 1);
+      const S = TL.stats();
       const row = {...readBase('Loader'), ctplan:num($('#o-cp').value), ctactual:num($('#o-ct').value), primer:num($('#o-pr').value), passing:num($('#o-ps').value), jmlhauler:num($('#o-jh').value), produktivitas:prod(),
-        detail: JSON.stringify({kb:num($('#o-kb').value), bf:num($('#o-bf').value), fk:num($('#o-fk').value), cycle:c.cyc, hauler:T.trucks, durasi:Math.round(ALL.reduce((s,[k]) => s + T.tot[k], 0)/1000), avg:c.avg, freq:{...T.freq}})};
-      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); tReset(); }
+        detail: JSON.stringify({kb:num($('#o-kb').value), bf:num($('#o-bf').value), fk:num($('#o-fk').value), cycle:S.cycles, hauler:TL.trucks, durasi:Math.round(S.total), avg:S.seg, delay:S.del, cycles:S.rows.filter(r => r.done).slice(0, 60).map(r => Math.round(r.tot * 10) / 10)})};
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); TL.reset(); redraw(); }
     };
   },
 
   async hauler(){
     box().innerHTML = `
-    <div class="card"><h2>Observasi Hauler (dump truck)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek. Data kecepatan diambil dari aplikasi GPS (mis. GPS Tools) selama satu siklus muatan dan kosongan.</p>${identitas('Hauler')}
+    <div class="card"><h2>Observasi Hauler (dump truck)</h2><p class="note" style="margin-top:0">Langkah 1 · Gambarkan objek yang diobservasi.</p>${identitas('Hauler')}
      <div class="fg">${fld('o-ld','Loader yang melayani',`<input id="o-ld" placeholder="mis. EX 021">`)}</div></div>
-    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Langkah 2 · Masukkan data dari GPS tools.</p>
+    <div class="card"><h2>Cycle timer hauler</h2><p class="note" style="margin-top:0">Langkah 2 · Tekan tombol besar setiap kali hauler berpindah tahap: antri loading → loading → travel muatan → antri dumping → dumping → travel kosongan. Bila <b>GPS otomatis</b> aktif, GPS ikut merekam dan memisahkan kecepatan muatan dan kosongan sendiri.</p>
+     ${timerUI('hauler', '<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:700"><input type="checkbox" id="g-auto" style="width:22px;min-height:22px" checked> GPS otomatis ikut cycle timer</label>')}
+    </div>
+    <div class="card"><h2>GPS tracker</h2><p class="note" style="margin-top:0">Rekam manual: tekan <b>Muatan</b> saat unit berangkat dari loading point, <b>Kosongan</b> saat selesai dumping, lalu <b>Stop</b>. Biarkan layar tetap menyala selama merekam.</p>
+     <div class="gps">
+      <div><div id="g-map" class="gmap" role="img" aria-label="Peta rute hauler"></div><p class="note" id="g-mapnote">Garis oranye = muatan, hijau = kosongan, titik merah = kecepatan maksimum.</p></div>
+      <div class="card" style="margin:0;background:var(--soft)">
+       <span class="gst" id="g-st">Belum merekam</span>
+       <div class="speed" id="g-now">0<small> km/jam</small></div>
+       <div class="note" id="g-acc">Akurasi GPS: –</div>
+       <table class="gtab" style="margin-top:12px"><thead><tr><th></th><th>Muatan</th><th>Kosongan</th></tr></thead><tbody>
+        <tr><td>Kec. max</td><td id="g-isi-max">–</td><td id="g-kos-max">–</td></tr>
+        <tr><td>Kec. rata-rata</td><td id="g-isi-avg">–</td><td id="g-kos-avg">–</td></tr>
+        <tr><td>Jarak</td><td id="g-isi-d">–</td><td id="g-kos-d">–</td></tr>
+        <tr><td>Waktu</td><td id="g-isi-t">–</td><td id="g-kos-t">–</td></tr>
+       </tbody></table>
+       <div class="gbtn"><button class="btn p" type="button" id="g-isi">Muatan</button><button class="btn t" type="button" id="g-kos">Kosongan</button><button class="btn s" type="button" id="g-stop" disabled>Stop</button></div>
+       <button class="btn s" type="button" id="g-rst" style="width:100%;margin-top:8px;min-height:38px">Reset rekaman</button>
+      </div>
+     </div>
+    </div>
+    <div class="card"><h2>Hasil observasi</h2><p class="note" style="margin-top:0">Terisi otomatis setelah Stop. Bisa diubah manual bila memakai aplikasi GPS lain.</p>
      <div class="fg">
       ${fld('h-mi','Kec. max muatan (km/jam)',`<input id="h-mi" type="number" step="0.1">`)}
       ${fld('h-ai','Kec. rata-rata muatan (km/jam)',`<input id="h-ai" type="number" step="0.1">`)}
@@ -365,10 +449,20 @@ const R = {
     bindAnalisa();
     const warn = () => { const lim = num($('#h-lim').value), mx = Math.max(num($('#h-mi').value), num($('#h-mk').value)); $('#h-warn').innerHTML = lim && mx > lim ? `<span class="err">Kecepatan maksimum ${mx} km/jam melebihi batas ${lim} km/jam. Catat sebagai deviasi.</span>` : ''; };
     ['#h-mi','#h-mk','#h-lim'].forEach(s => $(s).oninput = warn);
+    gBind(warn);
+    const TH = timer('hauler');
+    TH.onSeg = k => {
+      if (!$('#g-auto') || !$('#g-auto').checked) return;
+      if (k === 'tisi') gStart('isi'); else if (k === 'tkos') gStart('kosong'); else if (k && G.watch === null) gStart(null); else if (k) gStart(null); else if (G.watch !== null) gStop();
+    };
+    timerBind('hauler');
     const sv = $('#o-sv'); if (sv) sv.onclick = async () => {
-      const row = {...readBase('Hauler'), kecmaxisi:num($('#h-mi').value), kecavgisi:num($('#h-ai').value), kecmaxkosong:num($('#h-mk').value), kecavgkosong:num($('#h-ak').value), jarak:num($('#h-jr').value), waktutravel:num($('#h-wt').value),
-        detail: JSON.stringify({loader:$('#o-ld').value.trim(), batas:num($('#h-lim').value)})};
-      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); }
+      if (TH.running()) return flash('Tekan Stop di cycle timer dulu sebelum menyimpan.', 1);
+      const HS = TH.stats();
+      const row = {...readBase('Hauler'), ctactual: HS.ct ? Math.round(HS.ct / 6) / 10 : '', kecmaxisi:num($('#h-mi').value), kecavgisi:num($('#h-ai').value), kecmaxkosong:num($('#h-mk').value), kecavgkosong:num($('#h-ak').value), jarak:num($('#h-jr').value), waktutravel:num($('#h-wt').value),
+        detail: JSON.stringify({loader:$('#o-ld').value.trim(), batas:num($('#h-lim').value), gps: gExport(), cycle: HS.cycles, avg: HS.seg, delay: HS.del})};
+      if (G.watch !== null) return flash('Tekan Stop di GPS tracker dulu sebelum menyimpan.', 1);
+      if (await saveObs(row)) { $('#o-out').innerHTML = resumeCard(row); bindResume(); routeInto(row); gReset(); TH.reset(); }
     };
   },
 
@@ -386,7 +480,7 @@ const R = {
     };
     draw();
     ['#f-bl','#f-st','#f-jn','#f-ss'].forEach(s => $(s).onchange = draw);
-    $('#f-tb').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const r = all.find(x => x.id === b.dataset.id); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, draw); $('#f-det').scrollIntoView({behavior:'smooth'}); });
+    $('#f-tb').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const r = all.find(x => x.id === b.dataset.id); $('#f-det').innerHTML = resumeCard(r) + followCard(r); bindResume(); bindFollow(r, draw); routeInto(r); $('#f-det').scrollIntoView({behavior:'smooth'}); });
   },
 
   async dash(){
@@ -426,12 +520,134 @@ const R = {
   }
 };
 
+/* ================= GPS tracker hauler ================= */
+const G = {watch:null, seg:null, segStart:0, last:null, map:null, lines:{}, maxMk:null, posMk:null, wake:null, buzz:0, warn:null, data:null};
+const emptySeg = () => ({pts:[], dist:0, time:0, max:0, maxPt:null});
+function gReset(){ gStopWatch(); G.data = {isi:emptySeg(), kosong:emptySeg()}; G.seg = null; G.last = null; if (G.map) { Object.values(G.lines).forEach(l => l.setLatLngs([])); if (G.maxMk) { G.maxMk.remove(); G.maxMk = null; } } gDraw(); }
+const hav = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa/2)**2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo/2)**2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function gMap(){
+  if (typeof L === 'undefined') { $('#g-mapnote').textContent = 'Peta tidak bisa dimuat (cek internet). Data GPS tetap terekam.'; return; }
+  const el = $('#g-map'); if (!el) return;
+  G.map = L.map(el, {zoomControl:true}).setView([-3.0, 104.7], 13);
+  const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Imagery © Esri'});
+  sat.addTo(G.map); L.control.layers({'Satelit':sat, 'Peta jalan':osm}).addTo(G.map);
+  G.lines.isi = L.polyline([], {color:'#FF9144', weight:5}).addTo(G.map);
+  G.lines.kosong = L.polyline([], {color:'#26C9B4', weight:5}).addTo(G.map);
+  ['isi','kosong'].forEach(k => G.lines[k].setLatLngs(G.data[k].pts.map(p => [p[0], p[1]])));
+}
+function gBind(warn){
+  G.warn = warn;
+  if (!G.data) G.data = {isi:emptySeg(), kosong:emptySeg()};
+  G.map = null; G.posMk = null; G.maxMk = null; gMap();
+  $('#g-isi').onclick = () => gStart('isi');
+  $('#g-kos').onclick = () => gStart('kosong');
+  $('#g-stop').onclick = gStop;
+  $('#g-rst').onclick = () => { if (G.watch !== null) return flash('Tekan Stop dulu sebelum reset.', 1); gReset(); flash('Rekaman GPS dikosongkan.'); };
+  gDraw();
+}
+async function gWake(on){
+  try { if (on && 'wakeLock' in navigator && !G.wake) { G.wake = await navigator.wakeLock.request('screen'); G.wake.addEventListener('release', () => G.wake = null); } if (!on && G.wake) { await G.wake.release(); G.wake = null; } } catch(e){}
+}
+function gStart(seg){
+  if (!('geolocation' in navigator)) return flash('Browser ini tidak mendukung GPS. Buka lewat Chrome di HP.', 1);
+  if (G.seg) G.data[G.seg].time += Date.now() - G.segStart;
+  if (G.seg === seg && G.watch !== null) return;
+  G.seg = seg; G.segStart = Date.now(); G.last = null;
+  if (G.watch === null) {
+    G.watch = navigator.geolocation.watchPosition(gFix, e => {
+      const m = {1:'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser.', 2:'Sinyal GPS tidak tersedia. Pastikan GPS HP menyala dan berada di area terbuka.', 3:'GPS belum mendapat posisi, mencoba lagi…'}[e.code] || e.message;
+      flash(m, e.code !== 3);
+    }, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+    gWake(true);
+  }
+  flash(seg === 'isi' ? 'GPS merekam perjalanan muatan…' : seg === 'kosong' ? 'GPS merekam perjalanan kosongan…' : 'GPS aktif, menunggu travel muatan/kosongan…');
+  gDraw();
+}
+function gStopWatch(){ if (G.watch !== null) { navigator.geolocation.clearWatch(G.watch); G.watch = null; } gWake(false); }
+function gStop(){
+  if (G.seg) G.data[G.seg].time += Date.now() - G.segStart;
+  G.seg = null; gStopWatch(); const ne = $('#g-now'); if (ne) { ne.innerHTML = '0<small> km/jam</small>'; ne.classList.remove('over'); } gDraw(); gFill(); flash('Rekaman GPS selesai. Hasil sudah diisi ke form.');
+}
+function gFix(pos){
+  const c = pos.coords, now = pos.timestamp || Date.now(), p = [c.latitude, c.longitude];
+  const acc = Math.round(c.accuracy || 0);
+  const ae = $('#g-acc'); if (ae) ae.textContent = `Akurasi GPS: ±${acc} m${acc > 30 ? ' (menunggu sinyal lebih akurat)' : ''}`;
+  if (G.map) { if (!G.posMk) G.posMk = L.circleMarker(p, {radius:7, color:'#0B3F60', fillColor:'#15689A', fillOpacity:1}).addTo(G.map); else G.posMk.setLatLng(p); }
+  if (!G.seg || acc > 30) return;
+  const S = G.data[G.seg];
+  let v = 0;
+  if (G.last) {
+    const d = hav(G.last.p, p), dt = (now - G.last.t) / 1000;
+    if (dt <= 0) return;
+    v = c.speed != null && !isNaN(c.speed) ? c.speed * 3.6 : d / dt * 3.6;
+    if (v > 120) return;
+    if (d >= 2 && v >= 1) S.dist += d;
+  } else if (c.speed != null && !isNaN(c.speed)) v = c.speed * 3.6;
+  v = Math.round(v * 10) / 10;
+  S.pts.push([+p[0].toFixed(6), +p[1].toFixed(6), v]);
+  if (v > S.max) { S.max = v; S.maxPt = p; }
+  G.last = {p, t:now};
+  const lim = num($('#h-lim')?.value), over = lim && v > lim;
+  const ne = $('#g-now'); if (ne) { ne.innerHTML = `${Math.round(v)}<small> km/jam</small>`; ne.classList.toggle('over', !!over); }
+  if (over && Date.now() - G.buzz > 4000) { G.buzz = Date.now(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){} }
+  if (G.map) {
+    G.lines[G.seg].addLatLng(p);
+    if (G.data.isi.pts.length + G.data.kosong.pts.length <= 2) G.map.setView(p, 16); else G.map.panTo(p, {animate:false});
+  }
+  gDraw(over);
+}
+function segStats(k){ const S = G.data[k], t = S.time + (G.seg === k ? Date.now() - G.segStart : 0); return {max:S.max, avg: t > 0 ? Math.round(S.dist / (t / 1000) * 3.6 * 10) / 10 : 0, dist:Math.round(S.dist), t}; }
+function gDraw(over){
+  if (!$('#g-st') || !G.data) return;
+  const st = $('#g-st');
+  st.className = 'gst' + (over ? ' over' : G.seg ? ' ' + G.seg : '');
+  st.textContent = over ? 'Melebihi batas kecepatan!' : G.seg === 'isi' ? '● Merekam muatan' : G.seg === 'kosong' ? '● Merekam kosongan' : G.watch !== null ? '● GPS aktif (bukan travel)' : (G.data.isi.pts.length || G.data.kosong.pts.length ? 'Rekaman selesai' : 'Belum merekam');
+  [['isi','isi'],['kosong','kos']].forEach(([k, id]) => { const s = segStats(k), has = G.data[k].pts.length; $(`#g-${id}-max`).textContent = has ? s.max + ' km/j' : '–'; $(`#g-${id}-avg`).textContent = has ? s.avg + ' km/j' : '–'; $(`#g-${id}-d`).textContent = has ? s.dist + ' m' : '–'; $(`#g-${id}-t`).textContent = has || G.seg === k ? mmss(s.t) : '–'; });
+  $('#g-stop').disabled = G.watch === null;
+  $('#g-isi').disabled = G.seg === 'isi'; $('#g-kos').disabled = G.seg === 'kosong';
+  if (G.watch === null && G.map) {
+    const pts = [...G.data.isi.pts, ...G.data.kosong.pts];
+    const best = ['isi','kosong'].map(k => G.data[k]).filter(s => s.maxPt).sort((a, b) => b.max - a.max)[0];
+    if (best && !G.maxMk) G.maxMk = L.circleMarker(best.maxPt, {radius:8, color:'#c0392b', fillColor:'#e74c3c', fillOpacity:1}).addTo(G.map).bindTooltip(`Kecepatan max ${best.max} km/jam`);
+    if (pts.length > 1) G.map.fitBounds(pts.map(p => [p[0], p[1]]), {padding:[24, 24]});
+  }
+}
+function gFill(){
+  const i = segStats('isi'), k = segStats('kosong');
+  const set = (id, v) => { const el = $(id); if (el && v) el.value = v; };
+  set('#h-mi', i.max); set('#h-ai', i.avg); set('#h-mk', k.max); set('#h-ak', k.avg);
+  set('#h-jr', i.dist + k.dist); set('#h-wt', Math.round((i.t + k.t) / 6000) / 10);
+  if (G.warn) G.warn();
+}
+function gExport(){
+  if (!G.data || !(G.data.isi.pts.length || G.data.kosong.pts.length)) return null;
+  const thin = a => { const n = Math.ceil(a.length / 150) || 1; return a.filter((_, j) => j % n === 0 || j === a.length - 1); };
+  const out = {};
+  ['isi','kosong'].forEach(k => { const s = segStats(k), S = G.data[k]; out[k] = {max:s.max, avg:s.avg, dist:s.dist, menit:Math.round(s.t / 6000) / 10, maxPt:S.maxPt ? S.maxPt.map(x => +x.toFixed(6)) : null, pts:thin(S.pts)}; });
+  return out;
+}
+function routeInto(r){
+  let d = {}; try { d = JSON.parse(r.detail || '{}'); } catch(e){}
+  const g = d.gps; if (!g || typeof L === 'undefined') return;
+  const host = $('#f-det') && $('#f-det').contains($('#rs-t')) ? $('#f-det') : $('#o-out'); if (!host) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card"><h2>Rute GPS</h2><div class="gmap" id="rt-map" role="img" aria-label="Peta rute observasi"></div><p class="note">Oranye = muatan (max ${g.isi?.max ?? '-'} km/jam), hijau = kosongan (max ${g.kosong?.max ?? '-'} km/jam), merah = titik kecepatan maksimum.</p></div>`);
+  const m = L.map('rt-map');
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Imagery © Esri'}).addTo(m);
+  const all = [];
+  [['isi','#FF9144'],['kosong','#26C9B4']].forEach(([k, col]) => { const s = g[k]; if (!s || !s.pts?.length) return; const ll = s.pts.map(p => [p[0], p[1]]); all.push(...ll); L.polyline(ll, {color:col, weight:5}).addTo(m); });
+  const best = ['isi','kosong'].map(k => g[k]).filter(s => s && s.maxPt).sort((a, b) => b.max - a.max)[0];
+  if (best) L.circleMarker(best.maxPt, {radius:8, color:'#c0392b', fillColor:'#e74c3c', fillOpacity:1}).addTo(m).bindTooltip(`Kecepatan max ${best.max} km/jam`);
+  if (all.length > 1) m.fitBounds(all, {padding:[24, 24]}); else if (all.length) m.setView(all[0], 16);
+}
+
 /* ================= Resume & follow-up ================= */
 function resumeText(r){
   const lines = s => String(s || '').split('\n').filter(Boolean);
   let t = `*RESUME OBSERVASI ${String(r.jenis).toUpperCase()} ${r.unit}${r.model ? ' ' + r.model : ''}*\nTanggal : ${fmtD(r.tanggal)}\nJam : ${r.jam} (shift ${r.shift})\nOperator : ${r.operator}\nNo. unit : ${r.unit}\nPIC : ${r.observer}\nSite / lokasi : ${r.site}${r.lokasi ? ' · ' + r.lokasi : ''}\n\n*HASIL OBSERVASI*\n`;
   if (r.jenis === 'Loader') t += `1. Average cycle time\n   - Plan : ${r.ctplan} detik\n   - Actual : ${r.ctactual} detik\n2. Aktivitas primer : ${r.primer}% (target ≥ ${TARGET_PRIMER}%)\n3. Avg passing : ${r.passing}\n4. Jumlah hauler : ${r.jmlhauler || '-'}\n5. Produktivitas : ${r.produktivitas || '-'} m³/jam\n`;
-  else t += `Muatan\n- Kec. max : ${r.kecmaxisi} km/jam\n- Kec. rata-rata : ${r.kecavgisi} km/jam\nKosongan\n- Kec. max : ${r.kecmaxkosong} km/jam\n- Kec. rata-rata : ${r.kecavgkosong} km/jam\nWaktu travel : ${r.waktutravel} menit\nJarak : ${r.jarak} m\n`;
+  else t += `${r.ctactual ? 'Avg cycle time : ' + r.ctactual + ' menit\n' : ''}Muatan\n- Kec. max : ${r.kecmaxisi} km/jam\n- Kec. rata-rata : ${r.kecavgisi} km/jam\nKosongan\n- Kec. max : ${r.kecmaxkosong} km/jam\n- Kec. rata-rata : ${r.kecavgkosong} km/jam\nWaktu travel : ${r.waktutravel} menit\nJarak : ${r.jarak} m\n`;
   t += `\n*A. DEVIASI (4M1E)*\n${lines(r.deviasi).map(x => '- ' + x).join('\n') || '-'}\n\n*B. REKOMENDASI*\n${lines(r.rekomendasi).map(x => '- ' + x).join('\n') || '-'}\n\n*C. TREATMENT ON FIELD*\n${lines(r.treatment).map(x => '- ' + x).join('\n') || '-'}`;
   if (r.followup) t += `\n\n*D. FOLLOW-UP PERBAIKAN*\n- ${r.followup} (${r.status || 'Open'})`;
   return t;
