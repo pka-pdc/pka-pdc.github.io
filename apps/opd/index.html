@@ -102,9 +102,9 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
  <div class="gate" id="login" hidden><div class="g">
   <svg width="54" height="40" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg><svg data-logo-b width="86" height="40" viewBox="105 25 770 360" aria-hidden="true"><defs><clipPath id="kgw2a"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="kgw2b"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#kgw2a)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#kgw2b)"/></svg><svg data-logo-b width="28" height="40" viewBox="0 0 47 67" aria-hidden="true"><path d="M0 0 L14 6.5 L14 32.5 L0 32.5Z" fill="#08A19C"/><path d="M0 34.5 L14 34.5 L14 66.7 L0 66.7Z" fill="#08A19C"/><path d="M17 0.8 L31.5 0.8 L46.7 16.7 L31.5 32.5 L18 32.5 L33 16.7Z" fill="#004F7A"/><path d="M17 34.5 L31.5 34.5 L46.7 50.6 L31.5 66.7 L17 66.7 L32.5 50.6Z" fill="#F87211"/></svg>
   <h1>OPD KONTRINDO GROUP</h1><p class="sub">Operation People Development</p>
-  <ol><li>Gunakan <b>NIK</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NIK</b>, lalu wajib diganti di portal PDC Kontrindo Group.</li><li>Satu akun untuk PDC, PPD, OPD dan LPD.</li></ol>
+  <ol><li>Gunakan <b>NRP</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NRP</b>, lalu wajib diganti di portal PDC Kontrindo Group.</li><li>Satu akun untuk PDC, PPD, OPD dan LPD.</li></ol>
   <form id="lf">
-   <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
+   <label for="nik">NRP</label><input id="nik" autocomplete="username" required>
    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
    <p class="err" id="le" role="alert"></p>
    <button class="btn p" type="submit">Masuk ke Aplikasi →</button>
@@ -507,13 +507,13 @@ async function instrView(){
   box().innerHTML = `<div class="kg-page-h"><h2>Instruktur OPD</h2></div>
    <p class="note" style="margin-top:-8px">Daftar instruktur operator per site. Nama di sini muncul di Input Kegiatan dan Training Record.</p>
    ${canWrite() ? `<div class="card"><h3>Tambah instruktur</h3><form id="if"><div class="fg">
-     ${fld('i-nk','NIK',`<input id="i-nk" required>`)}${fld('i-nm','Nama instruktur',`<input id="i-nm" required>`)}
+     ${fld('i-nk','NRP',`<input id="i-nk" required>`)}${fld('i-nm','Nama instruktur',`<input id="i-nm" required>`)}
      ${fld('i-st','Site', siteSel('i-st'))}${fld('i-jb','Jabatan',`<select id="i-jb">${opts(['Instruktur Operator','Senior Instruktur Operator','Section Head OPD','Admin OPD'])}</select>`)}
      ${fld('i-un','Spesialisasi unit',`<input id="i-un" placeholder="mis. EX, DT, Dozer, Grader">`,'w2')}${fld('i-hp','No. HP',`<input id="i-hp" inputmode="tel">`)}
      ${fld('i-ss','Status',`<select id="i-ss">${opts(['Aktif','Nonaktif'])}</select>`)}</div>
      <p class="err" id="i-e"></p><button class="btn p" type="submit">Simpan instruktur</button></form></div>` : ''}
-   <div class="card"><div class="bar"><select id="i-fs"><option value="">Semua site</option>${opts(SITES)}</select><input id="i-q" placeholder="Cari nama / NIK"></div>
-    <div class="scroll"><table><thead><tr><th>NIK</th><th>Nama</th><th>Site</th><th>Jabatan</th><th>Spesialisasi unit</th><th>No. HP</th><th>Status</th><th></th></tr></thead><tbody id="i-body"></tbody></table></div></div>`;
+   <div class="card"><div class="bar"><select id="i-fs"><option value="">Semua site</option>${opts(SITES)}</select><input id="i-q" placeholder="Cari nama / NRP"></div>
+    <div class="scroll"><table><thead><tr><th>NRP</th><th>Nama</th><th>Site</th><th>Jabatan</th><th>Spesialisasi unit</th><th>No. HP</th><th>Status</th><th></th></tr></thead><tbody id="i-body"></tbody></table></div></div>`;
   const draw = () => { const st = $('#i-fs').value, q = $('#i-q').value.toLowerCase();
     const a = all.filter(r => (!st || r.site === st) && (!q || (r.namai + ' ' + r.nikk).toLowerCase().includes(q)));
     $('#i-body').innerHTML = a.map(r => `<tr><td>${esc(r.nikk)}</td><td><b>${esc(r.namai)}</b></td><td>${esc(r.site)}</td><td>${esc(r.jabatan)}</td><td>${esc(r.unit)}</td><td>${esc(r.hp)}</td><td><span class="pill ${r.status === 'Nonaktif' ? 'open' : 'close'}">${esc(r.status || 'Aktif')}</span></td><td>${canWrite() ? `<button class="btn s" style="min-height:36px" data-del="${esc(r.id)}" type="button">Hapus</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="note">Belum ada instruktur. Tambahkan lewat form di atas.</td></tr>';
@@ -1213,7 +1213,7 @@ function bindFollow(r, redraw){
 /* ================= Masuk / keluar ================= */
 function enter(){
   $('#login').hidden = true; $('#app').hidden = false; document.body.classList.add('in');
-  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
+  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NRP ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s" type="button" id="out">Keluar</button>`;
   $('#out').onclick = logout;
   tabs(); show(view);
 }
