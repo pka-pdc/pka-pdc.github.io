@@ -100,9 +100,9 @@ dialog::backdrop{background:rgba(5,20,35,.55)}
  <div class="gate" id="login" hidden><div class="g">
   <svg width="54" height="40" viewBox="0 0 165 120" aria-hidden="true"><path d="M5 8 L38 18 L38 116 L5 116Z" fill="#26C9B4"/><path d="M46 8 L80 20 L80 116 L46 116Z" fill="#025597"/><path d="M88 5 L158 33 L158 116 L88 116Z" fill="#fe6b03"/></svg><svg data-logo-b width="86" height="40" viewBox="105 25 770 360" aria-hidden="true"><defs><clipPath id="kgw2a"><polygon points="115,35 330,35 555,375 340,375"/></clipPath><clipPath id="kgw2b"><polygon points="655,35 865,35 650,375 440,375"/></clipPath></defs><polygon points="115,35 330,35 555,375 340,375" fill="#13BCB5"/><polygon points="655,35 865,35 650,375 440,375" fill="#FF7B2D"/><polygon points="460,175 675,175 550,375 335,375" fill="#0E76B5"/><polygon points="460,175 675,175 550,375 335,375" fill="#00647E" clip-path="url(#kgw2a)"/><polygon points="460,175 675,175 550,375 335,375" fill="#11628D" clip-path="url(#kgw2b)"/></svg><svg data-logo-b width="28" height="40" viewBox="0 0 47 67" aria-hidden="true"><path d="M0 0 L14 6.5 L14 32.5 L0 32.5Z" fill="#08A19C"/><path d="M0 34.5 L14 34.5 L14 66.7 L0 66.7Z" fill="#08A19C"/><path d="M17 0.8 L31.5 0.8 L46.7 16.7 L31.5 32.5 L18 32.5 L33 16.7Z" fill="#004F7A"/><path d="M17 34.5 L31.5 34.5 L46.7 50.6 L31.5 66.7 L17 66.7 L32.5 50.6Z" fill="#F87211"/></svg>
   <h1>LPD KONTRINDO GROUP</h1><p class="sub">Learning People Development</p>
-  <ol><li>Gunakan <b>NIK</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NIK</b>, lalu wajib diganti di portal PDC Kontrindo Group.</li><li>Satu akun untuk PDC, PPD, OPD dan LPD.</li></ol>
+  <ol><li>Gunakan <b>NRP</b> sebagai username.</li><li>Pertama kali masuk: <b>password = NRP</b>, lalu wajib diganti di portal PDC Kontrindo Group.</li><li>Satu akun untuk PDC, PPD, OPD dan LPD.</li></ol>
   <form id="lf">
-   <label for="nik">NIK</label><input id="nik" autocomplete="username" required>
+   <label for="nik">NRP</label><input id="nik" autocomplete="username" required>
    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
    <p class="err" id="le" role="alert"></p>
    <button class="btn p" type="submit">Masuk ke Aplikasi →</button>
@@ -479,7 +479,7 @@ R.hav = async () => {
   if ($('#h-add')) $('#h-add').onclick = () => {
     openDlg('Penilaian HAV', `<form id="hf"><div class="fg">
       ${fld('hf-p','Periode',`<input id="hf-p" value="${new Date().getFullYear()}" required>`)}
-      ${fld('hf-n','NIK karyawan',`<input id="hf-n" required>`)}
+      ${fld('hf-n','NRP karyawan',`<input id="hf-n" required>`)}
       ${fld('hf-m','Nama karyawan',`<input id="hf-m" required>`,'w2')}
       ${fld('hf-j','Jabatan',`<input id="hf-j" required>`)}${siteFld('hf-s')}
       ${fld('hf-pf','Performa (1–5)',`<input id="hf-pf" type="number" min="1" max="5" step="0.1" required>`)}
@@ -512,7 +512,7 @@ R.idp = async () => {
   if ($('#i-add')) $('#i-add').onclick = () => {
     openDlg('Tambah IDP', `<form id="if"><div class="fg">
       ${fld('if-h','Ambil dari HAV (opsional)',`<select id="if-h"><option value="">— isi manual —</option>${hav.map(r => `<option value="${esc(r.id)}">${esc(r.namak)} · ${esc(r.kategori || havKat(r.perf, r.pot))} · ${esc(r.periode)}</option>`).join('')}</select>`,'w4')}
-      ${fld('if-n','NIK karyawan',`<input id="if-n" required>`)}${fld('if-m','Nama karyawan',`<input id="if-m" required>`)}
+      ${fld('if-n','NRP karyawan',`<input id="if-n" required>`)}${fld('if-m','Nama karyawan',`<input id="if-m" required>`)}
       ${fld('if-j','Jabatan',`<input id="if-j">`)}${siteFld('if-s')}
       ${fld('if-k','Kategori HAV',`<select id="if-k">${opts(Object.keys(HAVK))}</select>`)}
       ${fld('if-t','Tipe',`<select id="if-t">${opts(['10 (pelatihan formal)','20 (coaching & mentoring)','70 (penugasan)'])}</select>`)}
@@ -554,7 +554,7 @@ R.prog = async () => {
     openDlg('Tambah peserta program', `<form id="gf"><div class="fg">
       ${fld('gf-p','Program',`<select id="gf-p">${opts(PROGRAMS.map(p => p[0]))}</select>`)}
       ${fld('gf-b','Batch',`<input id="gf-b" value="${new Date().getFullYear()}-1">`)}
-      ${fld('gf-n','NIK peserta',`<input id="gf-n">`)}${fld('gf-m','Nama peserta',`<input id="gf-m" required>`)}
+      ${fld('gf-n','NRP peserta',`<input id="gf-n">`)}${fld('gf-m','Nama peserta',`<input id="gf-m" required>`)}
       ${fld('gf-ps','Posisi tujuan',`<input id="gf-ps" list="gf-pl" required><datalist id="gf-pl">${opts(PSDP_POS.concat(['Foreman','Supervisor','Section Head','Mechanic Lv.1','Mechanic Lv.2','Mechanic Lv.3','Instruktur']))}</datalist>`)}
       ${siteFld('gf-s')}${fld('gf-mu','Mulai',`<input id="gf-mu" type="date" value="${today()}">`)}
       ${fld('gf-c','Catatan',`<input id="gf-c">`)}</div><p class="err" id="gf-e"></p><button class="btn p" type="submit">Simpan</button></form>`);
@@ -596,7 +596,7 @@ R.dash = async () => {
 /* ================= Masuk / keluar ================= */
 function enter(){
   $('#login').hidden = true; $('#app').hidden = false;
-  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NIK ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s sm" type="button" id="out">Keluar</button>`;
+  $('#who').innerHTML = `<span>${esc(API.user.nama || 'NRP ' + API.user.nik)} · ${esc(API.user.site || '')}${DEMO ? ' · mode contoh' : ''}</span><button class="btn s sm" type="button" id="out">Keluar</button>`;
   $('#out').onclick = logout;
   tabs(); show(view);
 }
