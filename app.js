@@ -60,7 +60,7 @@ const Local = {
   async call(action, d){
     this.seed(); this.seedRencana();
     const k = 'pdc-' + d.sheet;
-    if (action === 'login') return {nik:d.nik, nama:'NIK '+d.nik, role:'admin', site:'HO', token:'local'};
+    if (action === 'login') return {nik:d.nik, nama:'NRP '+d.nik, role:'admin', site:'HO', token:'local'};
     if (action === 'publicAgenda') return ls.get('pdc-Agenda', []);
     if (action === 'list') return ls.get(k, []);
     if (action === 'add') { const r = {...d.row, id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)}; ls.set(k, [...ls.get(k,[]), r]); return r; }
@@ -375,7 +375,7 @@ const R = {
      <form class="card frm" id="fk">
       <h3>Tambah / perbarui data kompetensi</h3>
       <div class="fg">
-       ${field('k-nk','NIK',`<input id="k-nk" inputmode="numeric" required>`)}
+       ${field('k-nk','NRP',`<input id="k-nk" inputmode="numeric" required>`)}
        <div class="w2">${field('k-nm','Nama',`<input id="k-nm" required>`)}</div>
        ${field('k-st','Site',`<select id="k-st">${opts(SITES)}</select>`)}
        ${field('k-jb','Jabatan',`<input id="k-jb" value="Mekanik">`)}
@@ -383,11 +383,11 @@ const R = {
        ${field('k-mc','MeCA',`<select id="k-mc">${opts(['Belum','Lulus','Remedial'])}</select>`)}
        ${field('k-sg','Safety Gate',`<select id="k-sg">${opts(['Belum','Lulus'])}</select>`)}
       </div>
-      <p class="note">NIK yang sudah ada akan diganti dengan data terbaru.</p>
+      <p class="note">NRP yang sudah ada akan diganti dengan data terbaru.</p>
       <button class="btn p" type="submit">Simpan</button>
      </form>
-     <div class="bar2"><label for="k-q" class="sr">Cari</label><input id="k-q" placeholder="Cari nama atau NIK"><select id="k-fs" aria-label="Site"><option value="">Semua site</option>${opts(SITES)}</select><select id="k-fg" aria-label="Grade"><option value="">Semua grade</option>${opts(GRADES)}</select><button class="btn s" type="button" id="k-cp">Salin tabel</button></div>
-     <table class="stack"><thead><tr><th>NIK</th><th>Nama</th><th>Site</th><th>Jabatan</th><th>Grade</th><th>MeCA</th><th>Safety Gate</th><th></th></tr></thead><tbody id="k-tb"></tbody></table>`;
+     <div class="bar2"><label for="k-q" class="sr">Cari</label><input id="k-q" placeholder="Cari nama atau NRP"><select id="k-fs" aria-label="Site"><option value="">Semua site</option>${opts(SITES)}</select><select id="k-fg" aria-label="Grade"><option value="">Semua grade</option>${opts(GRADES)}</select><button class="btn s" type="button" id="k-cp">Salin tabel</button></div>
+     <table class="stack"><thead><tr><th>NRP</th><th>Nama</th><th>Site</th><th>Jabatan</th><th>Grade</th><th>MeCA</th><th>Safety Gate</th><th></th></tr></thead><tbody id="k-tb"></tbody></table>`;
     const draw = () => {
       const q = $('#k-q').value.toLowerCase(), fs = $('#k-fs').value, fg = $('#k-fg').value;
       const list = rows.filter(r => (!q || (r.nama+' '+r.nik).toLowerCase().includes(q)) && (!fs || r.site === fs) && (!fg || r.grade === fg)).sort((a,b) => String(a.nama).localeCompare(b.nama));
@@ -401,7 +401,7 @@ const R = {
     $('#fk').onsubmit = async e => {
       e.preventDefault();
       const nik = $('#k-nk').value.trim(), nama = $('#k-nm').value.trim();
-      if (!nik || !nama) return flash('Isi NIK dan nama.', 1);
+      if (!nik || !nama) return flash('Isi NRP dan nama.', 1);
       const old = rows.find(r => String(r.nik) === nik);
       if (old) await API.call('remove', {sheet:'Kompetensi', id:old.id});
       await save('Kompetensi', {nik, nama, site:$('#k-st').value, jabatan:$('#k-jb').value.trim(), grade:$('#k-gr').value, meca:$('#k-mc').value, safety:$('#k-sg').value});
@@ -424,7 +424,7 @@ const R = {
     $('#s-sv').onclick = async () => {
       const v = $('#s-url').value.trim();
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) return flash('URL harus berbentuk https://script.google.com/macros/s/…/exec', 1);
-      try { const r = await fetch(v + '?action=ping'); const j = await r.json(); if (!j.ok) throw 0; ls.set('pdc-api', v); flash('Tersambung. Silakan keluar lalu masuk lagi memakai NIK.'); }
+      try { const r = await fetch(v + '?action=ping'); const j = await r.json(); if (!j.ok) throw 0; ls.set('pdc-api', v); flash('Tersambung. Silakan keluar lalu masuk lagi memakai NRP.'); }
       catch(e){ flash('Tidak bisa terhubung. Pastikan Web App di-deploy dengan akses "Anyone".', 1); }
     };
     $('#s-rs').onclick = () => { ls.set('pdc-api',''); flash('Kembali ke mode contoh.'); show('set'); };
@@ -663,7 +663,7 @@ renderPublicAgenda();
 /* ---------- Masuk, ganti password, keluar ---------- */
 const dlg = $('#dlg'), er = $('#er'), pwd = $('#pwd');
 function enter(){
-  $('#hi').textContent = 'PPD Sites · ' + (API.user.nama || 'NIK ' + API.user.nik);
+  $('#hi').textContent = 'PPD Sites · ' + (API.user.nama || 'NRP ' + API.user.nik);
   $('#mode').textContent = apiUrl() ? 'Google Sheets' : 'Mode contoh';
   document.body.classList.add('in'); scrollTo(0,0); show('home');
 }
@@ -671,7 +671,7 @@ function logout(){ API.token = ''; API.user = null; API.save(); document.body.cl
 $('#lf').addEventListener('submit', async e => {
   e.preventDefault();
   const nik = $('#nik').value.trim(), pw = $('#pw').value;
-  if (!nik || !pw) { er.textContent = 'Isi NIK dan password.'; return; }
+  if (!nik || !pw) { er.textContent = 'Isi NRP dan password.'; return; }
   er.textContent = 'Memeriksa…';
   try {
     const u = await API.call('login', {nik, password:pw});
@@ -683,7 +683,7 @@ $('#pf').addEventListener('submit', async e => {
   e.preventDefault();
   const a = $('#np1').value, b = $('#np2').value, pe = $('#pe');
   if (a.length < 8) { pe.textContent = 'Minimal 8 karakter.'; return; }
-  if (a.includes(API.user.nik)) { pe.textContent = 'Password tidak boleh memuat NIK.'; return; }
+  if (a.includes(API.user.nik)) { pe.textContent = 'Password tidak boleh memuat NRP.'; return; }
   if (a !== b) { pe.textContent = 'Kedua password tidak sama.'; return; }
   try { await API.call('changePassword', {password:a}); pe.textContent = ''; pwd.close(); API.user.mustChange = false; API.save(); enter(); }
   catch(err){ pe.textContent = err.message; }

@@ -11,15 +11,16 @@
  * 5. Masukkan URL itu ke aplikasi (menu Pengaturan) atau tanam di app.js (API_URL).
  *
  * Pengguna:
- * - Tambahkan baris di sheet Users: NIK, Nama, Role (admin / instruktur / manajemen), Site. Kolom Hash biarkan kosong.
+ * - Tambahkan baris di sheet Users: NRP, Nama, Role (admin / instruktur / manajemen), Site. Kolom Hash biarkan kosong.
  *   admin = HO (semua site), instruktur = site-nya sendiri (site HO = semua site), manajemen = hanya melihat.
- * - Password awal = NIK. Saat pertama masuk, pengguna wajib membuat password baru.
+ * - Password awal = NRP. Saat pertama masuk, pengguna wajib membuat password baru.
+ * - Kolom apps (opsional): kosong = semua aplikasi; isi mis. "PPD, TMS" = hanya aplikasi itu (dicek saat login lewat parameter app).
  * - Untuk reset password seseorang, kosongkan kolom Hash-nya.
- * - setup() membuat satu akun awal: NIK "admin", password awal "admin".
+ * - setup() membuat satu akun awal: NRP "admin", password awal "admin".
  */
 
 const SCHEMA = {
-  Users:      ['nik', 'nama', 'role', 'site', 'hash'],
+  Users:      ['nik', 'nama', 'role', 'site', 'hash', 'apps'],
   Aktivitas:  ['id', 'tanggal', 'site', 'divisi', 'jenis', 'kegiatan', 'peserta', 'jam', 'catatan', 'nik', 'nama', 'dibuat'],
   Agenda:     ['id', 'tanggal', 'judul', 'lokasi', 'divisi', 'status', 'dibuat'],
   Kompetensi: ['id', 'nik', 'nama', 'site', 'jabatan', 'grade', 'meca', 'safety', 'dibuat'],
@@ -90,9 +91,10 @@ function doGet(e) {
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
-    if (d.action === 'login') return out({ ok: true, data: login(String(d.nik || '').trim(), String(d.password || '')) });
+    if (d.action === 'login') return out({ ok: true, data: login(String(d.nik || '').trim(), String(d.password || ''), String(d.app || '')) });
     const user = session(d.token);
     if (!user) return out({ ok: false, error: 'SESSION' });
+    if (user.apps.length && ['me', 'changePassword'].indexOf(d.action) < 0) return out({ ok: false, error: 'Akun ini tidak punya akses ke data PDC.' });
     if (['add', 'update', 'remove', 'replace'].indexOf(d.action) >= 0 && user.role === 'manajemen') return out({ ok: false, error: 'Akun manajemen hanya bisa melihat data.' });
     switch (d.action) {
       case 'me': return out({ ok: true, data: user });
@@ -108,25 +110,27 @@ function doPost(e) {
 }
 
 /* ---------- Akun ---------- */
-function login(nik, pw) {
-  if (!nik || !pw) throw new Error('Isi NIK dan password.');
+function login(nik, pw, app) {
+  if (!nik || !pw) throw new Error('Isi NRP dan password.');
   const u = findUser(nik);
-  if (!u) throw new Error('NIK atau password salah.');
+  if (!u) throw new Error('NRP atau password salah.');
   let mustChange = false;
   if (!u.hash) {
-    if (pw !== nik) throw new Error('NIK atau password salah.');
+    if (pw !== nik) throw new Error('NRP atau password salah.');
     mustChange = true;
   } else if (hash(nik, pw) !== u.hash) {
-    throw new Error('NIK atau password salah.');
+    throw new Error('NRP atau password salah.');
   }
+  const apps = appsOf_(u);
+  if (apps.length && apps.indexOf(String(app || 'PDC').toUpperCase()) < 0) throw new Error('Akun ini hanya untuk aplikasi ' + apps.join(' dan ') + '.');
   const token = Utilities.getUuid();
   CacheService.getScriptCache().put('t_' + token, nik, SESSION_SECONDS);
-  return { token: token, nik: nik, nama: u.nama, role: u.role, site: u.site, mustChange: mustChange };
+  return { token: token, nik: nik, nama: u.nama, role: u.role, site: u.site, apps: apps, mustChange: mustChange };
 }
 
 function changePassword(user, pw) {
   if (pw.length < 8) throw new Error('Minimal 8 karakter.');
-  if (pw.indexOf(user.nik) >= 0) throw new Error('Password tidak boleh memuat NIK.');
+  if (pw.indexOf(user.nik) >= 0) throw new Error('Password tidak boleh memuat NRP.');
   const sh = sheet('Users');
   const vals = sh.getDataRange().getValues();
   for (let i = 1; i < vals.length; i++) {
@@ -141,8 +145,11 @@ function session(token) {
   if (!nik) return null;
   CacheService.getScriptCache().put('t_' + token, nik, SESSION_SECONDS);
   const u = findUser(nik);
-  return u ? { nik: nik, nama: u.nama, role: String(u.role).toLowerCase(), site: u.site } : null;
+  return u ? { nik: nik, nama: u.nama, role: String(u.role).toLowerCase(), site: u.site, apps: appsOf_(u) } : null;
 }
+
+// Kolom apps di sheet Users: kosong = semua aplikasi; isi mis. "PPD, TMS" = hanya aplikasi itu.
+function appsOf_(u) { return String(u.apps || '').toUpperCase().split(/[^A-Z]+/).filter(String); }
 
 function findUser(nik) {
   return rows('Users').filter(r => String(r.nik).trim() === nik)[0] || null;
