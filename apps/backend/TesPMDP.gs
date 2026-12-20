@@ -1,5 +1,6 @@
 /* Seleksi PMDP 2027 · Kontrindo Group · backend tes web
-   Peserta: pka-pdc.github.io/tes-pmdp  ·  Penguji: pka-pdc.github.io/tes-pmdp/monitor.html */
+   Peserta: pka-pdc.github.io/tes-pmdp  ·  Penguji: pka-pdc.github.io/tes-pmdp/monitor.html
+   Nomor peserta 1-200 diberikan otomatis saat masuk (nama + sekolah). */
 var BANK_FILE_ID = '1wGg9AIbm3zemA42tE5w4FSuUQqcKaN6-';
 var PARTS = {
   tulis:     {label:'Tes tulis', dur:90*60, n:50},
@@ -32,7 +33,9 @@ function setup() {
     ORDER.forEach(function(k){ rows.push(['buka_'+k, false, 'TRUE = soal '+PARTS[k].label+' bisa dibuka peserta']); });
     rows.push(['maks_pelanggaran', 3, 'Pelanggaran ke-N mengirim bagian otomatis']);
     rows.push(['target_kraepelin', 12, 'Jumlah benar per lajur untuk nilai kecepatan 100']);
-    rows.push(['lokasi', 'SMK Muhammadiyah 1 Kepanjen (MLG)|SMKN 1 Semarang (SMG)|SMK PGRI Tanjung Raja (TJR)|SMK Bukit Asam (BKA)|SMK lain Sumsel (SMS)', 'Pisahkan dengan |']);
+    rows.push(['wajib_exam_browser', true, 'TRUE = tes hanya bisa dibuka lewat aplikasi exam browser (Exambro), Chrome biasa ditolak']);
+    rows.push(['maks_nomor', 200, 'Nomor peserta diberikan otomatis 1 sampai angka ini']);
+    rows.push(['lokasi', 'SMK Muhammadiyah 1 Kepanjen|SMKN 1 Semarang|SMK PGRI Tanjung Raja|SMK Bukit Asam|SMK lain Sumsel', 'Pisahkan dengan |']);
     cfg.getRange(2,1,rows.length,3).setValues(rows);
     cfg.setColumnWidth(1,180); cfg.setColumnWidth(2,420); cfg.setColumnWidth(3,380);
   }
@@ -80,7 +83,9 @@ function hash_(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^
 function rng_(seed) { var a = seed >>> 0; return function() { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffle_(arr, seed) { var r = rng_(seed), a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function findRow_(sh, key) { var f = sh.getRange('A:A').createTextFinder(key).matchEntireCell(true).findNext(); return f ? f.getRow() : 0; }
-function cleanNo_(no) { return String(no || '').toUpperCase().replace(/\s+/g, '').slice(0, 20); }
+function cleanNo_(no) { return String(no == null ? '' : no).replace(/\D/g, '').slice(0, 4); }
+function norm_(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function same_(a, b) { return String(a) === String(b); }
 
 /* Soal per bagian: [{id, q, o, img?, sp?}] (tanpa kunci) */
 function items_(part) {
@@ -94,13 +99,18 @@ function items_(part) {
 }
 function publicItems_(part, no) {
   var list = items_(part);
-  if (part === 'tulis') list = shuffle_(list, hash_(no + '|tulis'));
+  list = shuffle_(list, hash_(no + '|' + part));
   return list.map(function(x){
-    var o = {id:x.id, q:x.q, o:x.o};
+    var pm = perm_(no, part, x), o = {id:x.id, q:x.q, o:pm.map(function(i){ return x.o[i]; })};
     if (typeof x.ex === 'string') o.img = x.ex;
-    if (x.ex && x.ex.shape) o.sp = x.ex;
+    if (x.ex && x.ex.shape) o.sp = {shape:x.ex.shape, opts:pm.map(function(i){ return x.ex.opts[i]; })};
     return o;
   });
+}
+/* Urutan pilihan jawaban acak per peserta; pm[tampil] = indeks asli */
+function perm_(no, part, x) {
+  var idx = x.o.map(function(_, i){ return i; });
+  return shuffle_(idx, hash_(no + '|o|' + part + '|' + x.id));
 }
 function krpDigits_(seed) {
   var r = rng_(seed), cols = [];
@@ -127,19 +137,29 @@ function doPost(e) {
 var API = {
   config: function() {
     var c = cfg_(), parts = ORDER.map(function(k){ return {key:k, label:PARTS[k].label, dur:PARTS[k].dur, n:PARTS[k].n, open:isOpen_(c, k)}; });
-    return {parts:parts, lokasi:String(c.lokasi || '').split('|'), maks:+c.maks_pelanggaran || 3, krp:KRP};
+    var eb = c.wajib_exam_browser; eb = eb === true || String(eb).toUpperCase() === 'TRUE';
+    return {parts:parts, lokasi:String(c.lokasi || '').split('|'), maks:+c.maks_pelanggaran || 3, krp:KRP, examBrowser:eb};
   },
   login: function(r) {
-    var no = cleanNo_(r.no), nama = String(r.nama || '').trim().slice(0, 80);
-    if (!/^[A-Z]{2,4}-\d{1,4}$/.test(no)) throw new Error('Nomor peserta harus seperti SMG-001');
+    var nama = String(r.nama || '').trim().replace(/\s+/g, ' ').slice(0, 80), lok = String(r.lok || '').trim(), c = cfg_();
     if (nama.length < 3) throw new Error('Nama lengkap wajib diisi');
-    var lock = LockService.getScriptLock(); lock.waitLock(20000);
+    if (!lok) throw new Error('Pilih asal sekolah / lokasi');
+    var maxNo = +c.maks_nomor || 200, lock = LockService.getScriptLock(), no = '';
+    lock.waitLock(20000);
     try {
-      var sh = sh_(SH.ps), row = findRow_(sh, no), now = new Date();
-      if (row) { var v = sh.getRange(row, 1, 1, 9).getValues()[0]; sh.getRange(row, 5, 1, 2).setValues([[now, (+v[5] || 0) + 1]]); if (r.ua) sh.getRange(row, 9).setValue(String(r.ua).slice(0, 120)); nama = v[1]; }
-      else sh.appendRow([no, nama, String(r.lok || ''), now, now, 0, '', '', String(r.ua || '').slice(0, 120)]);
+      var sh = sh_(SH.ps), v = sh.getDataRange().getValues(), now = new Date(), used = {}, row = 0;
+      for (var i = 1; i < v.length; i++) {
+        used[String(v[i][0])] = 1;
+        if (norm_(v[i][1]) === norm_(nama) && norm_(v[i][2]) === norm_(lok)) { row = i + 1; no = String(v[i][0]); }
+      }
+      if (row) { sh.getRange(row, 5, 1, 2).setValues([[now, (+v[row-1][5] || 0) + 1]]); if (r.ua) sh.getRange(row, 9).setValue(String(r.ua).slice(0, 120)); nama = v[row-1][1]; }
+      else {
+        for (var k = 1; k <= maxNo; k++) if (!used[String(k)]) { no = String(k); break; }
+        if (!no) throw new Error('Nomor peserta 1-' + maxNo + ' sudah habis. Hubungi penguji.');
+        sh.appendRow([+no, nama, lok, now, now, 0, '', '', String(r.ua || '').slice(0, 120)]);
+      }
     } finally { lock.releaseLock(); }
-    return {no:no, nama:nama, progres:progress_(no), config:API.config()};
+    return {no:no, nama:nama, lok:lok, progres:progress_(no), config:API.config()};
   },
   status: function(r) { var no = cleanNo_(r.no); return {progres:progress_(no), config:API.config()}; },
   start: function(r) {
@@ -201,9 +221,9 @@ var API = {
   monitor: function(r) {
     var c = cfg_(); if (String(r.pin) !== String(c['PIN penguji'])) throw new Error('PIN salah');
     var ps = sh_(SH.ps).getDataRange().getValues(), ss = sh_(SH.ss).getDataRange().getValues(), map = {};
-    for (var i = 1; i < ss.length; i++) { var x = ss[i]; (map[x[1]] = map[x[1]] || {})[x[2]] = {st:x[6], n:x[7], v:x[8], dl:new Date(x[4]).getTime()}; }
+    for (var i = 1; i < ss.length; i++) { var x = ss[i]; (map[String(x[1])] = map[String(x[1])] || {})[x[2]] = {st:x[6], n:x[7], v:x[8], dl:new Date(x[4]).getTime()}; }
     var rows = [];
-    for (var j = 1; j < ps.length; j++) { var p = ps[j]; rows.push({no:p[0], nama:p[1], lok:p[2], last:new Date(p[4]).getTime(), re:p[5], aktif:p[6], n:p[7], parts:map[p[0]] || {}}); }
+    for (var j = 1; j < ps.length; j++) { var p = ps[j]; rows.push({no:String(p[0]), nama:p[1], lok:p[2], last:new Date(p[4]).getTime(), re:p[5], aktif:p[6], n:p[7], parts:map[String(p[0])] || {}}); }
     var logs = sh_(SH.log).getDataRange().getValues().slice(1).slice(-30).reverse().map(function(l){ return {t:new Date(l[0]).getTime(), no:l[1], nama:l[2], part:l[3], jenis:l[4], ke:l[5]}; });
     return {rows:rows, logs:logs, config:API.config(), sheet:ss_().getUrl()};
   },
@@ -211,6 +231,12 @@ var API = {
     var c = cfg_(); if (String(r.pin) !== String(c['PIN penguji'])) throw new Error('PIN salah');
     var sh = sh_(SH.cfg), row = findRow_(sh, 'buka_' + r.part); if (!row) throw new Error('Bagian tidak dikenal');
     sh.getRange(row, 2).setValue(!!r.val); return {config:API.config()};
+  },
+  setcfg: function(r) {
+    var c = cfg_(); if (String(r.pin) !== String(c['PIN penguji'])) throw new Error('PIN salah');
+    if (['wajib_exam_browser'].indexOf(r.key) < 0) throw new Error('Pengaturan tidak boleh diubah dari sini');
+    var sh = sh_(SH.cfg), row = findRow_(sh, r.key); if (!row) { sh.appendRow([r.key, !!r.val, '']); } else sh.getRange(row, 2).setValue(!!r.val);
+    return {config:API.config()};
   },
   reset: function(r) {
     var c = cfg_(); if (String(r.pin) !== String(c['PIN penguji'])) throw new Error('PIN salah');
@@ -225,7 +251,7 @@ function setActive_(no, label, n) {
 }
 function progress_(no) {
   var v = sh_(SH.ss).getDataRange().getValues(), o = {};
-  for (var i = 1; i < v.length; i++) if (v[i][1] === no) o[v[i][2]] = {st:v[i][6], deadline:new Date(v[i][4]).getTime(), start:new Date(v[i][3]).getTime()};
+  for (var i = 1; i < v.length; i++) if (same_(v[i][1], no)) o[v[i][2]] = {st:v[i][6], deadline:new Date(v[i][4]).getTime(), start:new Date(v[i][3]).getTime()};
   return o;
 }
 
@@ -234,8 +260,8 @@ function score_(part, no, ans) {
   if (part === 'kraepelin') return scoreKrp_(no, ans);
   var list = items_(part), benar = 0, n = 0, topik = {};
   list.forEach(function(x){
-    var a = ans[x.id]; if (a !== undefined && a !== null && a !== '') n++;
-    var ok = +a === x.k && a !== '' && a !== null && a !== undefined; if (ok) benar++;
+    var a = ans[x.id], has = a !== undefined && a !== null && a !== ''; if (has) n++;
+    var ok = has && perm_(no, part, x)[+a] === x.k; if (ok) benar++;
     if (part === 'tulis') { topik[x.t] = topik[x.t] || [0, 0]; topik[x.t][1]++; if (ok) topik[x.t][0]++; }
   });
   return {benar:benar, n:n, nilai:Math.round(benar / list.length * 1000) / 10, topik:topik};
@@ -258,7 +284,7 @@ function scoreKrp_(no, ans) {
 }
 function rekap_(no) {
   var ss = sh_(SH.ss).getDataRange().getValues(), d = {}, viol = 0;
-  for (var i = 1; i < ss.length; i++) if (ss[i][1] === no) { d[ss[i][2]] = ss[i]; viol += +ss[i][8] || 0; }
+  for (var i = 1; i < ss.length; i++) if (same_(ss[i][1], no)) { d[ss[i][2]] = ss[i]; viol += +ss[i][8] || 0; }
   var nilai = function(k){ return d[k] && d[k][6] === 'Selesai' ? +d[k][10] : null; };
   var benar = function(k){ return d[k] && d[k][6] === 'Selesai' ? +d[k][9] : 0; };
   var tulis = nilai('tulis');
@@ -266,7 +292,7 @@ function rekap_(no) {
   var bBenar = BAKAT.reduce(function(a, k){ return a + benar(k); }, 0);
   var bakat = BAKAT.some(function(k){ return nilai(k) !== null; }) ? Math.round(bBenar / 57 * 1000) / 10 : null;
   var krp = nilai('kraepelin'), kd = {};
-  if (krp !== null) { var j = sh_(SH.jw).getDataRange().getValues(); for (var x = j.length - 1; x > 0; x--) if (j[x][1] === no && j[x][2] === PARTS.kraepelin.label) { kd = scoreKrp_(no, JSON.parse(j[x][4])); break; } }
+  if (krp !== null) { var j = sh_(SH.jw).getDataRange().getValues(); for (var x = j.length - 1; x > 0; x--) if (same_(j[x][1], no) && j[x][2] === PARTS.kraepelin.label) { kd = scoreKrp_(no, JSON.parse(j[x][4])); break; } }
   var psi = bakat !== null && krp !== null ? Math.round((bakat * 0.5 + krp * 0.5) * 10) / 10 : null;
   var t1 = tulis !== null && psi !== null ? Math.round((tulis * 0.4 + psi * 0.3) / 0.7 * 10) / 10 : null;
   var done = tulis !== null && bakatDone && krp !== null;
@@ -277,18 +303,38 @@ function rekap_(no) {
   if (rr) rk.getRange(rr, 1, 1, row.length).setValues([row]); else rk.appendRow(row);
 }
 
-/* Uji cepat dari editor: buat peserta SMG-999 dan kerjakan semua bagian dengan jawaban acak */
-function ujiSMG999() {
-  var c = cfg_(); var no = 'SMG-999';
-  API.login({no:no, nama:'Peserta Uji', lok:'SMKN 1 Semarang (SMG)'});
+/* Uji cepat dari editor: daftarkan "Peserta Uji" (sekolah: UJI) lalu kerjakan semua bagian dengan jawaban acak */
+function ujiPeserta() {
+  var lg = API.login({nama:'Peserta Uji', lok:'UJI'}), no = lg.no;
   ORDER.forEach(function(k){
     var row = findRow_(sh_(SH.cfg), 'buka_' + k), was = sh_(SH.cfg).getRange(row, 2).getValue();
     sh_(SH.cfg).getRange(row, 2).setValue(true);
-    var s = API.start({no:no, part:k}); var ans = {};
+    var s = API.start({no:no, part:k}), ans = {};
     if (k === 'kraepelin') { for (var i = 0; i < 45; i++) ans[i] = '1234567890'; }
-    else s.items.forEach(function(it){ ans[it.id] = Math.floor(Math.random() * 4); });
-    if (!s.done) API.submit({no:no, part:k, ans:ans});
+    else if (s.items) s.items.forEach(function(it){ ans[it.id] = Math.floor(Math.random() * 4); });
+    if (s.ok !== false) API.submit({no:no, part:k, ans:ans});
     sh_(SH.cfg).getRange(row, 2).setValue(was);
   });
-  Logger.log(JSON.stringify(sh_(SH.rk).getRange(findRow_(sh_(SH.rk), no), 1, 1, 10).getValues()[0]));
+  Logger.log('No ' + no + ': ' + JSON.stringify(sh_(SH.rk).getRange(findRow_(sh_(SH.rk), no), 1, 1, 10).getValues()[0]));
+}
+
+/* Tambah baris Config baru ke Sheet yang sudah ada (jalankan sekali setelah update) */
+function upgradeConfig() {
+  var sh = sh_(SH.cfg);
+  if (!findRow_(sh, 'wajib_exam_browser')) sh.appendRow(['wajib_exam_browser', true, 'TRUE = tes hanya bisa dibuka lewat aplikasi exam browser (Exambro), Chrome biasa ditolak']);
+  if (!findRow_(sh, 'maks_nomor')) sh.appendRow(['maks_nomor', 200, 'Nomor peserta diberikan otomatis 1 sampai angka ini']);
+  var lok = findRow_(sh, 'lokasi'); if (lok) sh.getRange(lok, 2).setValue(String(sh.getRange(lok, 2).getValue()).replace(/ \([A-Z]{3}\)/g, ''));
+  Logger.log('Config diperbarui');
+}
+
+/* Hapus data uji: nomor non-angka (format lama, mis. SMG-999) dan peserta sekolah "UJI" */
+function hapusDataUji() {
+  var bad = function(no, lok){ return !/^\d+$/.test(String(no)) || String(lok) === 'UJI'; };
+  var ps = sh_(SH.ps).getDataRange().getValues(), del = {};
+  ps.forEach(function(r, i){ if (i && bad(r[0], r[2])) del[String(r[0])] = 1; });
+  [SH.ps, SH.ss, SH.jw, SH.log, SH.rk].forEach(function(n){
+    var sh = sh_(n), v = sh.getDataRange().getValues(), col = (n === SH.ps || n === SH.rk) ? 0 : 1;
+    for (var i = v.length - 1; i >= 1; i--) if (del[String(v[i][col])] || (n !== SH.ps && n !== SH.rk && !/^\d+$/.test(String(v[i][col])))) sh.deleteRow(i + 1);
+  });
+  Logger.log('Data uji dihapus: ' + Object.keys(del).join(', '));
 }
