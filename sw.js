@@ -1,6 +1,6 @@
 // Service worker PDC PKA: selalu ambil versi terbaru dari internet,
 // pakai simpanan hanya saat offline. Naikkan CACHE setiap ada perubahan.
-const CACHE = 'pdc-pka-v23';
+const CACHE = 'pdc-pka-v24';
 const FILES = ['./', 'version.json', 'index.html', 'app.js', 'icons.js', 'manifest.webmanifest', 'pka-1.jpg', 'pka-2.jpg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const own = url.origin === location.origin;
+  if (own && url.pathname.startsWith('/tes-pmdp/')) return; // tes seleksi selalu online, tidak disimpan
   const font = /fonts\.(googleapis|gstatic)\.com$/.test(url.host) || url.host === 'cdnjs.cloudflare.com';
   if (!own && !font) return;
   e.respondWith(
