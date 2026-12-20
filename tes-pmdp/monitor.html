@@ -8,7 +8,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <style>body{user-select:auto;-webkit-user-select:auto}</style>
 </head>
 <body>
@@ -49,7 +49,7 @@
 </div>
 </main>
 <div id="modal" class="ov hide"><div class="card"><h2 id="m-t"></h2><div id="m-b"></div><div class="row"><button class="btn g" id="m-no">Batal</button><button class="btn r" id="m-yes">Ya</button></div></div></div>
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -69,12 +69,14 @@ function render(){
   const loks=[...new Set(r.rows.map(x=>x.lok))].sort(); const cur=$('f-lok').value;
   $('f-lok').innerHTML='<option value="">Semua lokasi</option>'+loks.map(l=>`<option${l===cur?' selected':''}>${esc(l)}</option>`).join('');
   const q=$('f-q').value.trim().toLowerCase();
-  const rows=r.rows.filter(x=>(!cur||x.lok===cur)&&(!q||(x.no+' '+x.nama).toLowerCase().includes(q))).sort((a,b)=>a.no.localeCompare(b.no));
+  const rows=r.rows.filter(x=>(!cur||x.lok===cur)&&(!q||(x.no+' '+x.nama).toLowerCase().includes(q))).sort((a,b)=>(+a.no)-(+b.no));
   const online=rows.filter(x=>t-x.last<60000).length, done=rows.filter(x=>ORDER.every(k=>x.parts[k]&&x.parts[k].st==='Selesai')).length;
   const viol=rows.reduce((s,x)=>s+ORDER.reduce((a,k)=>a+(+((x.parts[k]||{}).v)||0),0),0);
   $('stats').innerHTML=`<div><b>${rows.length}</b><span>Peserta masuk</span></div><div><b>${online}</b><span>Aktif 1 menit terakhir</span></div><div><b>${done}</b><span>Selesai semua bagian</span></div><div><b class="${viol?'vio':''}">${viol}</b><span>Total pelanggaran</span></div>`;
   $('toggles').innerHTML=r.config.parts.map(p=>`<div class="toggle"><div><b>${esc(p.label)}</b><div class="mut" style="font-size:12px">${p.key==='kraepelin'?'45 lajur':p.n+' soal · '+Math.round(p.dur/60)+' mnt'}</div></div><button class="sw${p.open?' on':''}" data-k="${p.key}" data-v="${p.open?0:1}">${p.open?'Dibuka':'Tertutup'}</button></div>`).join('');
-  $('toggles').querySelectorAll('.sw').forEach(b=>b.onclick=async()=>{ b.disabled=true; const x=await api('open',{part:b.dataset.k,val:b.dataset.v==='1'}); if(x.ok){DATA.config=x.config;render()} else alert(x.err) });
+  $('toggles').innerHTML+=`<div class="toggle" style="border-color:#e7813a"><div><b>Wajib exam browser</b><div class="mut" style="font-size:12px">Chrome biasa ditolak; screenshot terkunci</div></div><button class="sw${r.config.examBrowser?' on':''}" data-eb="${r.config.examBrowser?0:1}">${r.config.examBrowser?'Wajib':'Tidak wajib'}</button></div>`;
+  $('toggles').querySelectorAll('.sw[data-k]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const x=await api('open',{part:b.dataset.k,val:b.dataset.v==='1'}); if(x.ok){DATA.config=x.config;render()} else alert(x.err) });
+  $('toggles').querySelector('.sw[data-eb]').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; const x=await api('setcfg',{key:'wajib_exam_browser',val:b.dataset.eb==='1'}); if(x.ok){DATA.config=x.config;render()} else alert(x.err) };
   $('tb').innerHTML=rows.map(x=>{
     const on=t-x.last<60000, v=ORDER.reduce((a,k)=>a+(+((x.parts[k]||{}).v)||0),0);
     const cell=k=>{const p=x.parts[k];if(!p)return'<span class="st">–</span>';if(p.st==='Selesai')return'<span class="st s">✓</span>';return`<span class="st b">${p.n||0}</span>`};

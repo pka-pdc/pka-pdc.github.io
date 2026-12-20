@@ -1,7 +1,7 @@
 /* Tes Seleksi PMDP 2027 · halaman peserta */
 (function(){
 const $=id=>document.getElementById(id);
-const show=id=>{['s-login','s-home','s-intro','s-q','s-kins','s-k','s-done'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)};
+const show=id=>{['s-login','s-eb','s-home','s-intro','s-q','s-kins','s-k','s-done'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('pmdp_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('pmdp_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('pmdp_'+k)}catch(e){}}};
 let CFG=null,ME=LS.get('me'),PROG={},OFF=0,CUR=null,homeTimer=null,clockTimer=null,saveTimer=null;
@@ -26,29 +26,31 @@ async function boot(){
   const r=await api('config');
   if(!r.ok){$('l-err').textContent=r.err||'Server tidak dapat dihubungi';return}
   CFG=r;
+  if(r.examBrowser&&!isExamBrowser()){ show('s-eb'); return; }
   $('f-lok').innerHTML='<option value="">Pilih...</option>'+r.lokasi.map(l=>`<option>${esc(l)}</option>`).join('');
-  if(ME){ $('f-nama').value=ME.nama; $('f-no').value=ME.no; await login(true); }
+  if(ME){ $('f-nama').value=ME.nama; await login(true); }
 }
 async function login(silent){
-  const nama=$('f-nama').value.trim(),no=$('f-no').value.trim().toUpperCase(),lok=$('f-lok').value||(ME&&ME.lok)||'';
+  const nama=silent?ME.nama:$('f-nama').value.trim(),lok=silent?ME.lok:$('f-lok').value;
   $('l-err').textContent='';
-  if(!silent){ if(nama.length<3) return $('l-err').textContent='Isi nama lengkap.'; if(!/^[A-Z]{2,4}-\d{1,4}$/.test(no)) return $('l-err').textContent='Nomor peserta seperti SMG-001.'; if(!lok) return $('l-err').textContent='Pilih asal sekolah / lokasi.'; }
-  busy(true,'Masuk...');const r=await api('login',{no,nama,lok,ua:navigator.userAgent});busy(false);
+  if(!silent){ if(nama.length<3) return $('l-err').textContent='Isi nama lengkap.'; if(!lok) return $('l-err').textContent='Pilih asal sekolah / lokasi.'; }
+  busy(true,'Masuk...');const r=await api('login',{nama,lok,ua:navigator.userAgent});busy(false);
   if(!r.ok){ $('l-err').textContent=r.err; if(silent){LS.del('me');ME=null;} return; }
-  ME={no:r.no,nama:r.nama,lok};LS.set('me',ME);PROG=r.progres;CFG=r.config;
-  $('hdr').textContent=ME.no+' · '+ME.nama;
+  ME={no:r.no,nama:r.nama,lok:r.lok};LS.set('me',ME);PROG=r.progres;CFG=r.config;
+  $('hdr').textContent='No. '+ME.no+' · '+ME.nama;
   const run=CFG.parts.find(p=>PROG[p.key]&&PROG[p.key].st==='Berjalan');
   if(run){ startPart(run.key,true); return; }
   home();
 }
 $('b-login').onclick=()=>login(false);
-$('f-no').addEventListener('keydown',e=>{if(e.key==='Enter')login(false)});
+$('f-nama').addEventListener('keydown',e=>{if(e.key==='Enter')login(false)});
+function isExamBrowser(){ const u=navigator.userAgent; return /; wv\)/.test(u)||/exambro|exam ?browser|safe ?exam|SEB\//i.test(u); }
 $('b-out').onclick=async()=>{ if(await ask('Keluar?','Data peserta di perangkat ini dihapus. Jawaban yang sudah terkirim tetap aman di server.','Keluar')){LS.del('me');location.reload()} };
 
 /* ---------- beranda ---------- */
 function home(){
   show('s-home');stopGuard();clock(null);
-  $('h-hi').textContent='Halo, '+ME.nama.split(' ')[0];
+  $('h-hi').textContent='Halo, '+ME.nama.split(' ')[0]; $('h-no').textContent=ME.no;
   renderHome();
   clearInterval(homeTimer);homeTimer=setInterval(async()=>{ if($('s-home').classList.contains('hide')) return clearInterval(homeTimer); const r=await api('status',{no:ME.no},1); if(r.ok){PROG=r.progres;CFG=r.config;renderHome();} },10000);
 }
@@ -144,8 +146,15 @@ async function submit(auto,why){
 
 /* ---------- pengawasan ---------- */
 let guardOn=false,pauseGuard=false,lastViol=0,blurT=null,fsUsed=false;
-function startGuard(){ guardOn=true; fsUsed=!!document.fullscreenElement; showViol(); }
-function stopGuard(){ guardOn=false; clearTimeout(blurT); }
+function startGuard(){ guardOn=true; fsUsed=!!document.fullscreenElement; showViol(); watermark(true); }
+function stopGuard(){ guardOn=false; clearTimeout(blurT); watermark(false); cover(false); }
+function watermark(on){
+  const w=$('wm'); if(!on){w.classList.add('hide');return}
+  const t=('No. '+ME.no+' · '+ME.nama+' · '+new Date().toLocaleDateString('id-ID')).replace(/[<&"]/g,'');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="190"><text x="10" y="110" transform="rotate(-24 170 95)" font-family="sans-serif" font-size="19" font-weight="700" fill="#d9480f">${t}</text></svg>`;
+  w.style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")'; w.classList.remove('hide');
+}
+function cover(on){ document.querySelector('main').style.filter=on?'blur(14px)':''; }
 function showViol(){ if(!CUR) return; $('pel').textContent='Pelanggaran '+CUR.viol+'/'+CUR.maks; $('pel').classList.remove('hide'); $('pel').classList.toggle('w',CUR.viol>0); }
 async function violation(jenis){
   if(!guardOn||pauseGuard||!CUR||CUR.sending) return;
@@ -162,8 +171,10 @@ async function violation(jenis){
 }
 $('b-warn').onclick=async()=>{ $('warn').classList.add('hide'); if(guardOn&&fsUsed) await fullscreen(); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) violation('Pindah tab / aplikasi'); });
-window.addEventListener('blur',()=>{ clearTimeout(blurT); blurT=setTimeout(()=>{ if(!document.hasFocus()&&!document.hidden) violation('Pindah ke jendela lain'); },1500); });
-window.addEventListener('focus',()=>clearTimeout(blurT));
+window.addEventListener('blur',()=>{ if(guardOn) cover(true); clearTimeout(blurT); blurT=setTimeout(()=>{ if(!document.hasFocus()&&!document.hidden) violation('Pindah ke jendela lain'); },1500); });
+window.addEventListener('focus',()=>{ clearTimeout(blurT); cover(false); });
+document.addEventListener('keyup',e=>{ if(e.key==='PrintScreen'&&guardOn){ try{navigator.clipboard.writeText('')}catch(x){} violation('Tangkapan layar (PrintScreen)'); } });
+document.addEventListener('keydown',e=>{ if(guardOn&&(e.ctrlKey||e.metaKey)&&/^[cpsu]$/i.test(e.key)) e.preventDefault(); });
 document.addEventListener('fullscreenchange',()=>{ if(document.fullscreenElement){fsUsed=true;return} if(fsUsed&&guardOn&&!pauseGuard&&$('warn').classList.contains('hide')) violation('Keluar dari layar penuh'); });
 document.addEventListener('contextmenu',e=>{ if(guardOn) e.preventDefault(); });
 document.addEventListener('copy',e=>{ if(guardOn) e.preventDefault(); });

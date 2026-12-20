@@ -8,7 +8,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
@@ -19,19 +19,29 @@
 
 <section id="s-login" class="card">
  <h1>Tes seleksi digital</h1>
- <p class="mut">Plant Mechanic Development Program (PMDP) Batch 1. Isi data sesuai kartu peserta. Bagian tes dibuka oleh penguji di ruangan; tunggu aba-aba sebelum mulai.</p>
+ <p class="mut">Plant Mechanic Development Program (PMDP) Batch 1. Isi nama lengkap dan asal sekolah. Nomor peserta (1–200) diberikan otomatis setelah masuk. Bagian tes dibuka oleh penguji di ruangan; tunggu aba-aba sebelum mulai.</p>
  <label for="f-nama">Nama lengkap</label><input id="f-nama" autocomplete="name" maxlength="80">
- <label for="f-no">Nomor peserta</label><input id="f-no" placeholder="Contoh: SMG-001" autocapitalize="characters" maxlength="10">
  <label for="f-lok">Asal sekolah / lokasi tes</label><select id="f-lok"><option value="">Memuat...</option></select>
  <div id="l-err" class="err"></div>
  <div class="row"><button class="btn" id="b-login">Masuk</button></div>
 </section>
 
 <section id="s-home" class="card hide">
- <h2 id="h-hi">Halo</h2>
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2 id="h-hi">Halo</h2><div class="nobox"><span>Nomor peserta</span><b id="h-no"></b></div></div>
  <p class="mut">Kerjakan berurutan. Bagian yang belum dibuka penguji akan terbuka otomatis; halaman ini diperbarui setiap 10 detik.</p>
  <div id="h-parts" class="parts"></div>
  <div class="row"><button class="btn g" id="b-out">Bukan saya, keluar</button></div>
+</section>
+
+<section id="s-eb" class="card hide">
+ <h1>Buka lewat aplikasi ujian</h1>
+ <p>Tes ini hanya bisa dikerjakan lewat aplikasi <b>exam browser</b> agar tangkapan layar, rekam layar, split screen dan pindah aplikasi terkunci.</p>
+ <ol class="rules">
+  <li>Pasang aplikasi <b>Exambro</b> dari Play Store (sesuai arahan penguji).</li>
+  <li>Buka Exambro, lalu masukkan alamat <b>pka-pdc.github.io/tes-pmdp</b> atau pindai QR yang ditunjukkan penguji.</li>
+  <li>Isi nama dan asal sekolah seperti biasa.</li>
+ </ol>
+ <p class="mut">Halaman ini terbuka di browser biasa, jadi tes tidak bisa dimulai di sini.</p>
 </section>
 
 <section id="s-intro" class="card hide">
@@ -79,10 +89,11 @@
 
 <div id="warn" class="ov hide"><div style="max-width:520px"><h2>Peringatan pelanggaran</h2><p id="w-msg"></p><p id="w-cnt" style="font-weight:800;font-size:19px"></p><button class="btn" id="b-warn">Saya mengerti, lanjutkan</button></div></div>
 <div id="modal" class="ov hide"><div class="card"><h2 id="m-t"></h2><p id="m-b"></p><div class="row"><button class="btn g" id="m-no">Batal</button><button class="btn o" id="m-yes">Ya</button></div></div></div>
+<div id="wm" class="hide" aria-hidden="true"></div>
 <div id="busy" class="ov hide"><div id="busy-t">Memproses...</div></div>
 
-<script src="config.js?v=1"></script>
-<script src="img.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="img.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
