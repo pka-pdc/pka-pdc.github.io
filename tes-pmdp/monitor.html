@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor penguji · Tes Seleksi PMDP 2027</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<style>body{user-select:auto;-webkit-user-select:auto}</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="../icon-192.png" alt=""><div><b>Monitor penguji</b><small>Tes Seleksi PMDP 2027 · PDC Kontrindo Group</small></div></div>
+ <div class="hr"><span id="upd" style="font-size:13px;opacity:.85"></span><button class="btn g" id="b-lock" style="min-height:36px;color:#fff;border-color:#ffffff55" hidden>Kunci</button></div>
+</header>
+<main class="wide">
+<section id="s-pin" class="card" style="max-width:420px;margin:30px auto">
+ <h2>Masuk penguji</h2>
+ <p class="mut">PIN ada di sheet Config pada spreadsheet rekap.</p>
+ <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+ <div id="p-err" class="err"></div>
+ <div class="row"><button class="btn" id="b-pin">Masuk</button></div>
+</section>
+<div id="s-mon" class="hide">
+ <section class="card">
+  <div class="stats" id="stats"></div>
+ </section>
+ <section class="card">
+  <h2>Buka soal per bagian</h2>
+  <p class="mut">Peserta hanya bisa memulai bagian yang dibuka. Buka saat semua peserta di ruangan siap; tutup lagi setelah semua mulai bila perlu.</p>
+  <div class="toggles" id="toggles"></div>
+ </section>
+ <section class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+   <h2>Peserta</h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="f-lok" style="min-height:40px;width:auto"></select><input id="f-q" placeholder="Cari nama / nomor" style="min-height:40px;width:200px"></div>
+  </div>
+  <p class="mut" style="font-size:13px">T = tes tulis, B1–B4 = tes bakat, K = Kraepelin. ✓ selesai, angka = soal terjawab saat berjalan. Diperbarui setiap 15 detik.</p>
+  <div class="tw"><table><thead><tr><th>No</th><th>Nama</th><th>Lokasi</th><th>Status</th><th>T</th><th>B1</th><th>B2</th><th>B3</th><th>B4</th><th>K</th><th>Pelanggaran</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ </section>
+ <section class="card">
+  <h2>Pelanggaran terbaru</h2>
+  <div class="tw" style="max-height:320px"><table><thead><tr><th>Waktu</th><th>No</th><th>Nama</th><th>Bagian</th><th>Jenis</th><th>Ke</th></tr></thead><tbody id="tl"></tbody></table></div>
+  <div class="row"><a class="btn g" id="sheet" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Buka spreadsheet rekap ↗</a></div>
+ </section>
+</div>
+</main>
+<div id="modal" class="ov hide"><div class="card"><h2 id="m-t"></h2><div id="m-b"></div><div class="row"><button class="btn g" id="m-no">Batal</button><button class="btn r" id="m-yes">Ya</button></div></div></div>
+<script src="config.js?v=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ORDER=['tulis','verbal','deret','logika','mekspa','kraepelin'];
+let PIN=sessionStorage.getItem('pmdp_pin')||'',DATA=null,timer=null,OFF=0;
+async function api(a,b){try{const r=await fetch(window.PMDP_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({a,pin:PIN},b||{}))});const j=await r.json();if(j.now)OFF=j.now-Date.now();return j}catch(e){return{ok:false,err:'Koneksi terputus'}}}
+function ask(t,b,y){return new Promise(res=>{$('m-t').textContent=t;$('m-b').innerHTML=b;$('m-yes').textContent=y||'Ya';$('modal').classList.remove('hide');const d=v=>{$('modal').classList.add('hide');res(v)};$('m-yes').onclick=()=>d(true);$('m-no').onclick=()=>d(false)})}
+async function load(){
+  const r=await api('monitor');
+  if(!r.ok){ if(/PIN/.test(r.err)){sessionStorage.removeItem('pmdp_pin');PIN='';$('s-mon').classList.add('hide');$('s-pin').classList.remove('hide');$('p-err').textContent=r.err;clearInterval(timer)} else $('upd').textContent='⚠ '+r.err; return; }
+  DATA=r; $('s-pin').classList.add('hide'); $('s-mon').classList.remove('hide'); $('b-lock').hidden=false; $('sheet').href=r.sheet;
+  $('upd').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID');
+  render();
+}
+function render(){
+  const r=DATA,t=Date.now()+OFF;
+  const loks=[...new Set(r.rows.map(x=>x.lok))].sort(); const cur=$('f-lok').value;
+  $('f-lok').innerHTML='<option value="">Semua lokasi</option>'+loks.map(l=>`<option${l===cur?' selected':''}>${esc(l)}</option>`).join('');
+  const q=$('f-q').value.trim().toLowerCase();
+  const rows=r.rows.filter(x=>(!cur||x.lok===cur)&&(!q||(x.no+' '+x.nama).toLowerCase().includes(q))).sort((a,b)=>a.no.localeCompare(b.no));
+  const online=rows.filter(x=>t-x.last<60000).length, done=rows.filter(x=>ORDER.every(k=>x.parts[k]&&x.parts[k].st==='Selesai')).length;
+  const viol=rows.reduce((s,x)=>s+ORDER.reduce((a,k)=>a+(+((x.parts[k]||{}).v)||0),0),0);
+  $('stats').innerHTML=`<div><b>${rows.length}</b><span>Peserta masuk</span></div><div><b>${online}</b><span>Aktif 1 menit terakhir</span></div><div><b>${done}</b><span>Selesai semua bagian</span></div><div><b class="${viol?'vio':''}">${viol}</b><span>Total pelanggaran</span></div>`;
+  $('toggles').innerHTML=r.config.parts.map(p=>`<div class="toggle"><div><b>${esc(p.label)}</b><div class="mut" style="font-size:12px">${p.key==='kraepelin'?'45 lajur':p.n+' soal · '+Math.round(p.dur/60)+' mnt'}</div></div><button class="sw${p.open?' on':''}" data-k="${p.key}" data-v="${p.open?0:1}">${p.open?'Dibuka':'Tertutup'}</button></div>`).join('');
+  $('toggles').querySelectorAll('.sw').forEach(b=>b.onclick=async()=>{ b.disabled=true; const x=await api('open',{part:b.dataset.k,val:b.dataset.v==='1'}); if(x.ok){DATA.config=x.config;render()} else alert(x.err) });
+  $('tb').innerHTML=rows.map(x=>{
+    const on=t-x.last<60000, v=ORDER.reduce((a,k)=>a+(+((x.parts[k]||{}).v)||0),0);
+    const cell=k=>{const p=x.parts[k];if(!p)return'<span class="st">–</span>';if(p.st==='Selesai')return'<span class="st s">✓</span>';return`<span class="st b">${p.n||0}</span>`};
+    return `<tr><td class="n"><b>${esc(x.no)}</b></td><td>${esc(x.nama)}${x.re>0?` <span class="mut" style="font-size:12px">(masuk ulang ${x.re}×)</span>`:''}</td><td style="font-size:13px">${esc(x.lok)}</td><td style="font-size:13px"><span class="dot${on?' on':''}"></span>${esc(x.aktif||(on?'Di beranda':'Tidak aktif'))}</td>${ORDER.map(k=>`<td>${cell(k)}</td>`).join('')}<td class="${v?'vio':''}">${v}</td><td><button class="btn g" style="min-height:34px;padding:0 10px;font-size:13px" data-no="${esc(x.no)}">Reset</button></td></tr>`;
+  }).join('')||'<tr><td colspan="12" class="mut">Belum ada peserta masuk.</td></tr>';
+  $('tb').querySelectorAll('button[data-no]').forEach(b=>b.onclick=()=>reset(b.dataset.no));
+  $('tl').innerHTML=r.logs.map(l=>`<tr><td>${new Date(l.t).toLocaleTimeString('id-ID')}</td><td>${esc(l.no)}</td><td>${esc(l.nama)}</td><td>${esc(l.part)}</td><td class="vio">${esc(l.jenis)}</td><td>${esc(l.ke)}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada pelanggaran.</td></tr>';
+}
+async function reset(no){
+  const x=DATA.rows.find(r=>r.no===no), opts=DATA.config.parts.filter(p=>x.parts[p.key]).map(p=>`<option value="${p.key}">${esc(p.label)} (${esc(x.parts[p.key].st)})</option>`).join('');
+  if(!opts) return ask('Reset','Peserta ini belum memulai bagian apa pun.','OK');
+  const ok=await ask('Reset bagian · '+no,`<p>Sesi bagian yang direset dihapus: waktu, jawaban sementara dan hitungan pelanggaran mulai dari nol. Jawaban terkirim tetap ada di sheet Jawaban.</p><select id="r-part">${opts}</select>`,'Reset');
+  if(!ok) return; const part=document.getElementById('r-part')?document.getElementById('r-part').value:''; const y=await api('reset',{no,part}); if(!y.ok) alert(y.err); load();
+}
+$('b-pin').onclick=()=>{PIN=$('pin').value.trim();sessionStorage.setItem('pmdp_pin',PIN);$('p-err').textContent='';start()};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('b-pin').click()});
+$('b-lock').onclick=()=>{sessionStorage.removeItem('pmdp_pin');location.reload()};
+$('f-lok').onchange=render; $('f-q').oninput=render;
+function start(){ load(); clearInterval(timer); timer=setInterval(load,15000); }
+if(PIN) start();
+})();
+</script>
+</body>
+</html>

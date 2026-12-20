@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tes Seleksi PMDP 2027 · PDC Kontrindo Group</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+ <div class="brand"><img src="../icon-192.png" alt=""><div><b>Seleksi PMDP 2027</b><small id="hdr">PDC Kontrindo Group</small></div></div>
+ <div class="hr"><span id="pel" class="chip hide"></span><span id="clock"></span></div>
+</header>
+<main>
+
+<section id="s-login" class="card">
+ <h1>Tes seleksi digital</h1>
+ <p class="mut">Plant Mechanic Development Program (PMDP) Batch 1. Isi data sesuai kartu peserta. Bagian tes dibuka oleh penguji di ruangan; tunggu aba-aba sebelum mulai.</p>
+ <label for="f-nama">Nama lengkap</label><input id="f-nama" autocomplete="name" maxlength="80">
+ <label for="f-no">Nomor peserta</label><input id="f-no" placeholder="Contoh: SMG-001" autocapitalize="characters" maxlength="10">
+ <label for="f-lok">Asal sekolah / lokasi tes</label><select id="f-lok"><option value="">Memuat...</option></select>
+ <div id="l-err" class="err"></div>
+ <div class="row"><button class="btn" id="b-login">Masuk</button></div>
+</section>
+
+<section id="s-home" class="card hide">
+ <h2 id="h-hi">Halo</h2>
+ <p class="mut">Kerjakan berurutan. Bagian yang belum dibuka penguji akan terbuka otomatis; halaman ini diperbarui setiap 10 detik.</p>
+ <div id="h-parts" class="parts"></div>
+ <div class="row"><button class="btn g" id="b-out">Bukan saya, keluar</button></div>
+</section>
+
+<section id="s-intro" class="card hide">
+ <h2 id="i-title"></h2>
+ <p id="i-desc"></p>
+ <ul class="rules">
+  <li>Layar masuk mode <b>layar penuh</b>. Jangan keluar, pindah tab, membuka aplikasi lain atau mematikan layar.</li>
+  <li>Setiap pelanggaran memunculkan peringatan dan langsung tercatat di meja penguji.</li>
+  <li>Pelanggaran ke-<b id="i-max">3</b> membuat bagian ini <b>terkirim otomatis</b> dengan jawaban yang sudah ada.</li>
+  <li>Waktu dihitung dari server. Memuat ulang halaman tidak mengulang waktu; jawaban tersimpan otomatis.</li>
+ </ul>
+ <div class="row"><button class="btn g" id="b-back">‹ Kembali</button><button class="btn o" id="b-go">Mulai sekarang</button></div>
+</section>
+
+<section id="s-q" class="card hide">
+ <div class="qhead"><span id="q-part"></span><span><b id="q-no"></b> · terjawab <b id="q-done"></b></span></div>
+ <div id="q-text" class="q"></div>
+ <div id="q-fig"></div>
+ <div id="q-opts" class="opts"></div>
+ <div class="row"><button class="btn g" id="b-prev">‹ Sebelumnya</button><button class="btn" id="b-next">Berikutnya ›</button><button class="btn o" id="b-submit">Kirim bagian ini</button></div>
+ <div id="q-grid" class="grid" aria-label="Nomor soal"></div>
+</section>
+
+<section id="s-kins" class="card hide">
+ <h2>Tes Kraepelin</h2>
+ <p>Di layar ada deret angka. Jumlahkan <b>dua angka yang ditandai</b> (paling bawah), lalu tekan <b>angka satuannya</b>. Contoh 7 + 8 = 15, tekan <b>5</b>. Setiap <b>15 detik</b> layar pindah sendiri ke lajur berikutnya, total 45 lajur (±11 menit). Kerjakan secepat dan seteliti mungkin; tidak ada tombol hapus.</p>
+ <div class="row"><button class="btn g" id="b-klat">Latihan 2 lajur</button><button class="btn o" id="b-kgo">Mulai tes Kraepelin</button></div>
+ <p id="k-lat" class="mut"></p>
+</section>
+<section id="s-k" class="card kp hide">
+ <div class="qhead"><span id="k-mode">Lajur</span><b id="k-lajur"></b></div>
+ <div class="kbar"><i id="k-bar"></i></div>
+ <div id="k-big" class="hide"></div>
+ <div id="k-col"></div>
+ <div class="pad" id="k-pad"></div>
+</section>
+
+<section id="s-done" class="card hide">
+ <div class="big">✓</div>
+ <h1 style="margin-top:12px">Semua bagian selesai</h1>
+ <p>Terima kasih, <b id="d-name"></b>. Jawaban sudah tersimpan di server. Silakan menunggu arahan penguji untuk tahap berikutnya (tes praktik dan wawancara).</p>
+ <p class="mut">Hasil diumumkan oleh panitia, tidak ditampilkan di halaman ini.</p>
+</section>
+</main>
+
+<div id="warn" class="ov hide"><div style="max-width:520px"><h2>Peringatan pelanggaran</h2><p id="w-msg"></p><p id="w-cnt" style="font-weight:800;font-size:19px"></p><button class="btn" id="b-warn">Saya mengerti, lanjutkan</button></div></div>
+<div id="modal" class="ov hide"><div class="card"><h2 id="m-t"></h2><p id="m-b"></p><div class="row"><button class="btn g" id="m-no">Batal</button><button class="btn o" id="m-yes">Ya</button></div></div></div>
+<div id="busy" class="ov hide"><div id="busy-t">Memproses...</div></div>
+
+<script src="config.js?v=1"></script>
+<script src="img.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
